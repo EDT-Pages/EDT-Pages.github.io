@@ -15201,27 +15201,33 @@
 		}
 
 		/* ==================== 节点配置向导 ==================== */
-		/* 右下角浮动入口：仅在节点配置数据拉取成功后出现 */
-		.ncfg-fab {
+		/* 视觉规范：admin/_design/node-config-wizard-v2.html（组件前缀 nw-）
+		   色值全部沿用页面既有 token，不新增 CSS 变量：
+		   品牌渐变 #faab41 → #f6821f、品牌文字 #c2410c、浅橙底 #fff7ed、描边 #e5e7eb、
+		   正文 #1f2937、次级 #667085、深色面板 rgba(39,39,39,.95) / 描边 #333 */
+
+		/* ---------- 右下角浮动入口 ---------- */
+		/* 仅在节点配置数据拉取成功后出现：display:none → .show
+		   任何尺寸测量都必须发生在 .show 之后（display:none 时量不到） */
+		.nw-fab {
 			position: fixed;
 			right: 24px;
 			bottom: 24px;
 			z-index: 900000;
 			display: none;
 			align-items: center;
-			gap: 8px;
-			padding: 12px 18px;
+			gap: 10px;
+			height: 52px;
+			padding: 8px 12px 8px 8px;
 			border: 0;
-			border-radius: 999px;
+			border-radius: 16px;
 			background: linear-gradient(135deg, #faab41 0, #f6821f 100%);
 			color: #fff;
 			font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-			font-size: 14px;
-			font-weight: 700;
-			letter-spacing: .5px;
 			cursor: grab;
-			box-shadow: 0 10px 26px rgba(246, 130, 31, .38);
-			transition: transform .25s ease, box-shadow .25s ease;
+			box-shadow: 0 12px 28px rgba(246, 130, 31, .34), 0 2px 6px rgba(16, 24, 40, .14);
+			transition: transform .2s cubic-bezier(.22, 1, .36, 1), box-shadow .2s cubic-bezier(.22, 1, .36, 1),
+				opacity .2s cubic-bezier(.22, 1, .36, 1);
 			/* 拖拽定位：鼠标按下即可拖，触摸/笔长按进入拖拽；屏蔽文本选中与移动端长按系统菜单 */
 			touch-action: none;
 			user-select: none;
@@ -15232,43 +15238,122 @@
 			white-space: nowrap;
 		}
 
-		.ncfg-fab.show {
-			display: flex;
-			animation: ncfgFabIn .32s ease both;
+		/* 顶部高光：避免大面积纯渐变显得平 */
+		.nw-fab::after {
+			content: '';
+			position: absolute;
+			inset: 0;
+			border-radius: inherit;
+			pointer-events: none;
+			background: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 46%);
 		}
 
-		.ncfg-fab:hover {
-			transform: translateY(-3px);
-			box-shadow: 0 14px 32px rgba(246, 130, 31, .5);
+		.nw-fab.show {
+			display: inline-flex;
+			animation: nwFabIn .32s cubic-bezier(.22, 1, .36, 1) both;
 		}
 
-		.ncfg-fab:active {
+		.nw-fab-orb {
+			width: 36px;
+			height: 36px;
+			flex: 0 0 36px;
+			border-radius: 11px;
+			display: grid;
+			place-items: center;
+			background: rgba(255, 255, 255, .18);
+			box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .34);
+		}
+
+		.nw-fab-orb svg {
+			width: 20px;
+			height: 20px;
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 1.9;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+		}
+
+		.nw-fab-txt {
+			display: grid;
+			gap: 2px;
+			text-align: left;
+			line-height: 1.25;
+		}
+
+		.nw-fab-txt b {
+			font-size: 13px;
+			font-weight: 700;
+			letter-spacing: .2px;
+		}
+
+		.nw-fab-txt i {
+			font-style: normal;
+			font-size: 10.5px;
+			font-weight: 600;
+			color: rgba(255, 255, 255, .9);
+			letter-spacing: .2px;
+		}
+
+		/* 2 × 3 拖拽把手：把「能拖」这件事在界面上显示出来 */
+		.nw-fab-grip {
+			display: grid;
+			grid-template-columns: repeat(2, 2.5px);
+			grid-auto-rows: 2.5px;
+			gap: 2.5px;
+			margin-left: 2px;
+			opacity: .5;
+			transition: opacity .2s cubic-bezier(.22, 1, .36, 1);
+		}
+
+		.nw-fab-grip i {
+			display: block;
+			background: #fff;
+			border-radius: 50%;
+		}
+
+		.nw-fab:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 16px 34px rgba(246, 130, 31, .46), 0 3px 8px rgba(16, 24, 40, .16);
+		}
+
+		.nw-fab:hover .nw-fab-grip,
+		.nw-fab.is-dragging .nw-fab-grip {
+			opacity: .95;
+		}
+
+		.nw-fab:active {
 			transform: translateY(0);
 		}
 
-		/* 拖拽态：位置改由 inline left/top 接管，这里的 transform 只做视觉放大 */
-		/* animation:none 是必需的：.show 的 ncfgFabIn 带 fill-mode:both，动画层优先级高于普通声明，
-		   不清掉的话这里的 scale 会被动画残留的 transform 覆盖掉 */
-		.ncfg-fab.is-dragging {
-			transform: scale(1.06);
-			box-shadow: 0 16px 34px rgba(246, 130, 31, .5);
+		.nw-fab:focus-visible {
+			outline: 0;
+			box-shadow: 0 0 0 3px #fff, 0 0 0 6px rgba(246, 130, 31, .55), 0 12px 28px rgba(246, 130, 31, .34);
+		}
+
+		/* 拖拽态：位置改由 inline left/top 接管，这里的 transform 只做视觉放大。
+		   animation:none 是必需的：.show 的 nwFabIn 带 fill-mode:both，动画层优先级高于普通声明，
+		   不清掉的话 scale 会被动画残留的 transform 覆盖 */
+		.nw-fab.is-dragging {
+			transform: scale(1.035);
+			box-shadow: 0 20px 40px rgba(246, 130, 31, .5);
 			cursor: grabbing;
 			transition: none;
 			animation: none;
 		}
 
 		/* 拖拽中不要叠加 hover 的 translateY 位移 */
-		.ncfg-fab.is-dragging:hover {
-			transform: scale(1.06);
+		.nw-fab.is-dragging:hover {
+			transform: scale(1.035);
 		}
 
-		.ncfg-fab svg {
-			width: 18px;
-			height: 18px;
-			flex: 0 0 auto;
+		/* 越界自愈：240ms 滑回默认右下角（clampFabToViewport 临时加上这个类） */
+		.nw-fab.is-snapping {
+			transition: left .24s cubic-bezier(.22, 1, .36, 1), top .24s cubic-bezier(.22, 1, .36, 1),
+				box-shadow .2s cubic-bezier(.22, 1, .36, 1);
 		}
 
-		@keyframes ncfgFabIn {
+		@keyframes nwFabIn {
 			from {
 				opacity: 0;
 				transform: translateY(16px) scale(.94);
@@ -15280,219 +15365,318 @@
 			}
 		}
 
-		.ncfg-modal {
-			max-width: 560px;
-			width: calc(100% - 32px);
-			padding: 26px 24px 22px;
-			text-align: left;
+		/* ---------- 弹窗外壳：头部 / 进度条 / 正文 / 底部 三段式 ---------- */
+		#nodeConfigWizardModal {
+			padding: 20px;
+		}
+
+		#nodeConfigConfirmModal {
+			padding: 20px;
+		}
+
+		.nw-shell {
+			position: relative;
+			display: flex;
+			flex-direction: column;
+			width: 100%;
+			max-width: 600px;
 			max-height: 88vh;
-			overflow-y: auto;
-			overscroll-behavior: contain;
+			overflow: hidden;
+			background: #fff;
+			border: 1px solid #e5e7eb;
+			border-radius: 18px;
+			box-shadow: 0 22px 56px rgba(16, 24, 40, .16);
 			color: #1f2937;
+			text-align: left;
+			animation: nwPop .26s cubic-bezier(.22, 1, .36, 1) both;
 		}
 
-		.ncfg-title {
-			margin: 0 0 6px;
-			font-size: 20px;
+		.nw-head {
+			position: relative;
+			display: flex;
+			align-items: flex-start;
+			gap: 12px;
+			flex: 0 0 auto;
+			padding: 18px 20px 14px;
+		}
+
+		.nw-mark {
+			width: 38px;
+			height: 38px;
+			flex: 0 0 38px;
+			border-radius: 11px;
+			display: grid;
+			place-items: center;
+			background: #fff7ed;
+			border: 1px solid #fed7aa;
+			color: #c2410c;
+		}
+
+		.nw-mark svg {
+			width: 20px;
+			height: 20px;
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 1.9;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+		}
+
+		.nw-hd-txt {
+			min-width: 0;
+			flex: 1;
+		}
+
+		.nw-hd-txt h3 {
+			margin: 0;
+			font-size: 16.5px;
 			font-weight: 800;
+			line-height: 1.4;
+			letter-spacing: .2px;
 			color: #0f172a;
-			letter-spacing: .3px;
 		}
 
-		.ncfg-subtitle {
-			margin: 0 0 18px;
-			font-size: 13px;
-			line-height: 1.6;
+		.nw-hd-txt p {
+			margin: 4px 0 0;
+			font-size: 12px;
+			line-height: 1.65;
 			color: #667085;
 		}
 
-		.ncfg-question {
-			padding: 14px 16px;
-			margin-bottom: 12px;
-			border: 1px solid #e5e7eb;
-			border-radius: 12px;
-			background: #f8fafc;
+		.nw-x {
+			flex: 0 0 auto;
+			width: 30px;
+			height: 30px;
+			margin: -2px -4px 0 0;
+			display: grid;
+			place-items: center;
+			border: 0;
+			border-radius: 9px;
+			background: transparent;
+			color: #98a2b3;
+			font-family: inherit;
+			font-size: 20px;
+			line-height: 1;
+			cursor: pointer;
+			transition: .16s ease;
 		}
 
-		.ncfg-question-title {
-			display: flex;
-			align-items: center;
-			gap: 8px;
-			font-size: 14px;
-			font-weight: 700;
+		.nw-x:hover {
+			background: #f1f5f9;
 			color: #1f2937;
 		}
 
-		.ncfg-q-index {
+		.nw-x:focus-visible {
+			outline: 2px solid #f6821f;
+			outline-offset: 2px;
+		}
+
+		.nw-prog {
+			position: relative;
 			flex: 0 0 auto;
-			padding: 2px 7px;
-			border-radius: 6px;
-			background: rgba(246, 130, 31, .14);
-			color: #c2410c;
-			font-size: 11px;
-			font-weight: 800;
-			letter-spacing: .5px;
+			height: 3px;
+			overflow: hidden;
+			background: #f1f5f9;
 		}
 
-		.ncfg-options {
+		.nw-prog i {
+			position: absolute;
+			left: 0;
+			top: 0;
+			bottom: 0;
+			width: 18%;
+			background: linear-gradient(135deg, #faab41 0, #f6821f 100%);
+			border-radius: 0 3px 3px 0;
+			transition: width .32s cubic-bezier(.22, 1, .36, 1);
+		}
+
+		/* 正文是唯一滚动区：靠 display:grid + gap 排间距。
+		   所以 JS 里显隐必须写 display:'grid'，写成 'block' 会让 gap 全部失效、块与块贴死 */
+		.nw-body {
+			display: grid;
+			gap: 16px;
+			flex: 1 1 auto;
+			min-height: 0;
+			padding: 16px 20px 18px;
+			overflow-y: auto;
+			overscroll-behavior: contain;
+		}
+
+		/* 列表可滚动时底部渐隐，提示「下面还有」 */
+		.nw-body.can-scroll {
+			-webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 28px), transparent);
+			mask-image: linear-gradient(180deg, #000 calc(100% - 28px), transparent);
+		}
+
+		.nw-foot {
 			display: flex;
-			flex-wrap: wrap;
+			align-items: center;
 			gap: 10px;
-			margin-top: 12px;
+			flex: 0 0 auto;
+			padding: 14px 20px;
+			border-top: 1px solid #e5e7eb;
+			background: #fff;
 		}
 
-		.ncfg-option {
+		.nw-grow {
+			flex: 1;
+			min-width: 0;
+		}
+
+		/* 按钮：圆角 12px 与后台 .btn 一致 */
+		.nw-btn {
 			display: inline-flex;
 			align-items: center;
-			gap: 8px;
-			padding: 9px 14px;
-			border: 1px solid #d9e0ea;
-			border-radius: 10px;
-			background: #fff;
-			color: #344054;
-			font-size: 14px;
-			font-weight: 600;
-			cursor: pointer;
-			transition: border-color .2s ease, background .2s ease, color .2s ease;
-			user-select: none;
-		}
-
-		.ncfg-option:hover {
-			border-color: #f6821f;
-			color: #c2410c;
-		}
-
-		.ncfg-option input {
-			width: 16px;
-			height: 16px;
-			margin: 0;
-			accent-color: #f6821f;
-			cursor: pointer;
-		}
-
-		.ncfg-option.is-checked {
-			border-color: #f6821f;
-			background: #fff7ed;
-			color: #c2410c;
-		}
-
-		.ncfg-actions {
-			display: grid;
-			gap: 10px;
-			margin-top: 6px;
-		}
-
-		.ncfg-actions .btn {
-			width: 100%;
-			font-size: 14px;
-			padding: 12px 16px;
-		}
-
-		.ncfg-actions-row {
-			display: grid;
-			grid-template-columns: 1fr 1fr;
-			gap: 10px;
-		}
-
-		.ncfg-result-head {
-			display: flex;
-			align-items: center;
-			justify-content: space-between;
-			gap: 12px;
-			margin-bottom: 10px;
-		}
-
-		.ncfg-result-title {
-			font-size: 15px;
-			font-weight: 800;
-			color: #0f172a;
-		}
-
-		.ncfg-back {
-			flex: 0 0 auto;
-			padding: 5px 10px;
-			border: 1px solid #d9e0ea;
-			border-radius: 8px;
-			background: #fff;
-			color: #475569;
-			font-size: 12px;
+			justify-content: center;
+			gap: 7px;
+			height: 40px;
+			padding: 0 18px;
+			border: 0;
+			border-radius: 12px;
+			font-family: inherit;
+			font-size: 13px;
 			font-weight: 700;
+			letter-spacing: .3px;
 			cursor: pointer;
+			transition: .2s cubic-bezier(.22, 1, .36, 1);
+			white-space: nowrap;
 		}
 
-		.ncfg-back:hover {
-			border-color: #f6821f;
+		.nw-btn-primary {
+			background: linear-gradient(135deg, #faab41 0, #f6821f 100%);
+			color: #fff;
+			box-shadow: 0 6px 16px rgba(246, 130, 31, .28);
+		}
+
+		.nw-btn-primary:hover:not(:disabled) {
+			transform: translateY(-1px);
+			box-shadow: 0 10px 22px rgba(246, 130, 31, .36);
+		}
+
+		.nw-btn-primary:active:not(:disabled) {
+			transform: translateY(0);
+		}
+
+		.nw-btn-primary:disabled {
+			background: #f1f5f9;
+			color: #98a2b3;
+			box-shadow: none;
+			cursor: not-allowed;
+		}
+
+		.nw-btn-ghost {
+			background: #f1f5f9;
+			color: #667085;
+		}
+
+		.nw-btn-ghost:hover {
+			background: #ffedd5;
 			color: #c2410c;
 		}
 
-		.ncfg-status {
-			display: flex;
-			align-items: center;
-			gap: 8px;
-			padding: 10px 12px;
-			border-radius: 10px;
-			font-size: 12.5px;
-			line-height: 1.6;
-			margin-bottom: 12px;
-			background: #f8fafc;
-			border: 1px solid #e5e7eb;
-			color: #475569;
-			min-height: 40px;
+		.nw-btn-text {
+			background: transparent;
+			color: #667085;
+			padding: 0 10px;
 		}
 
-		.ncfg-status.is-loading {
+		.nw-btn-text:hover {
+			color: #c2410c;
 			background: #fff7ed;
-			border-color: #fed7aa;
-			color: #c2410c;
 		}
 
-		.ncfg-status.is-ready {
-			background: rgba(16, 185, 129, .08);
-			border-color: #a7f3d0;
-			color: #047857;
+		.nw-btn-sm {
+			height: 32px;
+			padding: 0 13px;
+			font-size: 12px;
+			border-radius: 10px;
 		}
 
-		.ncfg-status.is-empty {
-			background: #fffbeb;
-			border-color: #fde68a;
-			color: #92400e;
+		.nw-btn:focus-visible {
+			outline: 2px solid #f6821f;
+			outline-offset: 2px;
 		}
 
-		.ncfg-status.is-error {
-			background: #fef2f2;
-			border-color: #fecaca;
-			color: #b91c1c;
-		}
-
-		.ncfg-status:empty {
-			display: none;
-		}
-
-		.ncfg-spinner {
-			width: 14px;
-			height: 14px;
-			flex: 0 0 auto;
+		.nw-spin {
+			width: 13px;
+			height: 13px;
+			flex: 0 0 13px;
 			border-radius: 50%;
-			border: 2px solid rgba(246, 130, 31, .25);
-			border-top-color: #f6821f;
-			animation: ncfgSpin .7s linear infinite;
+			border: 2px solid rgba(255, 255, 255, .45);
+			border-top-color: #fff;
+			animation: nwSpin .7s linear infinite;
 		}
 
-		@keyframes ncfgSpin {
+		/* 浅色底上的旋转圈：品牌橙描边 */
+		.nw-spin-brand {
+			border-color: rgba(246, 130, 31, .3);
+			border-top-color: currentColor;
+		}
+
+		@keyframes nwSpin {
 			to {
 				transform: rotate(360deg);
 			}
 		}
 
-		.ncfg-list {
+		/* ---------- 问题块 ---------- */
+		.nw-q {
+			position: relative;
 			display: grid;
 			gap: 10px;
 		}
 
-		.ncfg-card {
-			display: block;
-			width: 100%;
-			padding: 12px 14px;
+		.nw-q-head {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+
+		.nw-q-num {
+			flex: 0 0 auto;
+			padding: 2px 6px;
+			border-radius: 6px;
+			background: #fff7ed;
+			border: 1px solid #fed7aa;
+			color: #c2410c;
+			font-family: 'Fira Code', 'Consolas', monospace;
+			font-size: 10.5px;
+			font-weight: 700;
+		}
+
+		.nw-q-head b {
+			flex: 1;
+			min-width: 0;
+			font-size: 13px;
+			font-weight: 700;
+			color: #0f172a;
+		}
+
+		.nw-q-hint {
+			flex: 0 0 auto;
+			font-size: 10.5px;
+			font-weight: 600;
+			color: #98a2b3;
+			white-space: nowrap;
+		}
+
+		.nw-q-hint.is-req {
+			color: #c2410c;
+		}
+
+		/* Q1 二选一卡片：label 包原生 radio，点击与键盘都走浏览器默认行为 */
+		.nw-choices {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 10px;
+		}
+
+		.nw-choice {
+			position: relative;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			padding: 11px 12px;
 			border: 1px solid #e5e7eb;
 			border-radius: 12px;
 			background: #fff;
@@ -15500,57 +15684,451 @@
 			font-family: inherit;
 			text-align: left;
 			cursor: pointer;
-			transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+			user-select: none;
+			transition: .18s cubic-bezier(.22, 1, .36, 1);
 		}
 
-		.ncfg-card:hover {
-			border-color: #f6821f;
-			box-shadow: 0 8px 20px rgba(246, 130, 31, .16);
-			transform: translateY(-1px);
+		.nw-choice:hover {
+			border-color: #fed7aa;
+			background: #fff7ed;
 		}
 
-		.ncfg-card-head {
-			display: flex;
-			align-items: baseline;
-			justify-content: space-between;
-			gap: 10px;
+		.nw-choice:focus-within {
+			outline: 2px solid #f6821f;
+			outline-offset: 2px;
 		}
 
-		.ncfg-card-name {
-			font-size: 14px;
+		.nw-choice-ic {
+			width: 30px;
+			height: 30px;
+			flex: 0 0 30px;
+			border-radius: 9px;
+			display: grid;
+			place-items: center;
+			background: #f1f5f9;
+			color: #667085;
+			transition: .18s cubic-bezier(.22, 1, .36, 1);
+		}
+
+		.nw-choice-ic svg {
+			width: 16px;
+			height: 16px;
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 1.8;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+		}
+
+		.nw-choice-txt {
+			display: grid;
+			gap: 1px;
+			min-width: 0;
+		}
+
+		.nw-choice-txt b {
+			font-size: 12.5px;
 			font-weight: 700;
+			color: #0f172a;
+			letter-spacing: .2px;
+		}
+
+		.nw-choice-txt span {
+			font-size: 10.5px;
+			color: #98a2b3;
+		}
+
+		.nw-choice-check {
+			position: absolute;
+			top: 9px;
+			right: 9px;
+			width: 15px;
+			height: 15px;
+			border-radius: 50%;
+			border: 1.5px solid #e5e7eb;
+			background: #fff;
+			display: grid;
+			place-items: center;
+			transition: .18s cubic-bezier(.22, 1, .36, 1);
+		}
+
+		.nw-choice-check svg {
+			width: 9px;
+			height: 9px;
+			fill: none;
+			stroke: #fff;
+			stroke-width: 3;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+			opacity: 0;
+			transition: .18s cubic-bezier(.22, 1, .36, 1);
+		}
+
+		.nw-choice[aria-checked="true"] {
+			border-color: #f6821f;
+			background: #fff7ed;
+			box-shadow: 0 0 0 3px rgba(246, 130, 31, .1);
+		}
+
+		.nw-choice[aria-checked="true"] .nw-choice-ic {
+			background: linear-gradient(135deg, #faab41 0, #f6821f 100%);
+			color: #fff;
+		}
+
+		.nw-choice[aria-checked="true"] .nw-choice-txt b {
+			color: #c2410c;
+		}
+
+		.nw-choice[aria-checked="true"] .nw-choice-check {
+			background: #f6821f;
+			border-color: #f6821f;
+		}
+
+		.nw-choice[aria-checked="true"] .nw-choice-check svg {
+			opacity: 1;
+		}
+
+		/* Q2 / Q3：否 / 是 分段控件（真实状态仍由隐藏的原生 checkbox 承载） */
+		.nw-seg {
+			flex: 0 0 auto;
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 3px;
+			width: 190px;
+			max-width: 100%;
+			padding: 3px;
+			border-radius: 11px;
+			background: #f1f5f9;
+			border: 1px solid #e5e7eb;
+		}
+
+		.nw-seg-btn {
+			position: relative;
+			height: 28px;
+			border: 0;
+			border-radius: 8px;
+			background: transparent;
+			font-family: inherit;
+			font-size: 12px;
+			font-weight: 700;
+			color: #667085;
+			cursor: pointer;
+			transition: .16s cubic-bezier(.22, 1, .36, 1);
+		}
+
+		/* 视觉 28px，命中区上下外扩到 44px（触控下限） */
+		.nw-seg-btn::before {
+			content: '';
+			position: absolute;
+			inset: -8px 0;
+		}
+
+		.nw-seg-btn:hover {
+			color: #1f2937;
+		}
+
+		.nw-seg-btn[aria-pressed="true"] {
+			background: #fff;
+			color: #c2410c;
+			box-shadow: 0 1px 2px rgba(16, 24, 40, .05);
+		}
+
+		.nw-seg-btn:focus-visible {
+			outline: 2px solid #f6821f;
+			outline-offset: 1px;
+		}
+
+		.nw-yn-row {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			flex-wrap: wrap;
+			gap: 12px;
+		}
+
+		.nw-yn-row > p {
+			flex: 1;
+			min-width: 150px;
+			margin: 0 0 0 36px;
+			font-size: 11.5px;
+			line-height: 1.6;
+			color: #98a2b3;
+		}
+
+		/* Q3 条件题：0fr → 1fr 做高度过渡，不再整块突然插入把按钮顶走 */
+		.nw-q.is-conditional {
+			display: grid;
+			grid-template-rows: 0fr;
+			gap: 0;
+			margin-top: -16px;
+			opacity: 0;
+			pointer-events: none;
+			transition: grid-template-rows .3s cubic-bezier(.22, 1, .36, 1), opacity .24s cubic-bezier(.22, 1, .36, 1),
+				margin .3s cubic-bezier(.22, 1, .36, 1);
+		}
+
+		.nw-q.is-conditional > div {
+			min-height: 0;
+			overflow: hidden;
+		}
+
+		.nw-q.is-conditional.is-shown {
+			grid-template-rows: 1fr;
+			margin-top: 0;
+			opacity: 1;
+			pointer-events: auto;
+		}
+
+		/* 说明行 */
+		.nw-note {
+			display: flex;
+			align-items: flex-start;
+			gap: 7px;
+			padding: 8px 10px;
+			border-radius: 9px;
+			background: #f8fafc;
+			border: 1px solid #eef2f6;
+			font-size: 11px;
+			line-height: 1.65;
+			color: #667085;
+		}
+
+		.nw-note svg {
+			width: 13px;
+			height: 13px;
+			flex: 0 0 13px;
+			margin-top: 1px;
+			fill: none;
+			stroke: #98a2b3;
+			stroke-width: 1.9;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+		}
+
+		/* ---------- 结果区 ---------- */
+		.nw-res-head {
+			display: flex;
+			align-items: flex-start;
+			justify-content: space-between;
+			gap: 12px;
+		}
+
+		.nw-res-title {
+			display: flex;
+			align-items: center;
+			gap: 7px;
+			margin: 0;
+			font-size: 14px;
+			font-weight: 800;
+			line-height: 1.4;
 			color: #0f172a;
 		}
 
-		.ncfg-card-id {
+		.nw-res-title em {
 			flex: 0 0 auto;
+			padding: 1px 6px;
+			border-radius: 6px;
+			background: #fff7ed;
+			border: 1px solid #fed7aa;
+			color: #c2410c;
 			font-family: 'Fira Code', 'Consolas', monospace;
+			font-size: 10.5px;
+			font-style: normal;
+			font-weight: 700;
+		}
+
+		.nw-res-title em:empty {
+			display: none;
+		}
+
+		.nw-res-sub {
+			margin: 3px 0 0;
 			font-size: 11px;
+			color: #98a2b3;
+		}
+
+		.nw-chip-back {
+			flex: 0 0 auto;
+			display: inline-flex;
+			align-items: center;
+			gap: 5px;
+			height: 28px;
+			padding: 0 11px;
+			border: 1px solid #e5e7eb;
+			border-radius: 999px;
+			background: #fff;
+			color: #667085;
+			font-family: inherit;
+			font-size: 11.5px;
+			font-weight: 700;
+			cursor: pointer;
+			white-space: nowrap;
+			transition: .16s cubic-bezier(.22, 1, .36, 1);
+		}
+
+		.nw-chip-back:hover {
+			border-color: #fed7aa;
+			color: #c2410c;
+			background: #fff7ed;
+		}
+
+		.nw-chip-back svg {
+			width: 12px;
+			height: 12px;
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 2.4;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+		}
+
+		.nw-chip-back:focus-visible {
+			outline: 2px solid #f6821f;
+			outline-offset: 2px;
+		}
+
+		/* 状态条四态：loading / ready(is-ok) / empty / error */
+		.nw-status {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			padding: 9px 11px;
+			border-radius: 10px;
+			font-size: 11.5px;
+			line-height: 1.6;
+			background: #f8fafc;
+			border: 1px solid #eef2f6;
+			color: #667085;
+		}
+
+		.nw-status svg {
+			width: 14px;
+			height: 14px;
+			flex: 0 0 14px;
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 2.2;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+		}
+
+		.nw-status > span {
+			min-width: 0;
+		}
+
+		.nw-status.is-loading {
+			background: #fff7ed;
+			border-color: #fed7aa;
+			color: #c2410c;
+		}
+
+		.nw-status.is-ok {
+			background: rgba(16, 185, 129, .08);
+			border-color: #a7f3d0;
+			color: #047857;
+		}
+
+		.nw-status.is-empty {
+			background: #fffbeb;
+			border-color: #fde68a;
+			color: #92400e;
+		}
+
+		.nw-status.is-error {
+			background: #fef2f2;
+			border-color: #fecaca;
+			color: #b91c1c;
+		}
+
+		/* 空状态时不要占掉 grid 的一行间距 */
+		.nw-status:empty {
+			display: none;
+		}
+
+		.nw-list {
+			display: grid;
+			gap: 8px;
+		}
+
+		.nw-tpl {
+			position: relative;
+			display: block;
+			width: 100%;
+			padding: 11px 34px 11px 12px;
+			border: 1px solid #e5e7eb;
+			border-radius: 12px;
+			background: #fff;
+			font-family: inherit;
+			color: #1f2937;
+			text-align: left;
+			cursor: pointer;
+			transition: .18s cubic-bezier(.22, 1, .36, 1);
+		}
+
+		.nw-tpl:hover {
+			border-color: #fed7aa;
+			background: #fff7ed;
+			box-shadow: 0 6px 18px rgba(246, 130, 31, .12);
+		}
+
+		.nw-tpl:focus-visible {
+			outline: 2px solid #f6821f;
+			outline-offset: 2px;
+		}
+
+		.nw-tpl-top {
+			display: flex;
+			align-items: center;
+			flex-wrap: wrap;
+			gap: 7px;
+		}
+
+		.nw-badge {
+			padding: 2px 6px;
+			border-radius: 5px;
+			background: linear-gradient(135deg, #faab41 0, #f6821f 100%);
+			color: #fff;
+			font-size: 9.5px;
+			font-weight: 800;
+			letter-spacing: .4px;
+		}
+
+		.nw-tpl-name {
+			font-size: 12.5px;
+			font-weight: 700;
+			color: #0f172a;
+			letter-spacing: .1px;
+		}
+
+		.nw-tpl-id {
+			margin-left: auto;
+			font-family: 'Fira Code', 'Consolas', monospace;
+			font-size: 10.5px;
 			font-weight: 700;
 			color: #98a2b3;
 		}
 
-		/* 推荐指数：实心星绝对定位覆盖在灰色底星上，靠 width 裁切出小数星级 */
-		.ncfg-card-score {
+		.nw-meta {
 			display: flex;
 			align-items: center;
 			gap: 6px;
-			margin-top: 6px;
+			margin-top: 5px;
 		}
 
-		.ncfg-stars {
+		/* 推荐指数：实心星绝对定位覆盖在灰色底星上，靠 width 裁切出小数星级 */
+		.nw-stars {
 			position: relative;
 			display: inline-block;
-			font-size: 13px;
+			font-size: 11.5px;
 			line-height: 1;
-			letter-spacing: 1.5px;
+			letter-spacing: 1.4px;
 		}
 
-		.ncfg-stars-base {
-			color: #dbe1ea;
+		.nw-stars-base {
+			color: #e5e7eb;
 		}
 
-		.ncfg-stars-fill {
+		.nw-stars-fill {
 			position: absolute;
 			left: 0;
 			top: 0;
@@ -15559,188 +16137,691 @@
 			color: #f59e0b;
 		}
 
-		.ncfg-score-num {
+		.nw-score {
 			font-family: 'Fira Code', 'Consolas', monospace;
-			font-size: 11.5px;
+			font-size: 10.5px;
 			font-weight: 700;
 			color: #b45309;
 		}
 
-		.ncfg-card-desc {
-			margin-top: 4px;
-			font-size: 12.5px;
-			line-height: 1.6;
+		.nw-tpl-desc {
+			display: block;
+			margin: 4px 0 0;
+			font-size: 11.5px;
+			line-height: 1.5;
 			color: #667085;
 		}
 
-		.ncfg-card-tags {
+		.nw-tags {
 			display: flex;
 			flex-wrap: wrap;
-			gap: 6px;
-			margin-top: 8px;
+			gap: 5px;
+			margin-top: 7px;
 		}
 
-		.ncfg-tag {
-			padding: 2px 8px;
-			border-radius: 999px;
+		.nw-tag {
+			padding: 1px 6px;
+			border-radius: 5px;
 			background: #f1f5f9;
-			color: #475569;
-			font-size: 11px;
+			color: #667085;
+			font-size: 9.5px;
 			font-weight: 700;
+			letter-spacing: .2px;
 		}
 
-		.ncfg-retry {
-			width: 100%;
-			padding: 10px 16px;
-			border: 1px solid #f6821f;
-			border-radius: 10px;
-			background: #fff7ed;
+		.nw-go {
+			position: absolute;
+			right: 11px;
+			top: 50%;
+			width: 18px;
+			height: 18px;
+			color: #98a2b3;
+			transform: translateY(-50%);
+			transition: .18s cubic-bezier(.22, 1, .36, 1);
+		}
+
+		.nw-go svg {
+			width: 18px;
+			height: 18px;
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 2;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+		}
+
+		.nw-tpl:hover .nw-go {
 			color: #c2410c;
-			font-family: inherit;
-			font-size: 13px;
-			font-weight: 700;
-			cursor: pointer;
+			transform: translateY(-50%) translateX(2px);
 		}
 
-		.ncfg-retry:hover {
-			background: #ffedd5;
+		/* 骨架屏（加载态），避免结果区一片空白导致高度突然跳变 */
+		.nw-skel {
+			display: grid;
+			gap: 8px;
 		}
 
-		.ncfg-confirm-text {
-			margin: 0 0 20px;
-			font-size: 14px;
-			line-height: 1.7;
+		.nw-skel-card {
+			display: grid;
+			gap: 8px;
+			padding: 12px;
+			border: 1px solid #eef2f6;
+			border-radius: 12px;
+			background: #fff;
+		}
+
+		.nw-sk {
+			position: relative;
+			height: 9px;
+			border-radius: 99px;
+			overflow: hidden;
+			background: rgba(16, 24, 40, .07);
+		}
+
+		.nw-sk::after {
+			content: '';
+			position: absolute;
+			inset: 0;
+			transform: translateX(-100%);
+			background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .42), transparent);
+			animation: nwSkShine 1.3s infinite;
+		}
+
+		@keyframes nwSkShine {
+			to {
+				transform: translateX(100%);
+			}
+		}
+
+		.nw-sk-32 {
+			width: 32%;
+		}
+
+		.nw-sk-48 {
+			width: 48%;
+		}
+
+		.nw-sk-62 {
+			width: 62%;
+		}
+
+		.nw-sk-78 {
+			width: 78%;
+		}
+
+		.nw-sk-90 {
+			width: 90%;
+		}
+
+		/* 空 / 错状态：居中图标 + 说明 + 两个可执行的出口 */
+		.nw-empty {
+			display: grid;
+			justify-items: center;
+			gap: 8px;
+			padding: 22px 16px;
+			text-align: center;
+		}
+
+		.nw-empty-ic {
+			width: 46px;
+			height: 46px;
+			border-radius: 14px;
+			display: grid;
+			place-items: center;
+			background: #fff7ed;
+			border: 1px solid #fed7aa;
+			color: #c2410c;
+		}
+
+		.nw-empty-ic.is-err {
+			background: #fef2f2;
+			border-color: #fecaca;
 			color: #b91c1c;
+		}
+
+		.nw-empty-ic svg {
+			width: 22px;
+			height: 22px;
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 1.8;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+		}
+
+		.nw-empty h5 {
+			margin: 2px 0 0;
+			font-size: 13px;
+			font-weight: 800;
+			line-height: 1.4;
+			color: #0f172a;
+		}
+
+		.nw-empty p {
+			margin: 0;
+			max-width: 300px;
+			font-size: 11.5px;
+			line-height: 1.65;
+			color: #667085;
+		}
+
+		.nw-empty-actions {
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: center;
+			gap: 8px;
+			margin-top: 4px;
+		}
+
+		/* ---------- 切换确认框 ---------- */
+		.nw-confirm {
+			position: relative;
+			width: 100%;
+			max-width: 400px;
+			padding: 22px 22px 16px;
+			background: #fff;
+			border: 1px solid #e5e7eb;
+			border-radius: 18px;
+			box-shadow: 0 22px 56px rgba(16, 24, 40, .16);
+			color: #1f2937;
+			text-align: center;
+			animation: nwPop .24s cubic-bezier(.22, 1, .36, 1) both;
+		}
+
+		.nw-cf-ic {
+			width: 44px;
+			height: 44px;
+			margin: 0 auto 12px;
+			border-radius: 13px;
+			display: grid;
+			place-items: center;
+			background: #fff7ed;
+			border: 1px solid #fed7aa;
+			color: #c2410c;
+		}
+
+		.nw-cf-ic svg {
+			width: 22px;
+			height: 22px;
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 1.9;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+		}
+
+		.nw-cf-title {
+			margin: 0;
+			font-size: 15.5px;
+			font-weight: 800;
+			line-height: 1.4;
+			letter-spacing: .2px;
+			color: #0f172a;
+		}
+
+		.nw-cf-desc {
+			margin: 6px 0 14px;
+			font-size: 12px;
+			line-height: 1.65;
+			color: #667085;
+		}
+
+		.nw-cf-target {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			padding: 10px 12px;
+			border-radius: 12px;
+			background: #fff7ed;
+			border: 1px solid #fed7aa;
+			text-align: left;
+		}
+
+		.nw-cf-target .t-main {
+			min-width: 0;
+		}
+
+		.nw-cf-target .t-name {
+			font-size: 12.5px;
 			font-weight: 700;
+			color: #c2410c;
 			word-break: break-word;
 		}
 
-		html.dark-mode .ncfg-modal {
-			color: var(--text-primary);
+		.nw-cf-target .t-meta {
+			margin-top: 1px;
+			font-size: 10.5px;
+			color: #667085;
 		}
 
-		html.dark-mode .ncfg-title,
-		html.dark-mode .ncfg-card-name,
-		html.dark-mode .ncfg-result-title,
-		html.dark-mode .ncfg-question-title {
-			color: var(--text-primary);
+		.nw-cf-target .t-id {
+			flex: 0 0 auto;
+			margin-left: auto;
+			font-family: 'Fira Code', 'Consolas', monospace;
+			font-size: 11px;
+			font-weight: 700;
+			color: #c2410c;
+			opacity: .7;
 		}
 
-		html.dark-mode .ncfg-subtitle,
-		html.dark-mode .ncfg-card-desc {
-			color: #9ca3af;
+		.nw-cf-warn {
+			display: flex;
+			align-items: flex-start;
+			gap: 6px;
+			margin: 10px 0 0;
+			font-size: 11px;
+			line-height: 1.6;
+			color: #98a2b3;
+			text-align: left;
 		}
 
-		html.dark-mode .ncfg-question {
-			background: rgba(255, 255, 255, .04);
+		.nw-cf-warn svg {
+			width: 12px;
+			height: 12px;
+			flex: 0 0 12px;
+			margin-top: 2px;
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 2;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+		}
+
+		.nw-cf-actions {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 9px;
+			margin-top: 16px;
+		}
+
+		.nw-cf-actions .nw-btn {
+			width: 100%;
+		}
+
+		@keyframes nwPop {
+			from {
+				opacity: 0;
+				transform: translateY(10px) scale(.98);
+			}
+
+			to {
+				opacity: 1;
+				transform: none;
+			}
+		}
+
+		/* 窄屏底部抽屉的上滑入场：只给 ≤640px 的 .nw-shell 用，桌面仍走 nwPop */
+		@keyframes nwSheet {
+			from {
+				opacity: .6;
+				transform: translateY(24px);
+			}
+
+			to {
+				opacity: 1;
+				transform: none;
+			}
+		}
+
+		/* 原生 radio / checkbox 保留在 DOM 里（id 与 name 都是外部依赖），只做视觉隐藏。
+		   用 clip 而不是 display:none，键盘仍可聚焦，焦点环由 :focus-within 画在 label 上 */
+		.nw-sr {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			margin: -1px;
+			padding: 0;
+			border: 0;
+			overflow: hidden;
+			clip: rect(0 0 0 0);
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
+
+		/* ---------- 深色模式（与页面其它样式一样统一用 html.dark-mode 前缀） ---------- */
+		html.dark-mode .nw-shell,
+		html.dark-mode .nw-confirm {
+			background: rgba(39, 39, 39, .95);
 			border-color: #333;
+			color: #e5e5e5;
 		}
 
-		html.dark-mode .ncfg-option {
-			background: rgba(255, 255, 255, .05);
-			border-color: #3a3a3a;
-			color: #d1d5db;
+		html.dark-mode .nw-hd-txt h3,
+		html.dark-mode .nw-q-head b,
+		html.dark-mode .nw-choice-txt b,
+		html.dark-mode .nw-res-title,
+		html.dark-mode .nw-tpl-name,
+		html.dark-mode .nw-empty h5,
+		html.dark-mode .nw-cf-title {
+			color: #f7f7f7;
 		}
 
-		html.dark-mode .ncfg-option:hover,
-		html.dark-mode .ncfg-option.is-checked {
-			border-color: #f6821f;
-			background: rgba(246, 130, 31, .16);
+		html.dark-mode .nw-hd-txt p,
+		html.dark-mode .nw-choice-txt span,
+		html.dark-mode .nw-tpl-desc,
+		html.dark-mode .nw-empty p,
+		html.dark-mode .nw-res-sub,
+		html.dark-mode .nw-cf-desc,
+		html.dark-mode .nw-yn-row > p {
+			color: #a0a0a0;
+		}
+
+		html.dark-mode .nw-mark,
+		html.dark-mode .nw-cf-ic,
+		html.dark-mode .nw-empty-ic,
+		html.dark-mode .nw-q-num,
+		html.dark-mode .nw-res-title em {
+			background: rgba(246, 130, 31, .14);
+			border-color: rgba(246, 130, 31, .36);
 			color: #fdba74;
 		}
 
-		html.dark-mode .ncfg-card,
-		html.dark-mode .ncfg-back {
+		html.dark-mode .nw-prog,
+		html.dark-mode .nw-seg {
+			background: rgba(255, 255, 255, .06);
+			border-color: #333;
+		}
+
+		html.dark-mode .nw-foot {
+			background: rgba(39, 39, 39, .95);
+			border-top-color: #333;
+		}
+
+		html.dark-mode .nw-x:hover {
+			background: rgba(255, 255, 255, .08);
+			color: #e5e5e5;
+		}
+
+		html.dark-mode .nw-choice,
+		html.dark-mode .nw-tpl,
+		html.dark-mode .nw-skel-card,
+		html.dark-mode .nw-chip-back {
 			background: rgba(255, 255, 255, .05);
 			border-color: #3a3a3a;
 			color: #d1d5db;
 		}
 
-		html.dark-mode .ncfg-card:hover,
-		html.dark-mode .ncfg-back:hover {
+		html.dark-mode .nw-choice:hover,
+		html.dark-mode .nw-choice[aria-checked="true"],
+		html.dark-mode .nw-tpl:hover,
+		html.dark-mode .nw-chip-back:hover {
+			background: rgba(246, 130, 31, .16);
 			border-color: #f6821f;
 		}
 
-		html.dark-mode .ncfg-card-id {
-			color: #6b7280;
+		html.dark-mode .nw-choice[aria-checked="true"] .nw-choice-txt b,
+		html.dark-mode .nw-chip-back:hover {
+			color: #fdba74;
 		}
 
-		html.dark-mode .ncfg-tag {
+		html.dark-mode .nw-choice-ic,
+		html.dark-mode .nw-tag {
 			background: rgba(255, 255, 255, .08);
-			color: #cbd5e1;
+			color: #a0a0a0;
 		}
 
-		html.dark-mode .ncfg-status {
+		html.dark-mode .nw-choice-check {
+			background: #272727;
+			border-color: #3a3a3a;
+		}
+
+		html.dark-mode .nw-choice[aria-checked="true"] .nw-choice-check {
+			background: #f6821f;
+			border-color: #f6821f;
+		}
+
+		html.dark-mode .nw-seg-btn:hover {
+			color: #e5e5e5;
+		}
+
+		html.dark-mode .nw-seg-btn[aria-pressed="true"] {
+			background: rgba(246, 130, 31, .22);
+			color: #fdba74;
+			box-shadow: inset 0 0 0 1px rgba(246, 130, 31, .36);
+		}
+
+		html.dark-mode .nw-note {
+			background: rgba(255, 255, 255, .04);
+			border-color: #2f2f2f;
+			color: #a0a0a0;
+		}
+
+		html.dark-mode .nw-status {
 			background: rgba(255, 255, 255, .04);
 			border-color: #333;
 			color: #d1d5db;
 		}
 
-		html.dark-mode .ncfg-status.is-loading {
+		html.dark-mode .nw-status.is-loading {
 			background: rgba(246, 130, 31, .12);
 			border-color: rgba(246, 130, 31, .35);
 			color: #fdba74;
 		}
 
-		html.dark-mode .ncfg-status.is-ready {
+		html.dark-mode .nw-status.is-ok {
 			background: rgba(16, 185, 129, .12);
-			border-color: rgba(16, 185, 129, .35);
+			border-color: rgba(16, 185, 129, .34);
 			color: #6ee7b7;
 		}
 
-		html.dark-mode .ncfg-status.is-empty {
+		html.dark-mode .nw-status.is-empty {
 			background: rgba(245, 158, 11, .12);
-			border-color: rgba(245, 158, 11, .35);
+			border-color: rgba(245, 158, 11, .34);
 			color: #fcd34d;
 		}
 
-		html.dark-mode .ncfg-status.is-error {
+		html.dark-mode .nw-status.is-error {
 			background: rgba(239, 68, 68, .12);
-			border-color: rgba(239, 68, 68, .35);
+			border-color: rgba(239, 68, 68, .34);
 			color: #fca5a5;
 		}
 
-		html.dark-mode .ncfg-retry {
+		html.dark-mode .nw-empty-ic.is-err {
+			background: rgba(239, 68, 68, .12);
+			border-color: rgba(239, 68, 68, .34);
+			color: #fca5a5;
+		}
+
+		html.dark-mode .nw-btn-primary:disabled {
+			background: rgba(255, 255, 255, .08);
+			color: #a0a0a0;
+		}
+
+		html.dark-mode .nw-btn-ghost {
+			background: rgba(255, 255, 255, .06);
+			color: #a0a0a0;
+		}
+
+		html.dark-mode .nw-btn-ghost:hover {
+			background: rgba(246, 130, 31, .18);
+			color: #fdba74;
+		}
+
+		html.dark-mode .nw-btn-text {
+			color: #a0a0a0;
+		}
+
+		html.dark-mode .nw-btn-text:hover {
 			background: rgba(246, 130, 31, .14);
 			color: #fdba74;
 		}
 
-		html.dark-mode .ncfg-stars-base {
+		html.dark-mode .nw-stars-base {
 			color: #3f3f46;
 		}
 
-		html.dark-mode .ncfg-stars-fill {
+		html.dark-mode .nw-stars-fill,
+		html.dark-mode .nw-score {
 			color: #fbbf24;
 		}
 
-		html.dark-mode .ncfg-score-num {
-			color: #fbbf24;
+		html.dark-mode .nw-tpl-id,
+		html.dark-mode .nw-cf-warn {
+			color: #6f6f6f;
 		}
 
-		html.dark-mode .ncfg-confirm-text {
-			color: #fca5a5;
+		html.dark-mode .nw-q-hint {
+			color: #6f6f6f;
 		}
 
+		html.dark-mode .nw-q-hint.is-req {
+			color: #fdba74;
+		}
+
+		html.dark-mode .nw-sk {
+			background: rgba(255, 255, 255, .07);
+		}
+
+		html.dark-mode .nw-sk::after {
+			background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .09), transparent);
+		}
+
+		html.dark-mode .nw-cf-target {
+			background: rgba(246, 130, 31, .14);
+			border-color: rgba(246, 130, 31, .36);
+		}
+
+		html.dark-mode .nw-cf-target .t-name,
+		html.dark-mode .nw-cf-target .t-id {
+			color: #fdba74;
+		}
+
+		html.dark-mode .nw-cf-target .t-meta {
+			color: #a0a0a0;
+		}
+
+		html.dark-mode .nw-fab:focus-visible {
+			box-shadow: 0 0 0 3px #272727, 0 0 0 6px rgba(246, 130, 31, .55), 0 12px 28px rgba(246, 130, 31, .34);
+		}
+
+		/* ---------- 窄屏 ---------- */
 		@media (max-width: 640px) {
-			.ncfg-fab {
+			/* FAB 收成 44px 圆形：视觉 44，命中区靠 ::before 外扩到 52 */
+			.nw-fab {
 				right: 14px;
 				bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-				padding: 10px 14px;
-				font-size: 13px;
+				width: 44px;
+				height: 44px;
+				padding: 0;
+				gap: 0;
+				border-radius: 50%;
+				justify-content: center;
 			}
 
-			.ncfg-modal {
-				width: calc(100% - 20px);
-				max-height: calc(100dvh - 24px);
-				padding: 22px 16px 18px;
+			.nw-fab::before {
+				content: '';
+				position: absolute;
+				inset: -4px;
+				border-radius: 50%;
 			}
 
-			.ncfg-options {
-				flex-direction: column;
+			.nw-fab-orb {
+				width: 100%;
+				height: 100%;
+				flex: 1 1 auto;
+				border-radius: 50%;
+				background: transparent;
+				box-shadow: none;
 			}
 
-			.ncfg-option {
-				justify-content: flex-start;
+			.nw-fab-orb svg {
+				width: 20px;
+				height: 20px;
+			}
+
+			.nw-fab-txt,
+			.nw-fab-grip {
+				display: none;
+			}
+
+			/* 窄屏：向导弹窗改成贴底的底部抽屉。
+			   只作用于 #nodeConfigWizardModal（确认弹窗 #nodeConfigConfirmModal 继续居中），
+			   遮罩 padding 归 0 后顶部露出的 8% 仍是遮罩本身，点它照常关闭 */
+			#nodeConfigWizardModal {
+				padding: 0;
+				align-items: flex-end;
+			}
+
+			#nodeConfigConfirmModal {
+				padding: 12px;
+			}
+
+			.nw-shell {
+				max-width: 100%;
+				max-height: 92%;
+				border-bottom: 0;
+				border-radius: 20px 20px 0 0;
+				animation: nwSheet .3s cubic-bezier(.22, 1, .36, 1) both;
+			}
+
+			.nw-head {
+				padding: 16px 16px 12px;
+			}
+
+			.nw-body {
+				padding: 14px 16px 16px;
+			}
+
+			/* 抽屉贴底后要给 iPhone 手势条留位置，否则会压住主按钮 */
+			.nw-foot {
+				padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+			}
+
+			.nw-foot .nw-btn-primary {
+				flex: 1;
+			}
+
+			.nw-choices {
+				grid-template-columns: 1fr;
+			}
+
+			.nw-seg {
+				width: 100%;
+				max-width: none;
+			}
+
+			.nw-yn-row {
+				align-items: flex-start;
+			}
+
+			.nw-yn-row > p {
+				min-width: 100%;
+				margin-left: 0;
+			}
+
+			.nw-confirm {
+				padding: 20px 18px 14px;
+			}
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			.nw-fab,
+			.nw-fab-grip,
+			.nw-fab.is-snapping,
+			.nw-shell,
+			.nw-confirm,
+			.nw-prog i,
+			.nw-q.is-conditional,
+			.nw-btn,
+			.nw-choice,
+			.nw-choice-ic,
+			.nw-choice-check,
+			.nw-choice-check svg,
+			.nw-seg-btn,
+			.nw-x,
+			.nw-tpl,
+			.nw-tpl .nw-go,
+			.nw-chip-back {
+				transition-duration: .01ms !important;
+				animation-duration: .01ms !important;
+			}
+
+			/* 入场 / 弹窗 / 微光动效整体降级；加载转圈是状态指示，保留 */
+			.nw-fab.show,
+			.nw-shell,
+			.nw-confirm,
+			.nw-sk::after {
+				animation: none !important;
 			}
 		}
 	</style>
@@ -23939,94 +25020,190 @@
 	</div>
 
 	<!-- 节点配置向导：右下角浮动入口（节点配置数据拉取成功后显示；可拖动定位） -->
-	<button type="button" class="ncfg-fab" id="nodeConfigFab" aria-label="节点配置向导（可拖动）"
-		title="节点配置向导（可拖动）">
-		<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-			stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-			<line x1="4" y1="21" x2="4" y2="14"></line>
-			<line x1="4" y1="10" x2="4" y2="3"></line>
-			<line x1="12" y1="21" x2="12" y2="12"></line>
-			<line x1="12" y1="8" x2="12" y2="3"></line>
-			<line x1="20" y1="21" x2="20" y2="16"></line>
-			<line x1="20" y1="12" x2="20" y2="3"></line>
-			<line x1="1" y1="14" x2="7" y2="14"></line>
-			<line x1="9" y1="8" x2="15" y2="8"></line>
-			<line x1="17" y1="16" x2="23" y2="16"></line>
-		</svg>
-		<span>节点配置向导</span>
+	<button type="button" class="nw-fab" id="nodeConfigFab" aria-label="节点配置向导（可拖动）" aria-haspopup="dialog"
+		aria-expanded="false" title="节点配置向导（可拖动）">
+		<span class="nw-fab-orb" aria-hidden="true">
+			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+				<circle cx="12" cy="12" r="8.6"></circle>
+				<path d="M12 7.9l2.7 8.1-2.7-1.9-2.7 1.9z" fill="currentColor" stroke="none"></path>
+			</svg>
+		</span>
+		<span class="nw-fab-txt">
+			<b>节点配置向导</b>
+			<i>按部署情况匹配模板</i>
+		</span>
+		<span class="nw-fab-grip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
 	</button>
 
-	<!-- 节点配置向导弹窗 -->
+	<!-- 节点配置向导弹窗：头部 / 进度条 / 正文（唯一滚动区）/ 底部操作栏 -->
 	<div class="modal-overlay" id="nodeConfigWizardModal" onclick="closeNodeConfigWizard(event)">
-		<div class="modal ncfg-modal" role="dialog" aria-modal="true" aria-labelledby="ncfgTitle"
+		<div class="nw-shell" role="dialog" aria-modal="true" aria-labelledby="ncfgTitle"
 			onclick="event.stopPropagation()">
-			<button type="button" class="modal-close" onclick="closeNodeConfigWizard()">×</button>
-			<h2 class="ncfg-title" id="ncfgTitle">🧭 节点配置向导</h2>
-			<p class="ncfg-subtitle">按当前节点项目的部署情况回答几个问题，帮你挑一个合适的节点配置模板。</p>
+			<header class="nw-head">
+				<span class="nw-mark" aria-hidden="true">
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+						<circle cx="12" cy="12" r="8.6"></circle>
+						<path d="M12 7.9l2.7 8.1-2.7-1.9-2.7 1.9z" fill="currentColor" stroke="none"></path>
+					</svg>
+				</span>
+				<div class="nw-hd-txt">
+					<h3 id="ncfgTitle">节点配置向导</h3>
+					<p id="ncfgSubtitle">回答几个问题，帮你从当前可用的模板里挑一个。</p>
+				</div>
+				<button type="button" class="nw-x" aria-label="关闭" onclick="closeNodeConfigWizard()">×</button>
+			</header>
+			<div class="nw-prog"><i id="ncfgProgress"></i></div>
 
 			<!-- 提问区 -->
-			<div id="ncfgQuestionPanel">
-				<div class="ncfg-question">
-					<div class="ncfg-question-title"><span class="ncfg-q-index">Q1</span>当前节点项目的部署方式？</div>
-					<div class="ncfg-options">
-						<label class="ncfg-option" id="ncfgOptionWorkers">
-							<input type="radio" name="ncfgDeploy" value="workers" onchange="onNodeConfigWizardChange()">
-							<span>Workers</span>
+			<div class="nw-body" id="ncfgQuestionPanel">
+				<div class="nw-q">
+					<div class="nw-q-head">
+						<span class="nw-q-num">Q1</span>
+						<b>当前节点项目的部署方式</b>
+						<span class="nw-q-hint is-req">必选</span>
+					</div>
+					<div class="nw-choices">
+						<label class="nw-choice" id="ncfgOptionWorkers" aria-checked="false">
+							<input type="radio" class="nw-sr" name="ncfgDeploy" value="workers"
+								onchange="onNodeConfigWizardChange()">
+							<span class="nw-choice-ic" aria-hidden="true">
+								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+									<path d="M13 2L4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5z"></path>
+								</svg>
+							</span>
+							<span class="nw-choice-txt"><b>Workers</b><span>边缘函数，支持 gRPC</span></span>
+							<span class="nw-choice-check" aria-hidden="true">
+								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+									<path d="M20 6L9 17l-5-5"></path>
+								</svg>
+							</span>
 						</label>
-						<label class="ncfg-option" id="ncfgOptionPages">
-							<input type="radio" name="ncfgDeploy" value="pages" onchange="onNodeConfigWizardChange()">
-							<span>Pages</span>
+						<label class="nw-choice" id="ncfgOptionPages" aria-checked="false">
+							<input type="radio" class="nw-sr" name="ncfgDeploy" value="pages"
+								onchange="onNodeConfigWizardChange()">
+							<span class="nw-choice-ic" aria-hidden="true">
+								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+									<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"></rect>
+									<path d="M3.5 9h17M8 13h5"></path>
+								</svg>
+							</span>
+							<span class="nw-choice-txt"><b>Pages</b><span>静态站点 + Functions</span></span>
+							<span class="nw-choice-check" aria-hidden="true">
+								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+									<path d="M20 6L9 17l-5-5"></path>
+								</svg>
+							</span>
 						</label>
 					</div>
 				</div>
 
-				<div class="ncfg-question">
-					<div class="ncfg-question-title"><span class="ncfg-q-index">Q2</span>是否绑定了自定义域？</div>
-					<div class="ncfg-options">
-						<label class="ncfg-option" id="ncfgOptionCustomDomain">
-							<input type="checkbox" id="ncfgCustomDomain" onchange="onNodeConfigWizardChange()">
-							<span>已绑定自定义域</span>
-						</label>
+				<div class="nw-q">
+					<div class="nw-q-head">
+						<span class="nw-q-num">Q2</span>
+						<b>是否绑定了自定义域？</b>
+						<span class="nw-q-hint">决定 TLS 方案</span>
+					</div>
+					<div class="nw-yn-row">
+						<p>自定义域会解锁 h2 / h3 与 gRPC 相关模板。</p>
+						<div class="nw-seg" role="group" aria-label="是否绑定自定义域" data-seg="domain">
+							<button type="button" class="nw-seg-btn" data-val="0" aria-pressed="true"
+								onclick="setNodeConfigBooleanAnswer('domain', 0)">否</button>
+							<button type="button" class="nw-seg-btn" data-val="1" aria-pressed="false"
+								onclick="setNodeConfigBooleanAnswer('domain', 1)">是</button>
+						</div>
+						<input type="checkbox" class="nw-sr" id="ncfgCustomDomain" onchange="onNodeConfigWizardChange()">
 					</div>
 				</div>
 
-				<div class="ncfg-question" id="ncfgGrpcQuestion" style="display: none;">
-					<div class="ncfg-question-title"><span class="ncfg-q-index">Q3</span>自定义域是否开启了 gRPC 功能？</div>
-					<div class="ncfg-options">
-						<label class="ncfg-option" id="ncfgOptionGrpc">
-							<input type="checkbox" id="ncfgGrpc" onchange="onNodeConfigWizardChange()">
-							<span>已开启 gRPC</span>
-						</label>
+				<div class="nw-q is-conditional" id="ncfgGrpcQuestion">
+					<div>
+						<div class="nw-q-head" style="margin-bottom: 10px;">
+							<span class="nw-q-num">Q3</span>
+							<b>自定义域是否开启了 gRPC？</b>
+							<span class="nw-q-hint">条件题</span>
+						</div>
+						<div class="nw-yn-row">
+							<p>Cloudflare 对应域名 → 网络 (Network) → gRPC。</p>
+							<div class="nw-seg" role="group" aria-label="是否开启 gRPC" data-seg="grpc">
+								<button type="button" class="nw-seg-btn" data-val="0" aria-pressed="true"
+									onclick="setNodeConfigBooleanAnswer('grpc', 0)">否</button>
+								<button type="button" class="nw-seg-btn" data-val="1" aria-pressed="false"
+									onclick="setNodeConfigBooleanAnswer('grpc', 1)">是</button>
+							</div>
+							<input type="checkbox" class="nw-sr" id="ncfgGrpc" onchange="onNodeConfigWizardChange()">
+						</div>
 					</div>
 				</div>
 
-				<div class="ncfg-actions">
-					<button type="button" class="btn btn-primary" id="ncfgSubmitBtn" onclick="submitNodeConfigWizard()"
-						disabled>提交结果,获取适配配置</button>
-					<button type="button" class="btn btn-secondary" onclick="closeNodeConfigWizard()">取消</button>
+				<div class="nw-note">
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+						<circle cx="12" cy="12" r="9"></circle>
+						<path d="M12 11v5M12 8h.01"></path>
+					</svg>
+					答案只用于筛选模板，不会改动当前配置；点模板后才进入一次确认。
 				</div>
 			</div>
 
 			<!-- 结果区 -->
-			<div id="ncfgResultPanel" style="display: none;">
-				<div class="ncfg-result-head">
-					<span class="ncfg-result-title" id="ncfgResultTitle">适配的节点配置模板</span>
-					<button type="button" class="ncfg-back" onclick="backToNodeConfigQuestions()">← 返回修改</button>
+			<div class="nw-body" id="ncfgResultPanel" style="display: none;">
+				<div class="nw-res-head">
+					<div>
+						<h4 class="nw-res-title"><span id="ncfgResultTitle">适配的节点配置模板</span><em
+								id="ncfgResultCount"></em></h4>
+						<p class="nw-res-sub">已按推荐指数从高到低排列</p>
+					</div>
+					<button type="button" class="nw-chip-back" onclick="backToNodeConfigQuestions()">
+						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+							<path d="M15 6l-6 6 6 6"></path>
+						</svg>
+						返回修改
+					</button>
 				</div>
-				<div class="ncfg-status" id="ncfgStatus"></div>
-				<div class="ncfg-list" id="ncfgTemplateList"></div>
+				<div class="nw-status" id="ncfgStatus"></div>
+				<div class="nw-list" id="ncfgTemplateList"></div>
 			</div>
+
+			<!-- 底部操作栏：只在提问态出现；结果态只保留右上角「返回修改」 -->
+			<footer class="nw-foot" id="ncfgFoot">
+				<button type="button" class="nw-btn nw-btn-text" onclick="closeNodeConfigWizard()">取消</button>
+				<div class="nw-grow"></div>
+				<button type="button" class="nw-btn nw-btn-primary" id="ncfgSubmitBtn" onclick="submitNodeConfigWizard()"
+					disabled>匹配节点配置模板</button>
+			</footer>
 		</div>
 	</div>
 
 	<!-- 节点配置切换确认弹窗 -->
 	<div class="modal-overlay" id="nodeConfigConfirmModal" onclick="closeNodeConfigConfirm(event)">
-		<div class="modal" style="max-width: 420px;" onclick="event.stopPropagation()">
-			<h2 class="reset-modal-title">⚠️ 切换节点配置</h2>
-			<p class="ncfg-confirm-text" id="ncfgConfirmText">确定要将节点配置切换至该模板吗？</p>
-			<div class="ncfg-actions ncfg-actions-row">
-				<button type="button" class="btn btn-primary" id="ncfgConfirmBtn" onclick="confirmNodeConfigSwitch()">确定</button>
-				<button type="button" class="btn btn-secondary" onclick="closeNodeConfigConfirm()">取消</button>
+		<div class="nw-confirm" role="dialog" aria-modal="true" aria-labelledby="ncfgConfirmTitle"
+			onclick="event.stopPropagation()">
+			<span class="nw-cf-ic" aria-hidden="true">
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+					<path d="M12 3l7 4v5c0 4.4-2.9 7.8-7 9-4.1-1.2-7-4.6-7-9V7z"></path>
+					<path d="M9.4 11.8l1.9 1.9 3.5-3.7"></path>
+				</svg>
+			</span>
+			<h3 class="nw-cf-title" id="ncfgConfirmTitle">切换节点配置</h3>
+			<p class="nw-cf-desc" id="ncfgConfirmText">当前节点配置会被替换为下面这个模板。</p>
+			<div class="nw-cf-target">
+				<div class="t-main">
+					<div class="t-name" id="ncfgConfirmName">—</div>
+					<div class="t-meta" id="ncfgConfirmMeta">—</div>
+				</div>
+				<span class="t-id" id="ncfgConfirmId">#</span>
+			</div>
+			<p class="nw-cf-warn">
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+					<circle cx="12" cy="12" r="9"></circle>
+					<path d="M12 11v5M12 8h.01"></path>
+				</svg>
+				切换后需更新订阅才会生效；当前表单会在提交成功后自动同步。
+			</p>
+			<div class="nw-cf-actions">
+				<button type="button" class="nw-btn nw-btn-ghost" id="ncfgConfirmCancelBtn"
+					onclick="closeNodeConfigConfirm()">取消</button>
+				<button type="button" class="nw-btn nw-btn-primary" id="ncfgConfirmBtn"
+					onclick="confirmNodeConfigSwitch()">确认切换</button>
 			</div>
 		</div>
 	</div>
@@ -38553,7 +39730,9 @@
 		const NODE_CONFIG_FAB_LONG_PRESS_MS = 250;                        // 触摸/笔长按多久进入拖拽态（鼠标不走长按）
 		const NODE_CONFIG_FAB_MOVE_CANCEL_PX = 8;                         // 长按未成立前位移超过该值视为滚动，取消长按
 		const NODE_CONFIG_FAB_CLICK_MOVE_PX = 4;                          // 拖拽位移超过该值才算真的移动过，否则仍算点击
-		const NODE_CONFIG_FAB_MARGIN = 8;                                 // 拖拽时距视口边缘的留白
+		const NODE_CONFIG_FAB_MARGIN = 8;                                 // 拖拽时距视口边缘的留白（桌面）
+		const NODE_CONFIG_FAB_SAFE_MARGIN_MOBILE = 12;                    // 窄屏的安全边距（手势区更好避让）
+		const NODE_CONFIG_FAB_SNAP_MS = 240;                              // 越界自愈滑回默认位的时长
 		const NODE_CONFIG_FAB_STORAGE_KEY = 'nodeConfigFabPosition';      // 位置持久化 key
 
 		// 模板 config 里用到的字段 → 该功能的最低版本（与面板功能开关共用同一份常量，避免两处漂移）
@@ -38677,6 +39856,8 @@
 		let nodeConfigFabStartX = 0;                 // 按下时的指针位置，用于判断是否滚动 / 是否真的移动过
 		let nodeConfigFabStartY = 0;
 		let nodeConfigFabResizeTimer = null;         // resize 防抖
+		let nodeConfigFabSnapTimer = null;           // 越界自愈的滑回动画计时器
+		let nodeConfigFabClampWarned = false;        // 越界自愈只告警一次，避免刷控制台
 
 		// offsetWidth/Height 不受 transform 影响，比 getBoundingClientRect 更适合算边界
 		function getNodeConfigFabSize(fab) {
@@ -38686,35 +39867,75 @@
 			return { width: width, height: height };
 		}
 
-		// 把坐标夹在 [MARGIN, 视口尺寸 - 自身尺寸 - MARGIN] 之间
-		function clampNodeConfigFabCoord(value, maxEdge) {
-			const upper = Math.max(NODE_CONFIG_FAB_MARGIN, maxEdge - NODE_CONFIG_FAB_MARGIN);
-			if (!Number.isFinite(value)) return NODE_CONFIG_FAB_MARGIN;
-			return Math.min(Math.max(value, NODE_CONFIG_FAB_MARGIN), upper);
+		// 视口尺寸：宽度用布局视口 clientWidth，高度优先 visualViewport.height
+		//（iOS / Android 地址栏收起、软键盘弹出时 innerHeight 会滞后，直接拿来算边界会算错）
+		function getNodeConfigFabViewport() {
+			const docEl = document.documentElement;
+			const layoutWidth = Math.max(1, Math.round((docEl && docEl.clientWidth) || window.innerWidth || 1));
+			const layoutHeight = Math.max(1, Math.round((docEl && docEl.clientHeight) || window.innerHeight || 1));
+			const viewport = window.visualViewport;
+			const visualHeight = (viewport && Number.isFinite(viewport.height) && viewport.height > 0)
+				? viewport.height
+				: layoutHeight;
+			return {
+				width: layoutWidth,
+				height: Math.max(1, Math.round(Math.min(layoutHeight, visualHeight)))
+			};
 		}
 
-		// 位置一律走 inline left/top，同时把 right/bottom 置为 auto，避免两套定位互相打架
+		// 安全边距：桌面 8，窄屏 12（移动端更容易贴边被手势区吃掉）
+		function getNodeConfigFabSafeMargin() {
+			return window.innerWidth <= 640 ? NODE_CONFIG_FAB_SAFE_MARGIN_MOBILE : NODE_CONFIG_FAB_MARGIN;
+		}
+
+		// 合法区间：左上不小于安全边距，右下不超过 视口 - 自身尺寸 - 安全边距
+		function getNodeConfigFabBounds(viewport, size, margin) {
+			return {
+				minLeft: margin,
+				minTop: margin,
+				maxLeft: Math.max(margin, viewport.width - size.width - margin),
+				maxTop: Math.max(margin, viewport.height - size.height - margin)
+			};
+		}
+
+		// FAB 与可视区的交集面积 / 自身面积：小于 0.5 说明已经"跑丢"，需要自愈
+		function getNodeConfigFabVisibleRatio(fab, viewport) {
+			const rect = fab.getBoundingClientRect();
+			const area = Math.max(1, rect.width * rect.height);
+			const overlapWidth = Math.max(0, Math.min(rect.right, viewport.width) - Math.max(rect.left, 0));
+			const overlapHeight = Math.max(0, Math.min(rect.bottom, viewport.height) - Math.max(rect.top, 0));
+			return overlapWidth * overlapHeight / area;
+		}
+
+		// 位置一律走 inline left/top，同时把 right/bottom 置为 auto，避免两套定位互相打架。
+		// 边界用 getNodeConfigFabViewport() 而不是 window.innerWidth/Height：移动端两者不等价
 		function setNodeConfigFabPosition(fab, left, top) {
 			if (!fab) return;
 			const size = getNodeConfigFabSize(fab);
-			const clampedLeft = clampNodeConfigFabCoord(left, window.innerWidth - size.width);
-			const clampedTop = clampNodeConfigFabCoord(top, window.innerHeight - size.height);
+			const bounds = getNodeConfigFabBounds(getNodeConfigFabViewport(), size, getNodeConfigFabSafeMargin());
+			const safeLeft = Number.isFinite(left)
+				? Math.min(Math.max(left, bounds.minLeft), bounds.maxLeft)
+				: bounds.minLeft;
+			const safeTop = Number.isFinite(top)
+				? Math.min(Math.max(top, bounds.minTop), bounds.maxTop)
+				: bounds.minTop;
 			fab.style.right = 'auto';
 			fab.style.bottom = 'auto';
-			fab.style.left = clampedLeft + 'px';
-			fab.style.top = clampedTop + 'px';
+			fab.style.left = safeLeft + 'px';
+			fab.style.top = safeTop + 'px';
 		}
 
 		// 存归一化比例而不是像素：换屏 / 改窗口大小后等比还原，不会掉到视口外
 		function saveNodeConfigFabPosition(fab) {
 			if (!fab) return;
 			const size = getNodeConfigFabSize(fab);
+			const viewport = getNodeConfigFabViewport();
 			const parsedLeft = parseFloat(fab.style.left);
 			const parsedTop = parseFloat(fab.style.top);
 			const left = Number.isFinite(parsedLeft) ? parsedLeft : NODE_CONFIG_FAB_MARGIN;
 			const top = Number.isFinite(parsedTop) ? parsedTop : NODE_CONFIG_FAB_MARGIN;
-			const spanX = Math.max(1, window.innerWidth - size.width);
-			const spanY = Math.max(1, window.innerHeight - size.height);
+			const spanX = Math.max(1, viewport.width - size.width);
+			const spanY = Math.max(1, viewport.height - size.height);
 			const payload = {
 				rx: Math.min(1, Math.max(0, left / spanX)),
 				ry: Math.min(1, Math.max(0, top / spanY))
@@ -38760,8 +39981,9 @@
 			const saved = readNodeConfigFabPosition();
 			if (!saved) return;
 			const size = getNodeConfigFabSize(fab);
-			const left = saved.rx * Math.max(1, window.innerWidth - size.width);
-			const top = saved.ry * Math.max(1, window.innerHeight - size.height);
+			const viewport = getNodeConfigFabViewport();
+			const left = saved.rx * Math.max(1, viewport.width - size.width);
+			const top = saved.ry * Math.max(1, viewport.height - size.height);
 			setNodeConfigFabPosition(fab, left, top);
 		}
 
@@ -38871,20 +40093,83 @@
 			if (fab && wasMoved) saveNodeConfigFabPosition(fab);
 		}
 
-		// 视口变化后按存下来的比例重算并 clamp，保证不会跑出边界
-		function handleNodeConfigFabViewportResize() {
-			nodeConfigFabResizeTimer = null;
+		// 越界自愈时给 FAB 临时挂上 .is-snapping，让 left/top 的变化走 240ms 过渡（不瞬移）
+		function startNodeConfigFabSnap(fab) {
+			if (!fab) return;
+			fab.classList.add('is-snapping');
+			if (nodeConfigFabSnapTimer !== null) window.clearTimeout(nodeConfigFabSnapTimer);
+			nodeConfigFabSnapTimer = window.setTimeout(function () {
+				nodeConfigFabSnapTimer = null;
+				fab.classList.remove('is-snapping');
+			}, NODE_CONFIG_FAB_SNAP_MS + 80);
+		}
+
+		// 把浮动入口钳回可视区。窗口缩放 / 转屏 / visualViewport 变化 / bfcache 恢复都统一走这里：
+		// 1) 记住过位置 → 按比例换算到新视口（换屏后等比落回原位）
+		// 2) 与可视区交集不足自身 50% → 240ms 滑回默认右下角，并 warn 一次（否则按钮永远消失，没人能排查）
+		// 3) 其余情况至少保证完整落在安全边距内
+		function clampFabToViewport() {
 			const fab = document.getElementById('nodeConfigFab');
-			if (!fab || nodeConfigFabDragging) return;
-			// 没被真正拖过时还是 CSS 的 right/bottom 定位，跟着视口走，不用管
-			if (!fab.style.left || !fab.style.top) return;
-			if (readNodeConfigFabPosition()) {
-				applySavedNodeConfigFabPosition();
+			if (!fab) return;
+			// display:none 时量不到尺寸，必须等 .show 之后；拖拽中不抢位置
+			if (!fab.classList.contains('show') || nodeConfigFabDragging) return;
+			const size = getNodeConfigFabSize(fab);
+			if (!size.width || !size.height) return;
+
+			const viewport = getNodeConfigFabViewport();
+			const margin = getNodeConfigFabSafeMargin();
+			const bounds = getNodeConfigFabBounds(viewport, size, margin);
+			// 还没被真正拖过 → 仍是 CSS 的 right/bottom 定位，跟着视口走，不要固化成 inline
+			const hasInlinePosition = !!(fab.style.left || fab.style.top);
+
+			let targetLeft = fab.offsetLeft;
+			let targetTop = fab.offsetTop;
+
+			if (hasInlinePosition) {
+				const saved = readNodeConfigFabPosition();
+				if (saved) {
+					targetLeft = saved.rx * Math.max(1, viewport.width - size.width);
+					targetTop = saved.ry * Math.max(1, viewport.height - size.height);
+				}
+			}
+
+			const selfHeal = getNodeConfigFabVisibleRatio(fab, viewport) < 0.5;
+			if (selfHeal) {
+				targetLeft = bounds.maxLeft;
+				targetTop = bounds.maxTop;
+			}
+
+			const nextLeft = Math.min(Math.max(targetLeft, bounds.minLeft), bounds.maxLeft);
+			const nextTop = Math.min(Math.max(targetTop, bounds.minTop), bounds.maxTop);
+
+			if (selfHeal) {
+				startNodeConfigFabSnap(fab);
+				setNodeConfigFabPosition(fab, nextLeft, nextTop);
+				saveNodeConfigFabPosition(fab);
+				if (!nodeConfigFabClampWarned) {
+					nodeConfigFabClampWarned = true;
+					console.warn('[节点配置向导] 浮动入口被视口变化挤出可视区，已自动收回右下角');
+				}
 				return;
 			}
-			// 有 inline 位置但读不到存档（隐私模式 / 存档被清 / 存档损坏）：至少按当前布局值夹回视口，
-			// 否则窗口变小后按钮会留在视口外，用户再也点不到入口
-			setNodeConfigFabPosition(fab, fab.offsetLeft, fab.offsetTop);
+
+			// 用 CSS 定位且本来就落在安全区内的，保持 right/bottom，不要变成 inline
+			if (!hasInlinePosition &&
+				Math.abs(nextLeft - targetLeft) < 0.5 && Math.abs(nextTop - targetTop) < 0.5) {
+				return;
+			}
+
+			setNodeConfigFabPosition(fab, nextLeft, nextTop);
+		}
+
+		// 视口变化可能一秒内触发几十次，统一 120ms 防抖后再算
+		function scheduleNodeConfigFabClamp() {
+			if (nodeConfigFabResizeTimer !== null) window.clearTimeout(nodeConfigFabResizeTimer);
+			nodeConfigFabResizeTimer = window.setTimeout(function () {
+				nodeConfigFabResizeTimer = null;
+				clampFabToViewport();
+				syncNodeConfigBodyFade();
+			}, 120);
 		}
 
 		function bindNodeConfigFab() {
@@ -38941,10 +40226,13 @@
 			window.addEventListener('pointermove', handleNodeConfigFabPointerMove);
 			window.addEventListener('pointerup', handleNodeConfigFabPointerEnd);
 			window.addEventListener('pointercancel', handleNodeConfigFabPointerEnd);
-			window.addEventListener('resize', function () {
-				if (nodeConfigFabResizeTimer !== null) window.clearTimeout(nodeConfigFabResizeTimer);
-				nodeConfigFabResizeTimer = window.setTimeout(handleNodeConfigFabViewportResize, 120);
-			});
+			// 视口相关事件全部收口到同一套钳制逻辑，避免只监听 resize 时漏掉转屏与 bfcache 恢复
+			window.addEventListener('resize', scheduleNodeConfigFabClamp);
+			window.addEventListener('orientationchange', scheduleNodeConfigFabClamp);
+			window.addEventListener('pageshow', scheduleNodeConfigFabClamp);
+			if (window.visualViewport) {
+				window.visualViewport.addEventListener('resize', scheduleNodeConfigFabClamp);
+			}
 		}
 
 		function showNodeConfigFab() {
@@ -38954,6 +40242,55 @@
 			fab.classList.add('show');
 			// 必须在 .show 之后：display:none 时量不到尺寸
 			applySavedNodeConfigFabPosition();
+			clampFabToViewport();
+		}
+
+		// 头部一行标题 + 一行副标题：提问态 / 结果态文案不同，统一从这里改
+		function setNodeConfigWizardHeader(title, subtitle) {
+			const titleEl = document.getElementById('ncfgTitle');
+			if (titleEl) titleEl.textContent = title;
+			const subtitleEl = document.getElementById('ncfgSubtitle');
+			if (subtitleEl) subtitleEl.textContent = subtitle;
+		}
+
+		function setNodeConfigResultCount(value) {
+			const countEl = document.getElementById('ncfgResultCount');
+			if (!countEl) return;
+			countEl.textContent = (value === undefined || value === null) ? '' : String(value);
+		}
+
+		// 进度条按「实际可见问题数」推进：Pages 是 2 问，Workers + 自定义域才是 3 问，
+		// 不会出现永远走不到的第三步
+		function updateNodeConfigProgress() {
+			const bar = document.getElementById('ncfgProgress');
+			if (!bar) return;
+			const needGrpc = nodeConfigAnswers.deploy === 'workers' && nodeConfigAnswers.customDomain;
+			const total = needGrpc ? 3 : 2;
+			let done = 0;
+			if (nodeConfigAnswers.deploy) done = 1;
+			if (nodeConfigAnswers.deploy && nodeConfigAnswers.customDomain) done = needGrpc ? 3 : 2;
+			bar.style.width = Math.max(18, Math.round(done / total * 100)) + '%';
+		}
+
+		// 正文可滚动时底部渐隐：提示下面还有内容，避免"列表被切了一半"的错觉
+		function syncNodeConfigBodyFade() {
+			['ncfgQuestionPanel', 'ncfgResultPanel'].forEach(function (id) {
+				const panel = document.getElementById(id);
+				if (!panel || panel.style.display === 'none') return;
+				const canScroll = panel.scrollHeight - panel.clientHeight - panel.scrollTop > 8;
+				panel.classList.toggle('can-scroll', canScroll);
+			});
+		}
+
+		let nodeConfigPanelScrollBound = false;
+
+		function bindNodeConfigPanelScroll() {
+			if (nodeConfigPanelScrollBound) return;
+			nodeConfigPanelScrollBound = true;
+			['ncfgQuestionPanel', 'ncfgResultPanel'].forEach(function (id) {
+				const panel = document.getElementById(id);
+				if (panel) panel.addEventListener('scroll', syncNodeConfigBodyFade);
+			});
 		}
 
 		function openNodeConfigWizard() {
@@ -38961,12 +40298,19 @@
 			if (!modal) return;
 			resetNodeConfigWizard();
 			modal.classList.add('show');
+			bindNodeConfigPanelScroll();
+			const fab = document.getElementById('nodeConfigFab');
+			if (fab) fab.setAttribute('aria-expanded', 'true');
+			updateNodeConfigProgress();
+			syncNodeConfigBodyFade();
 		}
 
 		function closeNodeConfigWizard(event) {
 			if (event && event.target && event.target.id !== 'nodeConfigWizardModal') return;
 			const modal = document.getElementById('nodeConfigWizardModal');
 			if (modal) modal.classList.remove('show');
+			const fab = document.getElementById('nodeConfigFab');
+			if (fab) fab.setAttribute('aria-expanded', 'false');
 			closeNodeConfigConfirm();
 		}
 
@@ -38982,27 +40326,59 @@
 
 			syncNodeConfigOptionStyles();
 
+			// Q3 用 grid-template-rows 0fr → 1fr 控制显隐，靠类名而不是 display
 			const grpcQuestion = document.getElementById('ncfgGrpcQuestion');
-			if (grpcQuestion) grpcQuestion.style.display = 'none';
+			if (grpcQuestion) grpcQuestion.classList.remove('is-shown');
+
+			// 正文容器是 display:grid（靠 gap 控间距），显隐必须写 grid，写成 block 会让间距全部失效
 			const questionPanel = document.getElementById('ncfgQuestionPanel');
-			if (questionPanel) questionPanel.style.display = 'block';
+			if (questionPanel) questionPanel.style.display = 'grid';
 			const resultPanel = document.getElementById('ncfgResultPanel');
 			if (resultPanel) resultPanel.style.display = 'none';
+			const foot = document.getElementById('ncfgFoot');
+			if (foot) foot.style.display = 'flex';
+
+			setNodeConfigWizardHeader('节点配置向导', '回答几个问题，帮你从当前可用的模板里挑一个。');
+			setNodeConfigResultCount('');
 			setNodeConfigStatus('idle', '');
 			renderNodeConfigTemplateList([], true);
+			updateNodeConfigProgress();
+			syncNodeConfigBodyFade();
 
 			const submitBtn = document.getElementById('ncfgSubmitBtn');
-			if (submitBtn) submitBtn.disabled = true;
+			if (submitBtn) {
+				submitBtn.disabled = true;
+				submitBtn.textContent = '匹配节点配置模板';
+			}
 		}
 
+		// 勾选态改由 aria-checked / aria-pressed 驱动（旧版是 .is-checked 类），
+		// 这里统一按原生控件的 checked 值回写属性，样式表就能自动生效
 		function syncNodeConfigOptionStyles() {
-			document.querySelectorAll('.ncfg-option').forEach(function (option) {
-				const input = option.querySelector('input');
-				option.classList.toggle('is-checked', !!(input && input.checked));
+			document.querySelectorAll('.nw-choice').forEach(function (choice) {
+				const input = choice.querySelector('input[name="ncfgDeploy"]');
+				choice.setAttribute('aria-checked', String(!!(input && input.checked)));
+			});
+
+			document.querySelectorAll('.nw-seg').forEach(function (seg) {
+				const group = seg.getAttribute('data-seg');
+				const input = document.getElementById(group === 'grpc' ? 'ncfgGrpc' : 'ncfgCustomDomain');
+				const value = (input && input.checked) ? '1' : '0';
+				seg.querySelectorAll('.nw-seg-btn').forEach(function (btn) {
+					btn.setAttribute('aria-pressed', String(btn.getAttribute('data-val') === value));
+				});
 			});
 		}
 
-		// Q1 选 workers + Q2 勾选自定义域，才会追问 Q3；其余组合 gRPC 一律为 false
+		// 分段控件不改取数逻辑：点「是 / 否」只把值写回原生 checkbox，再走既有的 onNodeConfigWizardChange
+		function setNodeConfigBooleanAnswer(field, value) {
+			const input = document.getElementById(field === 'grpc' ? 'ncfgGrpc' : 'ncfgCustomDomain');
+			if (!input) return;
+			input.checked = !!value;
+			onNodeConfigWizardChange();
+		}
+
+		// Q1 选 workers + Q2 选「是」，才会追问 Q3；其余组合 gRPC 一律为 false
 		function onNodeConfigWizardChange() {
 			const checkedDeploy = document.querySelector('input[name="ncfgDeploy"]:checked');
 			nodeConfigAnswers.deploy = checkedDeploy ? checkedDeploy.value : '';
@@ -39012,16 +40388,20 @@
 
 			const canAskGrpc = nodeConfigAnswers.deploy === 'workers' && nodeConfigAnswers.customDomain;
 			const grpcQuestion = document.getElementById('ncfgGrpcQuestion');
-			if (grpcQuestion) grpcQuestion.style.display = canAskGrpc ? 'block' : 'none';
+			if (grpcQuestion) grpcQuestion.classList.toggle('is-shown', canAskGrpc);
 
 			const grpcInput = document.getElementById('ncfgGrpc');
 			if (!canAskGrpc && grpcInput) grpcInput.checked = false;
 			nodeConfigAnswers.grpc = !!(canAskGrpc && grpcInput && grpcInput.checked);
 
 			syncNodeConfigOptionStyles();
+			updateNodeConfigProgress();
 
 			const submitBtn = document.getElementById('ncfgSubmitBtn');
 			if (submitBtn) submitBtn.disabled = !nodeConfigAnswers.deploy;
+
+			// Q3 展开 / 收起会改变正文高度，重新判断一次是否需要底部渐隐
+			syncNodeConfigBodyFade();
 		}
 
 		// 由答案生成参与匹配的三个字段
@@ -39157,32 +40537,62 @@
 				'可先刷新页面重试，或升级 Worker 后再来。';
 		}
 
+		// 状态条图标（loading 用旋转圈，其余用内联 SVG）
+		const NODE_CONFIG_STATUS_ICONS = {
+			ready: '<path d="M20 6L9 17l-5-5"></path>',
+			empty: '<circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path>',
+			error: '<path d="M12 3.5l8.5 15h-17z"></path><path d="M12 9.5v4.5M12 17h.01"></path>'
+		};
+
+		// 状态条四态：loading / ready（绿色 is-ok）/ empty / error；kind 为 idle 或文案为空时整条隐藏
 		function setNodeConfigStatus(kind, text) {
 			const status = document.getElementById('ncfgStatus');
 			if (!status) return;
-			status.className = 'ncfg-status' + (kind && kind !== 'idle' ? ' is-' + kind : '');
-			if (kind === 'loading') {
-				status.innerHTML = '<span class="ncfg-spinner" aria-hidden="true"></span><span>' +
-					escapeNodeConfigText(text) + '</span>';
-			} else {
-				status.textContent = text || '';
+			if (!kind || kind === 'idle' || !text) {
+				status.className = 'nw-status';
+				status.innerHTML = '';
+				return;
 			}
+			// ready 在样式表里叫 is-ok，其余与 kind 同名
+			status.className = 'nw-status is-' + (kind === 'ready' ? 'ok' : kind);
+			const icon = (kind === 'loading')
+				? '<span class="nw-spin nw-spin-brand" aria-hidden="true"></span>'
+				: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">' +
+				(NODE_CONFIG_STATUS_ICONS[kind] || NODE_CONFIG_STATUS_ICONS.empty) + '</svg>';
+			status.innerHTML = icon + '<span>' + escapeNodeConfigText(text) + '</span>';
 		}
 
 		function showNodeConfigResultPanel(title) {
 			const questionPanel = document.getElementById('ncfgQuestionPanel');
 			if (questionPanel) questionPanel.style.display = 'none';
+			// 结果区同样是 display:grid（靠 gap 控间距），写成 block 会让状态条和列表贴死
 			const resultPanel = document.getElementById('ncfgResultPanel');
-			if (resultPanel) resultPanel.style.display = 'block';
+			if (resultPanel) resultPanel.style.display = 'grid';
 			const titleEl = document.getElementById('ncfgResultTitle');
 			if (titleEl) titleEl.textContent = title;
+			// 结果态不要底部操作栏，只保留右上角的「返回修改」
+			const foot = document.getElementById('ncfgFoot');
+			if (foot) foot.style.display = 'none';
+			setNodeConfigWizardHeader('节点配置向导', '正在按你的答案筛模板。');
 		}
 
 		function backToNodeConfigQuestions() {
 			const questionPanel = document.getElementById('ncfgQuestionPanel');
-			if (questionPanel) questionPanel.style.display = 'block';
+			if (questionPanel) questionPanel.style.display = 'grid';
 			const resultPanel = document.getElementById('ncfgResultPanel');
 			if (resultPanel) resultPanel.style.display = 'none';
+			const foot = document.getElementById('ncfgFoot');
+			if (foot) foot.style.display = 'flex';
+
+			setNodeConfigWizardHeader('节点配置向导', '回答几个问题，帮你从当前可用的模板里挑一个。');
+			updateNodeConfigProgress();
+
+			const submitBtn = document.getElementById('ncfgSubmitBtn');
+			if (submitBtn) {
+				submitBtn.disabled = !nodeConfigAnswers.deploy;
+				submitBtn.textContent = '匹配节点配置模板';
+			}
+			syncNodeConfigBodyFade();
 		}
 
 		// 推荐指数（主观评分，0~5，可能是 3 / 3.5 / 4.5 这类小数）；数据缺失或非法一律按 0 处理
@@ -39210,13 +40620,13 @@
 			const scoreText = String(score).replace(/\.0$/, '');
 			const label = '推荐指数 ' + scoreText + ' / 5';
 
-			return '<div class="ncfg-card-score" aria-label="' + escapeNodeConfigText(label) + '">' +
-				'<span class="ncfg-stars" aria-hidden="true">' +
-				'<span class="ncfg-stars-base">★★★★★</span>' +
-				'<span class="ncfg-stars-fill" style="width:' + escapeNodeConfigText(percentText) + '">★★★★★</span>' +
+			return '<span class="nw-meta">' +
+				'<span class="nw-stars" role="img" aria-label="' + escapeNodeConfigText(label) + '">' +
+				'<span class="nw-stars-base">★★★★★</span>' +
+				'<span class="nw-stars-fill" style="width:' + escapeNodeConfigText(percentText) + '">★★★★★</span>' +
 				'</span>' +
-				'<span class="ncfg-score-num">' + escapeNodeConfigText(scoreText) + '</span>' +
-				'</div>';
+				'<span class="nw-score">' + escapeNodeConfigText(scoreText) + '</span>' +
+				'</span>';
 		}
 
 		function renderNodeConfigTemplateList(list, loading) {
@@ -39229,36 +40639,74 @@
 			}
 
 			const templates = Array.isArray(list) ? list : [];
-			box.innerHTML = templates.map(function (template) {
+			box.innerHTML = templates.map(function (template, index) {
 				const name = escapeNodeConfigText(template.name || ('模板 ' + template.id));
 				const desc = escapeNodeConfigText(template['特点描述'] || '');
 				const tags = Array.isArray(template['标签']) ? template['标签'] : [];
 				const tagHtml = tags.map(function (tag) {
-					return '<span class="ncfg-tag">' + escapeNodeConfigText(tag) + '</span>';
+					return '<span class="nw-tag">' + escapeNodeConfigText(tag) + '</span>';
 				}).join('');
 				const scoreHtml = buildNodeConfigScoreHtml(template);
 
-				return '<button type="button" class="ncfg-card" data-template-id="' +
+				return '<button type="button" class="nw-tpl" data-template-id="' +
 					escapeNodeConfigText(template.id) + '" onclick="requestNodeConfigSwitch(this.dataset.templateId)">' +
-					'<div class="ncfg-card-head">' +
-					'<span class="ncfg-card-name">' + name + '</span>' +
-					'<span class="ncfg-card-id">#' + escapeNodeConfigText(template.id) + '</span>' +
-					'</div>' +
+					'<span class="nw-tpl-top">' +
+					// 列表已按推荐指数降序排过，第一张就是最匹配的那张
+					(index === 0 ? '<span class="nw-badge">最匹配</span>' : '') +
+					'<span class="nw-tpl-name">' + name + '</span>' +
+					'<span class="nw-tpl-id">#' + escapeNodeConfigText(template.id) + '</span>' +
+					'</span>' +
 					scoreHtml +
-					(desc ? '<div class="ncfg-card-desc">' + desc + '</div>' : '') +
-					(tagHtml ? '<div class="ncfg-card-tags">' + tagHtml + '</div>' : '') +
+					(desc ? '<span class="nw-tpl-desc">' + desc + '</span>' : '') +
+					(tagHtml ? '<span class="nw-tags">' + tagHtml + '</span>' : '') +
+					'<span class="nw-go" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">' +
+					'<path d="M9 6l6 6-6 6"></path></svg></span>' +
 					'</button>';
 			}).join('');
+
+			// 列表内容变了，重新判断一次是否需要底部渐隐
+			syncNodeConfigBodyFade();
 		}
 
-		// 失败/无结果时给一个可点的重试入口，不让弹窗停在死状态
-		function renderNodeConfigRetry(label, handler) {
+		// 加载态骨架屏：替代一片空白，避免结果区高度忽然跳变
+		function renderNodeConfigSkeleton() {
 			const box = document.getElementById('ncfgTemplateList');
 			if (!box) return;
-			box.innerHTML = '<button type="button" class="ncfg-retry" id="ncfgRetryBtn">' +
-				escapeNodeConfigText(label) + '</button>';
-			const btn = document.getElementById('ncfgRetryBtn');
-			if (btn && handler) btn.onclick = handler;
+			box.innerHTML = '<div class="nw-skel">' +
+				'<div class="nw-skel-card"><div class="nw-sk nw-sk-62"></div>' +
+				'<div class="nw-sk nw-sk-32"></div><div class="nw-sk nw-sk-90"></div></div>' +
+				'<div class="nw-skel-card"><div class="nw-sk nw-sk-48"></div>' +
+				'<div class="nw-sk nw-sk-32"></div><div class="nw-sk nw-sk-78"></div></div>' +
+				'</div>';
+			syncNodeConfigBodyFade();
+		}
+
+		// 空 / 错状态：居中图标 + 说明 + 两个可执行的出口，不让弹窗停在死状态
+		function renderNodeConfigRetry(kind, title, desc) {
+			const box = document.getElementById('ncfgTemplateList');
+			if (!box) return;
+			const isError = kind === 'error';
+			const icon = isError
+				? '<path d="M12 3.5l8.5 15h-17z"></path><path d="M12 9.5v4.5M12 17h.01"></path>'
+				: '<circle cx="12" cy="12" r="9"></circle><path d="M8 15.5c1.2-1.6 6.8-1.6 8 0"></path>' +
+				'<path d="M9 9.5h.01M15 9.5h.01"></path>';
+			const secondaryLabel = isError ? '关闭' : '返回修改';
+			const secondaryAction = isError ? 'closeNodeConfigWizard()' : 'backToNodeConfigQuestions()';
+			const primaryLabel = isError ? '重新加载' : '重新匹配';
+
+			box.innerHTML = '<div class="nw-empty">' +
+				'<span class="nw-empty-ic' + (isError ? ' is-err' : '') + '" aria-hidden="true">' +
+				'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">' + icon + '</svg></span>' +
+				'<h5>' + escapeNodeConfigText(title) + '</h5>' +
+				'<p>' + escapeNodeConfigText(desc) + '</p>' +
+				'<div class="nw-empty-actions">' +
+				'<button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" onclick="' + secondaryAction + '">' +
+				secondaryLabel + '</button>' +
+				'<button type="button" class="nw-btn nw-btn-primary nw-btn-sm" onclick="submitNodeConfigWizard()">' +
+				primaryLabel + '</button>' +
+				'</div>' +
+				'</div>';
+			syncNodeConfigBodyFade();
 		}
 
 		async function submitNodeConfigWizard() {
@@ -39268,13 +40716,15 @@
 			}
 
 			showNodeConfigResultPanel('适配的节点配置模板');
+			setNodeConfigResultCount('');
 			setNodeConfigStatus('loading', '正在匹配适配的节点配置…');
-			renderNodeConfigTemplateList([], true);
+			renderNodeConfigSkeleton();
 
 			const ok = await loadNodeConfigData();
 			if (!ok) {
 				setNodeConfigStatus('error', '节点配置数据加载失败，请检查网络后重试');
-				renderNodeConfigRetry('重新加载节点配置数据', function () { submitNodeConfigWizard(); });
+				renderNodeConfigRetry('error', '节点配置数据加载失败',
+					'没能取到节点配置数据，请检查网络后重试；浮动入口会一直保留，不会丢。');
 				return;
 			}
 
@@ -39282,8 +40732,10 @@
 			const matched = matchNodeConfigTemplates(fields);
 
 			if (!matched.length) {
-				setNodeConfigStatus('empty', '没有找到满足当前条件的节点配置模板，可以点右上角「← 返回修改」调整答案');
-				renderNodeConfigTemplateList([], false);
+				setNodeConfigStatus('empty', '按当前答案没有命中任何可用的节点配置模板');
+				setNodeConfigResultCount(0);
+				renderNodeConfigRetry('empty', '没有匹配到模板',
+					'按当前答案没有命中任何模板。试试换部署方式，或关掉 gRPC 再匹配一次。');
 				return;
 			}
 
@@ -39292,8 +40744,10 @@
 			const split = splitNodeConfigTemplatesByVersion(matched);
 
 			if (!split.visible.length) {
-				setNodeConfigStatus('empty', buildNodeConfigAllBlockedNotice(split.blocked) + '可点右上角「← 返回修改」调整答案。');
-				renderNodeConfigTemplateList([], false);
+				setNodeConfigStatus('empty', buildNodeConfigAllBlockedNotice(split.blocked));
+				setNodeConfigResultCount(0);
+				renderNodeConfigRetry('empty', '没有可用的模板',
+					'满足条件的模板都被当前版本的功能门控挡住了，可先升级 Worker 再回来匹配。');
 				return;
 			}
 
@@ -39301,6 +40755,8 @@
 			const blockedNotice = buildNodeConfigBlockedNotice(split.blocked);
 			if (blockedNotice) statusText += '；' + blockedNotice;
 			setNodeConfigStatus('ready', statusText);
+			setNodeConfigResultCount(split.visible.length);
+			setNodeConfigWizardHeader('节点配置向导', '点任意模板即可套用，切换前会再确认一次。');
 			renderNodeConfigTemplateList(sortNodeConfigTemplatesByScore(split.visible));
 		}
 
@@ -39319,12 +40775,25 @@
 			}
 
 			nodeConfigPendingTemplateId = id;
-			const text = document.getElementById('ncfgConfirmText');
-			if (text) {
-				text.textContent = '确定要将节点配置切换至 ' + (template.name || ('模板 ' + template.id)) + ' 吗？';
+
+			// 确认框不再用一句红字，而是把目标模板单独拎成一块卡片：名称 + ID + 推荐指数，重名也不会选错
+			const nameEl = document.getElementById('ncfgConfirmName');
+			if (nameEl) nameEl.textContent = template.name || ('模板 ' + template.id);
+			const idEl = document.getElementById('ncfgConfirmId');
+			if (idEl) idEl.textContent = '#' + template.id;
+			const metaEl = document.getElementById('ncfgConfirmMeta');
+			if (metaEl) {
+				const score = getNodeConfigTemplateScore(template);
+				const scoreText = score > 0 ? String(score).replace(/\.0$/, '') : '—';
+				const tags = Array.isArray(template['标签']) ? template['标签'] : [];
+				metaEl.textContent = '推荐指数 ' + scoreText + ' · ' + tags.length + ' 项特性';
 			}
+
 			const confirmModal = document.getElementById('nodeConfigConfirmModal');
 			if (confirmModal) confirmModal.classList.add('show');
+			// 焦点默认落在「取消」：切换是可撤销操作，不该默认停在会改数据的按钮上
+			const cancelBtn = document.getElementById('ncfgConfirmCancelBtn');
+			if (cancelBtn) cancelBtn.focus();
 		}
 
 		function closeNodeConfigConfirm(event) {
@@ -39526,10 +40995,22 @@
 				nodeConfigSwitching = false;
 				if (confirmBtn) {
 					confirmBtn.disabled = false;
-					confirmBtn.textContent = confirmBtnText || '确定';
+					confirmBtn.textContent = confirmBtnText || '确认切换';
 				}
 			}
 		}
+
+		// Esc 关闭：先关确认框（层级在上），再关向导弹窗；两条路径都不发请求
+		document.addEventListener('keydown', function (event) {
+			if (event.key !== 'Escape') return;
+			const confirmModal = document.getElementById('nodeConfigConfirmModal');
+			if (confirmModal && confirmModal.classList.contains('show')) {
+				closeNodeConfigConfirm();
+				return;
+			}
+			const modal = document.getElementById('nodeConfigWizardModal');
+			if (modal && modal.classList.contains('show')) closeNodeConfigWizard();
+		});
 
 		if (document.readyState === 'loading') {
 			document.addEventListener('DOMContentLoaded', function () { startNodeConfigLoad(0); });

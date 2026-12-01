@@ -15199,6 +15199,550 @@
 				width: auto;
 			}
 		}
+
+		/* ==================== 节点配置向导 ==================== */
+		/* 右下角浮动入口：仅在节点配置数据拉取成功后出现 */
+		.ncfg-fab {
+			position: fixed;
+			right: 24px;
+			bottom: 24px;
+			z-index: 900000;
+			display: none;
+			align-items: center;
+			gap: 8px;
+			padding: 12px 18px;
+			border: 0;
+			border-radius: 999px;
+			background: linear-gradient(135deg, #faab41 0, #f6821f 100%);
+			color: #fff;
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+			font-size: 14px;
+			font-weight: 700;
+			letter-spacing: .5px;
+			cursor: grab;
+			box-shadow: 0 10px 26px rgba(246, 130, 31, .38);
+			transition: transform .25s ease, box-shadow .25s ease;
+			/* 拖拽定位：鼠标按下即可拖，触摸/笔长按进入拖拽；屏蔽文本选中与移动端长按系统菜单 */
+			touch-action: none;
+			user-select: none;
+			-webkit-user-select: none;
+			-webkit-touch-callout: none;
+			/* 拖到贴近右边缘时 left 固定，固定定位的 width:auto 会退化成 shrink-to-fit 把文字挤成多行，
+			   nowrap 让 min-content = 整行宽度，按钮尺寸才不会被拖拽位置改变 */
+			white-space: nowrap;
+		}
+
+		.ncfg-fab.show {
+			display: flex;
+			animation: ncfgFabIn .32s ease both;
+		}
+
+		.ncfg-fab:hover {
+			transform: translateY(-3px);
+			box-shadow: 0 14px 32px rgba(246, 130, 31, .5);
+		}
+
+		.ncfg-fab:active {
+			transform: translateY(0);
+		}
+
+		/* 拖拽态：位置改由 inline left/top 接管，这里的 transform 只做视觉放大 */
+		/* animation:none 是必需的：.show 的 ncfgFabIn 带 fill-mode:both，动画层优先级高于普通声明，
+		   不清掉的话这里的 scale 会被动画残留的 transform 覆盖掉 */
+		.ncfg-fab.is-dragging {
+			transform: scale(1.06);
+			box-shadow: 0 16px 34px rgba(246, 130, 31, .5);
+			cursor: grabbing;
+			transition: none;
+			animation: none;
+		}
+
+		/* 拖拽中不要叠加 hover 的 translateY 位移 */
+		.ncfg-fab.is-dragging:hover {
+			transform: scale(1.06);
+		}
+
+		.ncfg-fab svg {
+			width: 18px;
+			height: 18px;
+			flex: 0 0 auto;
+		}
+
+		@keyframes ncfgFabIn {
+			from {
+				opacity: 0;
+				transform: translateY(16px) scale(.94);
+			}
+
+			to {
+				opacity: 1;
+				transform: translateY(0) scale(1);
+			}
+		}
+
+		.ncfg-modal {
+			max-width: 560px;
+			width: calc(100% - 32px);
+			padding: 26px 24px 22px;
+			text-align: left;
+			max-height: 88vh;
+			overflow-y: auto;
+			overscroll-behavior: contain;
+			color: #1f2937;
+		}
+
+		.ncfg-title {
+			margin: 0 0 6px;
+			font-size: 20px;
+			font-weight: 800;
+			color: #0f172a;
+			letter-spacing: .3px;
+		}
+
+		.ncfg-subtitle {
+			margin: 0 0 18px;
+			font-size: 13px;
+			line-height: 1.6;
+			color: #667085;
+		}
+
+		.ncfg-question {
+			padding: 14px 16px;
+			margin-bottom: 12px;
+			border: 1px solid #e5e7eb;
+			border-radius: 12px;
+			background: #f8fafc;
+		}
+
+		.ncfg-question-title {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			font-size: 14px;
+			font-weight: 700;
+			color: #1f2937;
+		}
+
+		.ncfg-q-index {
+			flex: 0 0 auto;
+			padding: 2px 7px;
+			border-radius: 6px;
+			background: rgba(246, 130, 31, .14);
+			color: #c2410c;
+			font-size: 11px;
+			font-weight: 800;
+			letter-spacing: .5px;
+		}
+
+		.ncfg-options {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 10px;
+			margin-top: 12px;
+		}
+
+		.ncfg-option {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			padding: 9px 14px;
+			border: 1px solid #d9e0ea;
+			border-radius: 10px;
+			background: #fff;
+			color: #344054;
+			font-size: 14px;
+			font-weight: 600;
+			cursor: pointer;
+			transition: border-color .2s ease, background .2s ease, color .2s ease;
+			user-select: none;
+		}
+
+		.ncfg-option:hover {
+			border-color: #f6821f;
+			color: #c2410c;
+		}
+
+		.ncfg-option input {
+			width: 16px;
+			height: 16px;
+			margin: 0;
+			accent-color: #f6821f;
+			cursor: pointer;
+		}
+
+		.ncfg-option.is-checked {
+			border-color: #f6821f;
+			background: #fff7ed;
+			color: #c2410c;
+		}
+
+		.ncfg-actions {
+			display: grid;
+			gap: 10px;
+			margin-top: 6px;
+		}
+
+		.ncfg-actions .btn {
+			width: 100%;
+			font-size: 14px;
+			padding: 12px 16px;
+		}
+
+		.ncfg-actions-row {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 10px;
+		}
+
+		.ncfg-result-head {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 12px;
+			margin-bottom: 10px;
+		}
+
+		.ncfg-result-title {
+			font-size: 15px;
+			font-weight: 800;
+			color: #0f172a;
+		}
+
+		.ncfg-back {
+			flex: 0 0 auto;
+			padding: 5px 10px;
+			border: 1px solid #d9e0ea;
+			border-radius: 8px;
+			background: #fff;
+			color: #475569;
+			font-size: 12px;
+			font-weight: 700;
+			cursor: pointer;
+		}
+
+		.ncfg-back:hover {
+			border-color: #f6821f;
+			color: #c2410c;
+		}
+
+		.ncfg-status {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			padding: 10px 12px;
+			border-radius: 10px;
+			font-size: 12.5px;
+			line-height: 1.6;
+			margin-bottom: 12px;
+			background: #f8fafc;
+			border: 1px solid #e5e7eb;
+			color: #475569;
+			min-height: 40px;
+		}
+
+		.ncfg-status.is-loading {
+			background: #fff7ed;
+			border-color: #fed7aa;
+			color: #c2410c;
+		}
+
+		.ncfg-status.is-ready {
+			background: rgba(16, 185, 129, .08);
+			border-color: #a7f3d0;
+			color: #047857;
+		}
+
+		.ncfg-status.is-empty {
+			background: #fffbeb;
+			border-color: #fde68a;
+			color: #92400e;
+		}
+
+		.ncfg-status.is-error {
+			background: #fef2f2;
+			border-color: #fecaca;
+			color: #b91c1c;
+		}
+
+		.ncfg-status:empty {
+			display: none;
+		}
+
+		.ncfg-spinner {
+			width: 14px;
+			height: 14px;
+			flex: 0 0 auto;
+			border-radius: 50%;
+			border: 2px solid rgba(246, 130, 31, .25);
+			border-top-color: #f6821f;
+			animation: ncfgSpin .7s linear infinite;
+		}
+
+		@keyframes ncfgSpin {
+			to {
+				transform: rotate(360deg);
+			}
+		}
+
+		.ncfg-list {
+			display: grid;
+			gap: 10px;
+		}
+
+		.ncfg-card {
+			display: block;
+			width: 100%;
+			padding: 12px 14px;
+			border: 1px solid #e5e7eb;
+			border-radius: 12px;
+			background: #fff;
+			color: #1f2937;
+			font-family: inherit;
+			text-align: left;
+			cursor: pointer;
+			transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+		}
+
+		.ncfg-card:hover {
+			border-color: #f6821f;
+			box-shadow: 0 8px 20px rgba(246, 130, 31, .16);
+			transform: translateY(-1px);
+		}
+
+		.ncfg-card-head {
+			display: flex;
+			align-items: baseline;
+			justify-content: space-between;
+			gap: 10px;
+		}
+
+		.ncfg-card-name {
+			font-size: 14px;
+			font-weight: 700;
+			color: #0f172a;
+		}
+
+		.ncfg-card-id {
+			flex: 0 0 auto;
+			font-family: 'Fira Code', 'Consolas', monospace;
+			font-size: 11px;
+			font-weight: 700;
+			color: #98a2b3;
+		}
+
+		/* 推荐指数：实心星绝对定位覆盖在灰色底星上，靠 width 裁切出小数星级 */
+		.ncfg-card-score {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			margin-top: 6px;
+		}
+
+		.ncfg-stars {
+			position: relative;
+			display: inline-block;
+			font-size: 13px;
+			line-height: 1;
+			letter-spacing: 1.5px;
+		}
+
+		.ncfg-stars-base {
+			color: #dbe1ea;
+		}
+
+		.ncfg-stars-fill {
+			position: absolute;
+			left: 0;
+			top: 0;
+			overflow: hidden;
+			white-space: nowrap;
+			color: #f59e0b;
+		}
+
+		.ncfg-score-num {
+			font-family: 'Fira Code', 'Consolas', monospace;
+			font-size: 11.5px;
+			font-weight: 700;
+			color: #b45309;
+		}
+
+		.ncfg-card-desc {
+			margin-top: 4px;
+			font-size: 12.5px;
+			line-height: 1.6;
+			color: #667085;
+		}
+
+		.ncfg-card-tags {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px;
+			margin-top: 8px;
+		}
+
+		.ncfg-tag {
+			padding: 2px 8px;
+			border-radius: 999px;
+			background: #f1f5f9;
+			color: #475569;
+			font-size: 11px;
+			font-weight: 700;
+		}
+
+		.ncfg-retry {
+			width: 100%;
+			padding: 10px 16px;
+			border: 1px solid #f6821f;
+			border-radius: 10px;
+			background: #fff7ed;
+			color: #c2410c;
+			font-family: inherit;
+			font-size: 13px;
+			font-weight: 700;
+			cursor: pointer;
+		}
+
+		.ncfg-retry:hover {
+			background: #ffedd5;
+		}
+
+		.ncfg-confirm-text {
+			margin: 0 0 20px;
+			font-size: 14px;
+			line-height: 1.7;
+			color: #b91c1c;
+			font-weight: 700;
+			word-break: break-word;
+		}
+
+		html.dark-mode .ncfg-modal {
+			color: var(--text-primary);
+		}
+
+		html.dark-mode .ncfg-title,
+		html.dark-mode .ncfg-card-name,
+		html.dark-mode .ncfg-result-title,
+		html.dark-mode .ncfg-question-title {
+			color: var(--text-primary);
+		}
+
+		html.dark-mode .ncfg-subtitle,
+		html.dark-mode .ncfg-card-desc {
+			color: #9ca3af;
+		}
+
+		html.dark-mode .ncfg-question {
+			background: rgba(255, 255, 255, .04);
+			border-color: #333;
+		}
+
+		html.dark-mode .ncfg-option {
+			background: rgba(255, 255, 255, .05);
+			border-color: #3a3a3a;
+			color: #d1d5db;
+		}
+
+		html.dark-mode .ncfg-option:hover,
+		html.dark-mode .ncfg-option.is-checked {
+			border-color: #f6821f;
+			background: rgba(246, 130, 31, .16);
+			color: #fdba74;
+		}
+
+		html.dark-mode .ncfg-card,
+		html.dark-mode .ncfg-back {
+			background: rgba(255, 255, 255, .05);
+			border-color: #3a3a3a;
+			color: #d1d5db;
+		}
+
+		html.dark-mode .ncfg-card:hover,
+		html.dark-mode .ncfg-back:hover {
+			border-color: #f6821f;
+		}
+
+		html.dark-mode .ncfg-card-id {
+			color: #6b7280;
+		}
+
+		html.dark-mode .ncfg-tag {
+			background: rgba(255, 255, 255, .08);
+			color: #cbd5e1;
+		}
+
+		html.dark-mode .ncfg-status {
+			background: rgba(255, 255, 255, .04);
+			border-color: #333;
+			color: #d1d5db;
+		}
+
+		html.dark-mode .ncfg-status.is-loading {
+			background: rgba(246, 130, 31, .12);
+			border-color: rgba(246, 130, 31, .35);
+			color: #fdba74;
+		}
+
+		html.dark-mode .ncfg-status.is-ready {
+			background: rgba(16, 185, 129, .12);
+			border-color: rgba(16, 185, 129, .35);
+			color: #6ee7b7;
+		}
+
+		html.dark-mode .ncfg-status.is-empty {
+			background: rgba(245, 158, 11, .12);
+			border-color: rgba(245, 158, 11, .35);
+			color: #fcd34d;
+		}
+
+		html.dark-mode .ncfg-status.is-error {
+			background: rgba(239, 68, 68, .12);
+			border-color: rgba(239, 68, 68, .35);
+			color: #fca5a5;
+		}
+
+		html.dark-mode .ncfg-retry {
+			background: rgba(246, 130, 31, .14);
+			color: #fdba74;
+		}
+
+		html.dark-mode .ncfg-stars-base {
+			color: #3f3f46;
+		}
+
+		html.dark-mode .ncfg-stars-fill {
+			color: #fbbf24;
+		}
+
+		html.dark-mode .ncfg-score-num {
+			color: #fbbf24;
+		}
+
+		html.dark-mode .ncfg-confirm-text {
+			color: #fca5a5;
+		}
+
+		@media (max-width: 640px) {
+			.ncfg-fab {
+				right: 14px;
+				bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+				padding: 10px 14px;
+				font-size: 13px;
+			}
+
+			.ncfg-modal {
+				width: calc(100% - 20px);
+				max-height: calc(100dvh - 24px);
+				padding: 22px 16px 18px;
+			}
+
+			.ncfg-options {
+				flex-direction: column;
+			}
+
+			.ncfg-option {
+				justify-content: flex-start;
+			}
+		}
 	</style>
 
 </head>
@@ -23394,6 +23938,99 @@
 		</div>
 	</div>
 
+	<!-- 节点配置向导：右下角浮动入口（节点配置数据拉取成功后显示；可拖动定位） -->
+	<button type="button" class="ncfg-fab" id="nodeConfigFab" aria-label="节点配置向导（可拖动）"
+		title="节点配置向导（可拖动）">
+		<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+			stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+			<line x1="4" y1="21" x2="4" y2="14"></line>
+			<line x1="4" y1="10" x2="4" y2="3"></line>
+			<line x1="12" y1="21" x2="12" y2="12"></line>
+			<line x1="12" y1="8" x2="12" y2="3"></line>
+			<line x1="20" y1="21" x2="20" y2="16"></line>
+			<line x1="20" y1="12" x2="20" y2="3"></line>
+			<line x1="1" y1="14" x2="7" y2="14"></line>
+			<line x1="9" y1="8" x2="15" y2="8"></line>
+			<line x1="17" y1="16" x2="23" y2="16"></line>
+		</svg>
+		<span>节点配置向导</span>
+	</button>
+
+	<!-- 节点配置向导弹窗 -->
+	<div class="modal-overlay" id="nodeConfigWizardModal" onclick="closeNodeConfigWizard(event)">
+		<div class="modal ncfg-modal" role="dialog" aria-modal="true" aria-labelledby="ncfgTitle"
+			onclick="event.stopPropagation()">
+			<button type="button" class="modal-close" onclick="closeNodeConfigWizard()">×</button>
+			<h2 class="ncfg-title" id="ncfgTitle">🧭 节点配置向导</h2>
+			<p class="ncfg-subtitle">按当前节点项目的部署情况回答几个问题，帮你挑一个合适的节点配置模板。</p>
+
+			<!-- 提问区 -->
+			<div id="ncfgQuestionPanel">
+				<div class="ncfg-question">
+					<div class="ncfg-question-title"><span class="ncfg-q-index">Q1</span>当前节点项目的部署方式？</div>
+					<div class="ncfg-options">
+						<label class="ncfg-option" id="ncfgOptionWorkers">
+							<input type="radio" name="ncfgDeploy" value="workers" onchange="onNodeConfigWizardChange()">
+							<span>Workers</span>
+						</label>
+						<label class="ncfg-option" id="ncfgOptionPages">
+							<input type="radio" name="ncfgDeploy" value="pages" onchange="onNodeConfigWizardChange()">
+							<span>Pages</span>
+						</label>
+					</div>
+				</div>
+
+				<div class="ncfg-question">
+					<div class="ncfg-question-title"><span class="ncfg-q-index">Q2</span>是否绑定了自定义域？</div>
+					<div class="ncfg-options">
+						<label class="ncfg-option" id="ncfgOptionCustomDomain">
+							<input type="checkbox" id="ncfgCustomDomain" onchange="onNodeConfigWizardChange()">
+							<span>已绑定自定义域</span>
+						</label>
+					</div>
+				</div>
+
+				<div class="ncfg-question" id="ncfgGrpcQuestion" style="display: none;">
+					<div class="ncfg-question-title"><span class="ncfg-q-index">Q3</span>自定义域是否开启了 gRPC 功能？</div>
+					<div class="ncfg-options">
+						<label class="ncfg-option" id="ncfgOptionGrpc">
+							<input type="checkbox" id="ncfgGrpc" onchange="onNodeConfigWizardChange()">
+							<span>已开启 gRPC</span>
+						</label>
+					</div>
+				</div>
+
+				<div class="ncfg-actions">
+					<button type="button" class="btn btn-primary" id="ncfgSubmitBtn" onclick="submitNodeConfigWizard()"
+						disabled>提交结果,获取适配配置</button>
+					<button type="button" class="btn btn-secondary" onclick="closeNodeConfigWizard()">取消</button>
+				</div>
+			</div>
+
+			<!-- 结果区 -->
+			<div id="ncfgResultPanel" style="display: none;">
+				<div class="ncfg-result-head">
+					<span class="ncfg-result-title" id="ncfgResultTitle">适配的节点配置模板</span>
+					<button type="button" class="ncfg-back" onclick="backToNodeConfigQuestions()">← 返回修改</button>
+				</div>
+				<div class="ncfg-status" id="ncfgStatus"></div>
+				<div class="ncfg-list" id="ncfgTemplateList"></div>
+			</div>
+		</div>
+	</div>
+
+	<!-- 节点配置切换确认弹窗 -->
+	<div class="modal-overlay" id="nodeConfigConfirmModal" onclick="closeNodeConfigConfirm(event)">
+		<div class="modal" style="max-width: 420px;" onclick="event.stopPropagation()">
+			<h2 class="reset-modal-title">⚠️ 切换节点配置</h2>
+			<p class="ncfg-confirm-text" id="ncfgConfirmText">确定要将节点配置切换至该模板吗？</p>
+			<div class="ncfg-actions ncfg-actions-row">
+				<button type="button" class="btn btn-primary" id="ncfgConfirmBtn" onclick="confirmNodeConfigSwitch()">确定</button>
+				<button type="button" class="btn btn-secondary" onclick="closeNodeConfigConfirm()">取消</button>
+			</div>
+		</div>
+	</div>
+
 	<script data-cfasync="false">
 		let currentConfig = {};
 		let originalConfig = {};
@@ -24193,6 +24830,10 @@
 			alpnFeatureEnabled = versionNumber >= ALPN_FEATURE_MIN_VERSION;
 			xmuxFeatureEnabled = versionNumber >= XMUX_FEATURE_MIN_VERSION;
 			tgWebProxyFeatureEnabled = versionNumber >= TG_WEB_PROXY_MIN_VERSION;
+			// 节点配置向导要等版本号才敢判断模板可见性；放在这里而不是函数末尾：
+			// 本函数后面还有两处 early return（proxyMode 缺失、已存协议不被支持），放末尾会漏掉，
+			// 而标记本身是幂等的，不依赖后面的 UI 刷新
+			markNodeConfigVersionReady();
 			updateChainProxyButtonVisibility();
 			// 版本号是异步拿到的，sstp 胶囊要等这里才知道能不能显示，所以再渲染一次
 			renderChainLibProtocols();
@@ -25513,6 +26154,8 @@
 				document.title = `${currentConfig.优选订阅生成?.SUBNAME || 'edgetunnel'} 设置页面 - 管理后台`;
 			} catch (error) {
 				updateVersionBadge('');
+				// 配置都拿不到时版本号也没了，放行等待者（此时按"不支持"处理，向导会说明原因）
+				markNodeConfigVersionReady();
 				showToast('加载配置失败: ' + error.message, 'error');
 			}
 		}
@@ -37895,6 +38538,1003 @@
 
 			// 显示确认提示
 			showToast('🎉 24小时内不会再提示', 'info');
+		}
+
+		// ==================== 节点配置向导 ====================
+		// 数据源与后台其它 RAW 资源保持一致：原始链接 + 全部镜像并发抢占，谁先成功用谁
+		const NODE_CONFIG_WIZARD_URL = 'https://raw.githubusercontent.com/cmliu/cmliu/main/json/edt-node-config.json';
+		const NODE_CONFIG_RETRY_DELAYS = [2000, 6000];   // 首次失败后的两次静默重试，都失败才提示
+		const NODE_CONFIG_STORE_KEY = '节点配置模板';
+		const NODE_CONFIG_VERSION_WAIT_TIMEOUT = 8000;   // 等版本号的上限，超时后按"当前已知版本"判定，避免一直转圈
+
+		// 右下角浮动入口的拖拽手势参数
+		// 手势模型：鼠标按下即进入拖拽（不需要等待）；触摸/笔长按 250ms 才进入拖拽；
+		// 位移超过 CLICK_MOVE_PX 才算"真的移动过"，否则松手仍按一次普通点击处理（打开向导）
+		const NODE_CONFIG_FAB_LONG_PRESS_MS = 250;                        // 触摸/笔长按多久进入拖拽态（鼠标不走长按）
+		const NODE_CONFIG_FAB_MOVE_CANCEL_PX = 8;                         // 长按未成立前位移超过该值视为滚动，取消长按
+		const NODE_CONFIG_FAB_CLICK_MOVE_PX = 4;                          // 拖拽位移超过该值才算真的移动过，否则仍算点击
+		const NODE_CONFIG_FAB_MARGIN = 8;                                 // 拖拽时距视口边缘的留白
+		const NODE_CONFIG_FAB_STORAGE_KEY = 'nodeConfigFabPosition';      // 位置持久化 key
+
+		// 模板 config 里用到的字段 → 该功能的最低版本（与面板功能开关共用同一份常量，避免两处漂移）
+		// 只收录当前面板真正做了版本门控的字段：
+		// - ALPN：只有非空字符串才算"用到"（空串表示不指定 ALPN，老版本也能用）
+		// - 连接复用（XHTTP xmux）：只有 启用===true 或带了 xmux 参数才算"用到"，启用:false 的空壳不算
+		// ECH / SS / Fingerprint / 协议类型 / 传输协议 / 跳过证书验证 在当前面板没有版本门控，不要加进来
+		const NODE_CONFIG_FEATURE_GATES = [
+			{
+				field: 'ALPN',
+				label: 'ALPN 自定义',
+				minVersion: ALPN_FEATURE_MIN_VERSION,
+				isUsed: function (config) {
+					return !!config && typeof config.ALPN === 'string' && config.ALPN.trim() !== '';
+				},
+				isEnabled: function () { return alpnFeatureEnabled; }
+			},
+			{
+				field: '连接复用',
+				label: '连接复用（XHTTP xmux）',
+				minVersion: XMUX_FEATURE_MIN_VERSION,
+				isUsed: function (config) {
+					const reuse = config && config['连接复用'];
+					if (!reuse || typeof reuse !== 'object') return false;
+					return reuse['启用'] === true || (!!reuse.xmux && typeof reuse.xmux === 'object');
+				},
+				isEnabled: function () { return xmuxFeatureEnabled; }
+			}
+		];
+
+		// 版本号是异步拿到的：先用一个 Promise 占位，等 setHttpsProxyFeatureAvailability 跑过一次再放行，
+		// 否则版本号还没到手时所有依赖新功能的模板都会被误判成"当前版本不支持"
+		let nodeConfigVersionReadyResolve = null;
+		let nodeConfigVersionReadyDone = false;
+		const nodeConfigVersionReady = new Promise(function (resolve) {
+			nodeConfigVersionReadyResolve = resolve;
+		});
+
+		// 幂等：成功 / UUID 为空 / 重试 3 次失败 / 配置加载失败 多条路径都会调用
+		function markNodeConfigVersionReady() {
+			if (nodeConfigVersionReadyDone) return;
+			nodeConfigVersionReadyDone = true;
+			if (nodeConfigVersionReadyResolve) nodeConfigVersionReadyResolve();
+		}
+
+		// 用 Promise.race 加 setTimeout 兜底：版本号接口卡住时不能让向导一直转圈
+		function waitNodeConfigVersionReady(timeoutMs) {
+			const waitMs = (typeof timeoutMs === 'number' && timeoutMs > 0) ? timeoutMs : NODE_CONFIG_VERSION_WAIT_TIMEOUT;
+			return Promise.race([
+				nodeConfigVersionReady,
+				new Promise(function (resolve) {
+					window.setTimeout(function () {
+						if (!nodeConfigVersionReadyDone) {
+							console.warn('[节点配置向导] 等待版本号超时(' + waitMs + 'ms)，按当前已知版本判定模板可见性');
+						}
+						resolve();
+					}, waitMs);
+				})
+			]);
+		}
+
+		let nodeConfigData = null;
+		let nodeConfigLoadPromise = null;
+		let nodeConfigAnswers = { deploy: '', customDomain: false, grpc: false };
+		let nodeConfigPendingTemplateId = null;
+		let nodeConfigSwitching = false;
+
+		// 页面加载完成后开始拉取；只有拿到合法数据才挂出右下角入口
+		function startNodeConfigLoad(attempt) {
+			loadNodeConfigData().then(function (ok) {
+				if (ok) {
+					showNodeConfigFab();
+					return;
+				}
+				const delay = NODE_CONFIG_RETRY_DELAYS[attempt];
+				if (delay === undefined) {
+					showToast('❌ 节点配置数据加载失败，节点配置向导暂不可用', 'error');
+					return;
+				}
+				window.setTimeout(function () { startNodeConfigLoad(attempt + 1); }, delay);
+			});
+		}
+
+		// 单次拉取并解析；并发调用共享同一个 Promise，避免重复请求
+		function loadNodeConfigData() {
+			if (nodeConfigData) return Promise.resolve(true);
+			if (nodeConfigLoadPromise) return nodeConfigLoadPromise;
+
+			nodeConfigLoadPromise = (async function () {
+				try {
+					const text = await fetchWithAutoMirror(NODE_CONFIG_WIZARD_URL + '?_t=' + Date.now(), '节点配置数据');
+					const parsed = JSON.parse(text);
+					if (!parsed || !Array.isArray(parsed['节点配置模板'])) {
+						throw new Error('节点配置数据格式不正确');
+					}
+					nodeConfigData = parsed;
+					return true;
+				} catch (error) {
+					console.error('[节点配置向导] 数据加载失败:', error);
+					return false;
+				} finally {
+					nodeConfigLoadPromise = null;
+				}
+			})();
+
+			return nodeConfigLoadPromise;
+		}
+
+		// ---------- 右下角浮动入口：拖拽定位 ----------
+		let nodeConfigFabBound = false;              // 事件只绑一次
+		let nodeConfigFabPointerId = null;           // 当前跟踪的 pointerId，null 表示没有进行中的手势
+		let nodeConfigFabLongPressTimer = null;      // 触摸/笔的长按计时器
+		let nodeConfigFabLongPressFired = false;     // 触摸/笔长按是否已成立（成立后松手一律吞掉 click）
+		let nodeConfigFabDragging = false;           // 手势是否已进入拖拽（鼠标按下即 true，触摸要等长按成立）
+		let nodeConfigFabMoved = false;              // 位移是否已超过 CLICK_MOVE_PX（真的移动过）
+		let nodeConfigFabSuppressClick = false;      // 真的移动过 / 长按成立 → 吞掉随后的那次 click
+		let nodeConfigFabOffsetX = 0;                // 指针相对按钮「布局左上角」的偏移
+		let nodeConfigFabOffsetY = 0;
+		let nodeConfigFabBaseLeft = 0;               // 手势开始时的布局位置（offsetLeft/offsetTop，不含 transform）
+		let nodeConfigFabBaseTop = 0;
+		let nodeConfigFabStartX = 0;                 // 按下时的指针位置，用于判断是否滚动 / 是否真的移动过
+		let nodeConfigFabStartY = 0;
+		let nodeConfigFabResizeTimer = null;         // resize 防抖
+
+		// offsetWidth/Height 不受 transform 影响，比 getBoundingClientRect 更适合算边界
+		function getNodeConfigFabSize(fab) {
+			if (!fab) return { width: 0, height: 0 };
+			const width = fab.offsetWidth || 0;
+			const height = fab.offsetHeight || 0;
+			return { width: width, height: height };
+		}
+
+		// 把坐标夹在 [MARGIN, 视口尺寸 - 自身尺寸 - MARGIN] 之间
+		function clampNodeConfigFabCoord(value, maxEdge) {
+			const upper = Math.max(NODE_CONFIG_FAB_MARGIN, maxEdge - NODE_CONFIG_FAB_MARGIN);
+			if (!Number.isFinite(value)) return NODE_CONFIG_FAB_MARGIN;
+			return Math.min(Math.max(value, NODE_CONFIG_FAB_MARGIN), upper);
+		}
+
+		// 位置一律走 inline left/top，同时把 right/bottom 置为 auto，避免两套定位互相打架
+		function setNodeConfigFabPosition(fab, left, top) {
+			if (!fab) return;
+			const size = getNodeConfigFabSize(fab);
+			const clampedLeft = clampNodeConfigFabCoord(left, window.innerWidth - size.width);
+			const clampedTop = clampNodeConfigFabCoord(top, window.innerHeight - size.height);
+			fab.style.right = 'auto';
+			fab.style.bottom = 'auto';
+			fab.style.left = clampedLeft + 'px';
+			fab.style.top = clampedTop + 'px';
+		}
+
+		// 存归一化比例而不是像素：换屏 / 改窗口大小后等比还原，不会掉到视口外
+		function saveNodeConfigFabPosition(fab) {
+			if (!fab) return;
+			const size = getNodeConfigFabSize(fab);
+			const parsedLeft = parseFloat(fab.style.left);
+			const parsedTop = parseFloat(fab.style.top);
+			const left = Number.isFinite(parsedLeft) ? parsedLeft : NODE_CONFIG_FAB_MARGIN;
+			const top = Number.isFinite(parsedTop) ? parsedTop : NODE_CONFIG_FAB_MARGIN;
+			const spanX = Math.max(1, window.innerWidth - size.width);
+			const spanY = Math.max(1, window.innerHeight - size.height);
+			const payload = {
+				rx: Math.min(1, Math.max(0, left / spanX)),
+				ry: Math.min(1, Math.max(0, top / spanY))
+			};
+			try {
+				window.localStorage.setItem(NODE_CONFIG_FAB_STORAGE_KEY, JSON.stringify(payload));
+			} catch (error) {
+				// 隐私模式 / 存储被禁用会抛异常，位置存不下就当没存过
+				console.warn('[节点配置向导] 浮动入口位置保存失败（可能处于隐私模式）:', error);
+			}
+		}
+
+		// 读回比例；任何非法数据（非 JSON、非有限数、rx/ry 越界）都返回 null，让调用方用默认位置
+		function readNodeConfigFabPosition() {
+			let raw = null;
+			try {
+				raw = window.localStorage.getItem(NODE_CONFIG_FAB_STORAGE_KEY);
+			} catch (error) {
+				console.warn('[节点配置向导] 浮动入口位置读取失败（可能处于隐私模式）:', error);
+				return null;
+			}
+			if (!raw) return null;
+
+			let parsed = null;
+			try {
+				parsed = JSON.parse(raw);
+			} catch (error) {
+				console.warn('[节点配置向导] 浮动入口位置数据已损坏，忽略:', error);
+				return null;
+			}
+			if (!parsed || typeof parsed !== 'object') return null;
+
+			const rx = Number(parsed.rx);
+			const ry = Number(parsed.ry);
+			if (!Number.isFinite(rx) || !Number.isFinite(ry)) return null;
+			if (rx < 0 || rx > 1 || ry < 0 || ry > 1) return null;
+			return { rx: rx, ry: ry };
+		}
+
+		function applySavedNodeConfigFabPosition() {
+			const fab = document.getElementById('nodeConfigFab');
+			if (!fab) return;
+			const saved = readNodeConfigFabPosition();
+			if (!saved) return;
+			const size = getNodeConfigFabSize(fab);
+			const left = saved.rx * Math.max(1, window.innerWidth - size.width);
+			const top = saved.ry * Math.max(1, window.innerHeight - size.height);
+			setNodeConfigFabPosition(fab, left, top);
+		}
+
+		function cancelNodeConfigFabLongPress() {
+			if (nodeConfigFabLongPressTimer !== null) {
+				window.clearTimeout(nodeConfigFabLongPressTimer);
+				nodeConfigFabLongPressTimer = null;
+			}
+		}
+
+		// 进入「可拖拽」手势：只记录抓取偏移 + 捕获指针。
+		// 这里刻意不写 inline left/top、不加 is-dragging、也不吞 click：
+		// - 纯单击时不能把 right/bottom 定位固化成 inline（否则 resize 后按钮不再跟着视口走，会跑出屏幕）
+		// - 是否算「真的拖过」由 pointermove 按位移判定，位置也在那一刻才固化
+		// 偏移用 offsetLeft/offsetTop（布局值）而不是 getBoundingClientRect（含 :hover 的 translateY(-3px)
+		// 与拖拽态 scale），否则每次点击/拖拽都会把视觉位移当成新位置累积下来
+		function startNodeConfigFabDrag(fab, clientX, clientY) {
+			if (!fab || nodeConfigFabDragging) return;
+
+			nodeConfigFabDragging = true;
+			nodeConfigFabBaseLeft = fab.offsetLeft;
+			nodeConfigFabBaseTop = fab.offsetTop;
+			nodeConfigFabOffsetX = clientX - nodeConfigFabBaseLeft;
+			nodeConfigFabOffsetY = clientY - nodeConfigFabBaseTop;
+
+			if (nodeConfigFabPointerId !== null) {
+				try {
+					fab.setPointerCapture(nodeConfigFabPointerId);
+				} catch (error) {
+					console.warn('[节点配置向导] 浮动入口指针捕获失败:', error);
+				}
+			}
+		}
+
+		function handleNodeConfigFabPointerMove(event) {
+			if (nodeConfigFabPointerId === null || event.pointerId !== nodeConfigFabPointerId) return;
+
+			const fab = document.getElementById('nodeConfigFab');
+			if (!fab) return;
+
+			const dx = event.clientX - nodeConfigFabStartX;
+			const dy = event.clientY - nodeConfigFabStartY;
+			const distance = Math.sqrt(dx * dx + dy * dy);
+
+			if (!nodeConfigFabDragging) {
+				if (!nodeConfigFabLongPressFired) {
+					// 触摸/笔：长按还没成立指针就滑走了 → 说明用户想滚页面，放弃长按，别抢滚动
+					if (distance > NODE_CONFIG_FAB_MOVE_CANCEL_PX) {
+						cancelNodeConfigFabLongPress();
+						nodeConfigFabPointerId = null;
+					}
+					return;
+				}
+				// 长按已成立但还没真的移动：等首次位移超过阈值再升级成拖拽（此刻才记录偏移、捕获指针）
+				if (distance <= NODE_CONFIG_FAB_CLICK_MOVE_PX) return;
+				startNodeConfigFabDrag(fab, nodeConfigFabStartX, nodeConfigFabStartY);
+			}
+
+			// 位移超过 4px 才算「真的移动过」：只有这时才固化 inline 定位、加放大态、吞 click、开始跟手
+			if (!nodeConfigFabMoved) {
+				if (distance <= NODE_CONFIG_FAB_CLICK_MOVE_PX) return;
+				nodeConfigFabMoved = true;
+				nodeConfigFabSuppressClick = true;
+				// 首次真正拖动的这一刻才把 right/bottom 定位固化成 inline left/top：
+				// 否则 right/bottom 会和拖拽坐标打架；纯点击不走到这里，CSS 定位保持原样
+				setNodeConfigFabPosition(fab, nodeConfigFabBaseLeft, nodeConfigFabBaseTop);
+				fab.classList.add('is-dragging');
+			}
+
+			event.preventDefault();
+			setNodeConfigFabPosition(fab, event.clientX - nodeConfigFabOffsetX, event.clientY - nodeConfigFabOffsetY);
+		}
+
+		function handleNodeConfigFabPointerEnd(event) {
+			if (nodeConfigFabPointerId === null && !nodeConfigFabDragging) return;
+			if (event && typeof event.pointerId === 'number' && nodeConfigFabPointerId !== null &&
+				event.pointerId !== nodeConfigFabPointerId) {
+				return;
+			}
+
+			cancelNodeConfigFabLongPress();
+
+			const fab = document.getElementById('nodeConfigFab');
+			const wasMoved = nodeConfigFabMoved;
+			const pointerId = nodeConfigFabPointerId;
+
+			nodeConfigFabDragging = false;
+			nodeConfigFabMoved = false;
+			nodeConfigFabLongPressFired = false;
+			nodeConfigFabPointerId = null;
+
+			if (fab) {
+				fab.classList.remove('is-dragging');
+				if (pointerId !== null) {
+					try {
+						if (fab.hasPointerCapture && fab.hasPointerCapture(pointerId)) {
+							fab.releasePointerCapture(pointerId);
+						}
+					} catch (error) {
+						console.warn('[节点配置向导] 浮动入口释放指针捕获失败:', error);
+					}
+				}
+			}
+
+			// 只有真的移动过才持久化：普通点击、触摸长按后原地松手都当作"什么都没发生"
+			// （长按未移动时 inline left/top 始终为空，本来也没有位置可存）
+			if (fab && wasMoved) saveNodeConfigFabPosition(fab);
+		}
+
+		// 视口变化后按存下来的比例重算并 clamp，保证不会跑出边界
+		function handleNodeConfigFabViewportResize() {
+			nodeConfigFabResizeTimer = null;
+			const fab = document.getElementById('nodeConfigFab');
+			if (!fab || nodeConfigFabDragging) return;
+			// 没被真正拖过时还是 CSS 的 right/bottom 定位，跟着视口走，不用管
+			if (!fab.style.left || !fab.style.top) return;
+			if (readNodeConfigFabPosition()) {
+				applySavedNodeConfigFabPosition();
+				return;
+			}
+			// 有 inline 位置但读不到存档（隐私模式 / 存档被清 / 存档损坏）：至少按当前布局值夹回视口，
+			// 否则窗口变小后按钮会留在视口外，用户再也点不到入口
+			setNodeConfigFabPosition(fab, fab.offsetLeft, fab.offsetTop);
+		}
+
+		function bindNodeConfigFab() {
+			const fab = document.getElementById('nodeConfigFab');
+			if (!fab || nodeConfigFabBound) return;
+			nodeConfigFabBound = true;
+
+			fab.addEventListener('click', function (event) {
+				if (nodeConfigFabSuppressClick) {
+					nodeConfigFabSuppressClick = false;
+					event.preventDefault();
+					event.stopImmediatePropagation();
+					return;
+				}
+				openNodeConfigWizard();
+			});
+
+			// 长按不要弹系统右键菜单
+			fab.addEventListener('contextmenu', function (event) {
+				event.preventDefault();
+			});
+
+			fab.addEventListener('pointerdown', function (event) {
+				const isTouchLike = event.pointerType === 'touch' || event.pointerType === 'pen';
+				// 鼠标只认左键；中键 / 右键不参与拖拽
+				if (!isTouchLike && event.button !== 0) return;
+
+				nodeConfigFabPointerId = event.pointerId;
+				nodeConfigFabStartX = event.clientX;
+				nodeConfigFabStartY = event.clientY;
+				// 每次新交互都重置，防止上一次 pointercancel 把标志留成 true
+				nodeConfigFabSuppressClick = false;
+				nodeConfigFabMoved = false;
+				nodeConfigFabLongPressFired = false;
+				cancelNodeConfigFabLongPress();
+
+				// 鼠标：按下即进入拖拽，不需要等待（用户是「拖窗口」的直觉，不是长按）
+				if (!isTouchLike) {
+					fab.classList.remove('is-dragging');
+					startNodeConfigFabDrag(fab, event.clientX, event.clientY);
+					return;
+				}
+
+				// 触摸 / 笔：保留长按进入拖拽，阈值 250ms；长按未成立前位移 > 8px 视为滚动
+				nodeConfigFabLongPressTimer = window.setTimeout(function () {
+					nodeConfigFabLongPressTimer = null;
+					nodeConfigFabLongPressFired = true;
+					// 长按成立只做"解锁"：不固化位置、不加 is-dragging（等首次真实移动再做），
+					// 但立刻吞掉随后的 click —— 长按后原地松手不该打开向导
+					nodeConfigFabSuppressClick = true;
+				}, NODE_CONFIG_FAB_LONG_PRESS_MS);
+			});
+
+			window.addEventListener('pointermove', handleNodeConfigFabPointerMove);
+			window.addEventListener('pointerup', handleNodeConfigFabPointerEnd);
+			window.addEventListener('pointercancel', handleNodeConfigFabPointerEnd);
+			window.addEventListener('resize', function () {
+				if (nodeConfigFabResizeTimer !== null) window.clearTimeout(nodeConfigFabResizeTimer);
+				nodeConfigFabResizeTimer = window.setTimeout(handleNodeConfigFabViewportResize, 120);
+			});
+		}
+
+		function showNodeConfigFab() {
+			const fab = document.getElementById('nodeConfigFab');
+			if (!fab) return;
+			bindNodeConfigFab();
+			fab.classList.add('show');
+			// 必须在 .show 之后：display:none 时量不到尺寸
+			applySavedNodeConfigFabPosition();
+		}
+
+		function openNodeConfigWizard() {
+			const modal = document.getElementById('nodeConfigWizardModal');
+			if (!modal) return;
+			resetNodeConfigWizard();
+			modal.classList.add('show');
+		}
+
+		function closeNodeConfigWizard(event) {
+			if (event && event.target && event.target.id !== 'nodeConfigWizardModal') return;
+			const modal = document.getElementById('nodeConfigWizardModal');
+			if (modal) modal.classList.remove('show');
+			closeNodeConfigConfirm();
+		}
+
+		function resetNodeConfigWizard() {
+			nodeConfigAnswers = { deploy: '', customDomain: false, grpc: false };
+			nodeConfigPendingTemplateId = null;
+
+			document.querySelectorAll('input[name="ncfgDeploy"]').forEach(function (radio) { radio.checked = false; });
+			const customDomainInput = document.getElementById('ncfgCustomDomain');
+			if (customDomainInput) customDomainInput.checked = false;
+			const grpcInput = document.getElementById('ncfgGrpc');
+			if (grpcInput) grpcInput.checked = false;
+
+			syncNodeConfigOptionStyles();
+
+			const grpcQuestion = document.getElementById('ncfgGrpcQuestion');
+			if (grpcQuestion) grpcQuestion.style.display = 'none';
+			const questionPanel = document.getElementById('ncfgQuestionPanel');
+			if (questionPanel) questionPanel.style.display = 'block';
+			const resultPanel = document.getElementById('ncfgResultPanel');
+			if (resultPanel) resultPanel.style.display = 'none';
+			setNodeConfigStatus('idle', '');
+			renderNodeConfigTemplateList([], true);
+
+			const submitBtn = document.getElementById('ncfgSubmitBtn');
+			if (submitBtn) submitBtn.disabled = true;
+		}
+
+		function syncNodeConfigOptionStyles() {
+			document.querySelectorAll('.ncfg-option').forEach(function (option) {
+				const input = option.querySelector('input');
+				option.classList.toggle('is-checked', !!(input && input.checked));
+			});
+		}
+
+		// Q1 选 workers + Q2 勾选自定义域，才会追问 Q3；其余组合 gRPC 一律为 false
+		function onNodeConfigWizardChange() {
+			const checkedDeploy = document.querySelector('input[name="ncfgDeploy"]:checked');
+			nodeConfigAnswers.deploy = checkedDeploy ? checkedDeploy.value : '';
+
+			const customDomainInput = document.getElementById('ncfgCustomDomain');
+			nodeConfigAnswers.customDomain = !!(customDomainInput && customDomainInput.checked);
+
+			const canAskGrpc = nodeConfigAnswers.deploy === 'workers' && nodeConfigAnswers.customDomain;
+			const grpcQuestion = document.getElementById('ncfgGrpcQuestion');
+			if (grpcQuestion) grpcQuestion.style.display = canAskGrpc ? 'block' : 'none';
+
+			const grpcInput = document.getElementById('ncfgGrpc');
+			if (!canAskGrpc && grpcInput) grpcInput.checked = false;
+			nodeConfigAnswers.grpc = !!(canAskGrpc && grpcInput && grpcInput.checked);
+
+			syncNodeConfigOptionStyles();
+
+			const submitBtn = document.getElementById('ncfgSubmitBtn');
+			if (submitBtn) submitBtn.disabled = !nodeConfigAnswers.deploy;
+		}
+
+		// 由答案生成参与匹配的三个字段
+		function buildNodeConfigFields() {
+			const worker = nodeConfigAnswers.deploy === 'workers';
+			const customDomain = !!nodeConfigAnswers.customDomain;
+			const grpc = worker && customDomain && !!nodeConfigAnswers.grpc;
+			return { Worker: worker, '自定义域': customDomain, 'gRPC': grpc };
+		}
+
+		function escapeNodeConfigText(value) {
+			return String(value === undefined || value === null ? '' : value)
+				.replace(/&/g, '&amp;')
+				.replace(/</g, '&lt;')
+				.replace(/>/g, '&gt;')
+				.replace(/"/g, '&quot;')
+				.replace(/'/g, '&#39;');
+		}
+
+		// 必要条件里的每个字段都必须与生成字段严格相等；没出现在必要条件里的字段视为不限制
+		function matchNodeConfigTemplates(fields) {
+			const templates = (nodeConfigData && Array.isArray(nodeConfigData['节点配置模板'])) ? nodeConfigData['节点配置模板'] : [];
+			const conditions = (nodeConfigData && Array.isArray(nodeConfigData['节点配置条件'])) ? nodeConfigData['节点配置条件'] : [];
+			const matchedIds = new Set();
+
+			conditions.forEach(function (condition) {
+				const need = condition && condition['必要条件'];
+				if (!need || typeof need !== 'object') return;
+				const keys = Object.keys(need);
+				if (!keys.length) return;
+
+				const satisfied = keys.every(function (key) {
+					return Object.prototype.hasOwnProperty.call(fields, key) && fields[key] === need[key];
+				});
+				if (!satisfied) return;
+
+				const ids = Array.isArray(condition['适配节点配置id']) ? condition['适配节点配置id'] : [];
+				ids.forEach(function (id) { matchedIds.add(String(id)); });
+			});
+
+			return templates.filter(function (template) {
+				return !!template && matchedIds.has(String(template.id));
+			});
+		}
+
+		function findNodeConfigTemplate(id) {
+			const templates = (nodeConfigData && Array.isArray(nodeConfigData['节点配置模板'])) ? nodeConfigData['节点配置模板'] : [];
+			return templates.find(function (template) {
+				return !!template && String(template.id) === String(id);
+			}) || null;
+		}
+
+		// 返回该模板命中的第一个门控（即当前版本不满足）或 null（全部满足）
+		function getNodeConfigTemplateBlock(template) {
+			if (!template) return null;
+			const config = template.config;
+			for (let i = 0; i < NODE_CONFIG_FEATURE_GATES.length; i++) {
+				const gate = NODE_CONFIG_FEATURE_GATES[i];
+				if (!gate.isUsed(config)) continue;
+				if (!gate.isEnabled()) return gate;
+			}
+			return null;
+		}
+
+		// 拆成 { visible, blocked }；blocked 不要静默丢弃，状态栏要提示"已隐藏 N 个…"
+		function splitNodeConfigTemplatesByVersion(list) {
+			const visible = [];
+			const blocked = [];
+			(list || []).forEach(function (template) {
+				if (getNodeConfigTemplateBlock(template)) {
+					blocked.push(template);
+				} else {
+					visible.push(template);
+				}
+			});
+			return { visible: visible, blocked: blocked };
+		}
+
+		// 收集该模板命中的全部门控标签（不短路）：判定只看第一个，但文案要把原因说全，
+		// 否则用户为 ALPN 升级到 ALPN 下限之后仍看不到模板，却没人预告它还依赖 xmux
+		function collectNodeConfigBlockedGateLabels(template) {
+			const labels = [];
+			if (!template) return labels;
+			const config = template.config;
+			for (let i = 0; i < NODE_CONFIG_FEATURE_GATES.length; i++) {
+				const gate = NODE_CONFIG_FEATURE_GATES[i];
+				if (!gate.isUsed(config)) continue;
+				if (gate.isEnabled()) continue;
+				if (labels.indexOf(gate.label) === -1) labels.push(gate.label);
+			}
+			return labels;
+		}
+
+		// 被拦下的模板归因到门控标签（去重、按首次出现保序），用于拼状态栏文案
+		function describeNodeConfigBlockedGates(blockedList) {
+			const labels = [];
+			(blockedList || []).forEach(function (template) {
+				collectNodeConfigBlockedGateLabels(template).forEach(function (label) {
+					if (labels.indexOf(label) === -1) labels.push(label);
+				});
+			});
+			return labels.length ? labels.join('、') : '未知功能';
+		}
+
+		// 版本号文本与"当前 Worker 版本"提示；版本号拿不到时也要说清楚，别让用户以为数据坏了
+		function hasNodeConfigVersion() {
+			return cachedCurrentVersionNumber > 0 && !!cachedCurrentVersionFullText;
+		}
+
+		function getNodeConfigVersionLabel() {
+			return hasNodeConfigVersion() ? ('v2.1.' + cachedCurrentVersionFullText) : '';
+		}
+
+		// 部分模板被隐藏时的说明（拼在"匹配到 N 个"后面）
+		function buildNodeConfigBlockedNotice(blockedList) {
+			const count = (blockedList || []).length;
+			if (!count) return '';
+			const labels = describeNodeConfigBlockedGates(blockedList);
+			if (hasNodeConfigVersion()) {
+				return '另有 ' + count + ' 个模板因当前版本 ' + getNodeConfigVersionLabel() + ' 不支持「' + labels + '」已隐藏';
+			}
+			return '另有 ' + count + ' 个模板已隐藏：未能获取到当前 Worker 版本号，无法确认它是否支持「' + labels + '」';
+		}
+
+		// 全部模板都被版本门控拦下时的说明（给 is-empty 状态用）
+		function buildNodeConfigAllBlockedNotice(blockedList) {
+			const labels = describeNodeConfigBlockedGates(blockedList);
+			if (hasNodeConfigVersion()) {
+				return '满足条件的模板都依赖当前版本 ' + getNodeConfigVersionLabel() + ' 尚未支持的功能（' + labels +
+					'），可升级 Worker 后重试。';
+			}
+			return '满足条件的模板都依赖「' + labels + '」，但没能获取到当前 Worker 版本号，无法确认是否支持；' +
+				'可先刷新页面重试，或升级 Worker 后再来。';
+		}
+
+		function setNodeConfigStatus(kind, text) {
+			const status = document.getElementById('ncfgStatus');
+			if (!status) return;
+			status.className = 'ncfg-status' + (kind && kind !== 'idle' ? ' is-' + kind : '');
+			if (kind === 'loading') {
+				status.innerHTML = '<span class="ncfg-spinner" aria-hidden="true"></span><span>' +
+					escapeNodeConfigText(text) + '</span>';
+			} else {
+				status.textContent = text || '';
+			}
+		}
+
+		function showNodeConfigResultPanel(title) {
+			const questionPanel = document.getElementById('ncfgQuestionPanel');
+			if (questionPanel) questionPanel.style.display = 'none';
+			const resultPanel = document.getElementById('ncfgResultPanel');
+			if (resultPanel) resultPanel.style.display = 'block';
+			const titleEl = document.getElementById('ncfgResultTitle');
+			if (titleEl) titleEl.textContent = title;
+		}
+
+		function backToNodeConfigQuestions() {
+			const questionPanel = document.getElementById('ncfgQuestionPanel');
+			if (questionPanel) questionPanel.style.display = 'block';
+			const resultPanel = document.getElementById('ncfgResultPanel');
+			if (resultPanel) resultPanel.style.display = 'none';
+		}
+
+		// 推荐指数（主观评分，0~5，可能是 3 / 3.5 / 4.5 这类小数）；数据缺失或非法一律按 0 处理
+		function getNodeConfigTemplateScore(template) {
+			const score = Number(template && template['主观评分']);
+			return Number.isFinite(score) ? score : 0;
+		}
+
+		// 降序排推荐指数，同分按 id 升序保持稳定；slice() 保证不动 nodeConfigData['节点配置模板'] 的原始顺序
+		function sortNodeConfigTemplatesByScore(list) {
+			const source = Array.isArray(list) ? list : [];
+			return source.slice().sort(function (a, b) {
+				return getNodeConfigTemplateScore(b) - getNodeConfigTemplateScore(a) ||
+					(Number(a && a.id) - Number(b && b.id));
+			});
+		}
+
+		// 星级：底星是灰的，实心星绝对定位覆盖上去，靠 width 百分比裁切出 4.5 这种半颗星
+		function buildNodeConfigScoreHtml(template) {
+			const score = getNodeConfigTemplateScore(template);
+			if (!(score > 0)) return '';
+
+			const percent = Math.min(100, Math.max(0, score / 5 * 100));
+			const percentText = (Math.round(percent * 10) / 10) + '%';
+			const scoreText = String(score).replace(/\.0$/, '');
+			const label = '推荐指数 ' + scoreText + ' / 5';
+
+			return '<div class="ncfg-card-score" aria-label="' + escapeNodeConfigText(label) + '">' +
+				'<span class="ncfg-stars" aria-hidden="true">' +
+				'<span class="ncfg-stars-base">★★★★★</span>' +
+				'<span class="ncfg-stars-fill" style="width:' + escapeNodeConfigText(percentText) + '">★★★★★</span>' +
+				'</span>' +
+				'<span class="ncfg-score-num">' + escapeNodeConfigText(scoreText) + '</span>' +
+				'</div>';
+		}
+
+		function renderNodeConfigTemplateList(list, loading) {
+			const box = document.getElementById('ncfgTemplateList');
+			if (!box) return;
+
+			if (loading) {
+				box.innerHTML = '';
+				return;
+			}
+
+			const templates = Array.isArray(list) ? list : [];
+			box.innerHTML = templates.map(function (template) {
+				const name = escapeNodeConfigText(template.name || ('模板 ' + template.id));
+				const desc = escapeNodeConfigText(template['特点描述'] || '');
+				const tags = Array.isArray(template['标签']) ? template['标签'] : [];
+				const tagHtml = tags.map(function (tag) {
+					return '<span class="ncfg-tag">' + escapeNodeConfigText(tag) + '</span>';
+				}).join('');
+				const scoreHtml = buildNodeConfigScoreHtml(template);
+
+				return '<button type="button" class="ncfg-card" data-template-id="' +
+					escapeNodeConfigText(template.id) + '" onclick="requestNodeConfigSwitch(this.dataset.templateId)">' +
+					'<div class="ncfg-card-head">' +
+					'<span class="ncfg-card-name">' + name + '</span>' +
+					'<span class="ncfg-card-id">#' + escapeNodeConfigText(template.id) + '</span>' +
+					'</div>' +
+					scoreHtml +
+					(desc ? '<div class="ncfg-card-desc">' + desc + '</div>' : '') +
+					(tagHtml ? '<div class="ncfg-card-tags">' + tagHtml + '</div>' : '') +
+					'</button>';
+			}).join('');
+		}
+
+		// 失败/无结果时给一个可点的重试入口，不让弹窗停在死状态
+		function renderNodeConfigRetry(label, handler) {
+			const box = document.getElementById('ncfgTemplateList');
+			if (!box) return;
+			box.innerHTML = '<button type="button" class="ncfg-retry" id="ncfgRetryBtn">' +
+				escapeNodeConfigText(label) + '</button>';
+			const btn = document.getElementById('ncfgRetryBtn');
+			if (btn && handler) btn.onclick = handler;
+		}
+
+		async function submitNodeConfigWizard() {
+			if (!nodeConfigAnswers.deploy) {
+				showToast('请先选择当前节点项目的部署方式', 'info');
+				return;
+			}
+
+			showNodeConfigResultPanel('适配的节点配置模板');
+			setNodeConfigStatus('loading', '正在匹配适配的节点配置…');
+			renderNodeConfigTemplateList([], true);
+
+			const ok = await loadNodeConfigData();
+			if (!ok) {
+				setNodeConfigStatus('error', '节点配置数据加载失败，请检查网络后重试');
+				renderNodeConfigRetry('重新加载节点配置数据', function () { submitNodeConfigWizard(); });
+				return;
+			}
+
+			const fields = buildNodeConfigFields();
+			const matched = matchNodeConfigTemplates(fields);
+
+			if (!matched.length) {
+				setNodeConfigStatus('empty', '没有找到满足当前条件的节点配置模板，可以点右上角「← 返回修改」调整答案');
+				renderNodeConfigTemplateList([], false);
+				return;
+			}
+
+			// 版本号决定模板能不能用：等它到手（或超时）再过滤，避免版本号未到时把所有模板误判成不支持
+			await waitNodeConfigVersionReady();
+			const split = splitNodeConfigTemplatesByVersion(matched);
+
+			if (!split.visible.length) {
+				setNodeConfigStatus('empty', buildNodeConfigAllBlockedNotice(split.blocked) + '可点右上角「← 返回修改」调整答案。');
+				renderNodeConfigTemplateList([], false);
+				return;
+			}
+
+			let statusText = '已为你匹配到 ' + split.visible.length + ' 个适配的节点配置模板';
+			const blockedNotice = buildNodeConfigBlockedNotice(split.blocked);
+			if (blockedNotice) statusText += '；' + blockedNotice;
+			setNodeConfigStatus('ready', statusText);
+			renderNodeConfigTemplateList(sortNodeConfigTemplatesByScore(split.visible));
+		}
+
+		function requestNodeConfigSwitch(id) {
+			const template = findNodeConfigTemplate(id);
+			if (!template) {
+				showToast('模板不存在，请重新选择', 'error');
+				return;
+			}
+
+			// 兜底：列表已按版本过滤过，这里再挡一次，避免旧渲染结果或手动调用绕过门控
+			const blockedGate = getNodeConfigTemplateBlock(template);
+			if (blockedGate) {
+				showToast('当前版本不支持该模板用到的「' + blockedGate.label + '」功能，请先升级 Worker', 'error');
+				return;
+			}
+
+			nodeConfigPendingTemplateId = id;
+			const text = document.getElementById('ncfgConfirmText');
+			if (text) {
+				text.textContent = '确定要将节点配置切换至 ' + (template.name || ('模板 ' + template.id)) + ' 吗？';
+			}
+			const confirmModal = document.getElementById('nodeConfigConfirmModal');
+			if (confirmModal) confirmModal.classList.add('show');
+		}
+
+		function closeNodeConfigConfirm(event) {
+			if (event && event.target && event.target.id !== 'nodeConfigConfirmModal') return;
+			const confirmModal = document.getElementById('nodeConfigConfirmModal');
+			if (confirmModal) confirmModal.classList.remove('show');
+			nodeConfigPendingTemplateId = null;
+		}
+
+		// 判断是否为「纯对象」：数组、null、Date 等一律不算，用于决定深合并还是整体替换
+		function isPlainConfigObject(value) {
+			if (!value || typeof value !== 'object') return false;
+			if (Array.isArray(value)) return false;
+			const proto = Object.getPrototypeOf(value);
+			return proto === Object.prototype || proto === null;
+		}
+
+		// 原型污染兜底：config.json 的模板数据来自远端，极端情况下可能出现这些键
+		const NODE_CONFIG_FORBIDDEN_KEYS = ['__proto__', 'constructor', 'prototype'];
+
+		// 把模板 config 逐键落到目标 config 的顶层（confirmNodeConfigSwitch 提交前调用）
+		// - 只遍历模板的自有键：模板没有的顶层字段（UUID / HOST / HOSTS / PATH / LINK / 优选订阅生成 / 订阅转换配置 / 反代 / CF / TG / 加载时间 …）一个都不动
+		// - 普通对象递归深合并（连接复用、SS、xmux 这类），数组与标量直接替换
+		// - 值统一 JSON 深拷贝，避免把模板数据里的对象引用挂到 currentConfig（后续编辑会污染模板数据）
+		// - "" / 0 / false / null 都是有效值（如 ALPN:"" 表示显式清空），不能因为 falsy 跳过
+		function applyNodeConfigTemplateConfig(target, templateConfig) {
+			if (!isPlainConfigObject(target) || !isPlainConfigObject(templateConfig)) return target;
+
+			Object.keys(templateConfig).forEach(function (key) {
+				if (!Object.prototype.hasOwnProperty.call(templateConfig, key)) return;
+				// 危险键直接丢弃，避免通过模板数据改动对象原型
+				if (NODE_CONFIG_FORBIDDEN_KEYS.indexOf(key) !== -1) return;
+
+				const incoming = templateConfig[key];
+				// undefined 不是合法 JSON 值，直接跳过，避免 JSON.parse 抛错
+				if (incoming === undefined) return;
+
+				// 两边都是普通对象才深合并，其余情况（数组 / 标量 / 类型不一致）整体替换
+				if (isPlainConfigObject(incoming) && isPlainConfigObject(target[key])) {
+					applyNodeConfigTemplateConfig(target[key], incoming);
+					return;
+				}
+
+				target[key] = JSON.parse(JSON.stringify(incoming));
+			});
+
+			return target;
+		}
+
+		// config.json 里「节点配置模板」按单条记录存放；历史数据若是数组，则按 id 定位后替换
+		function buildNodeConfigRecord(existing, template) {
+			const nextConfigValue = JSON.parse(JSON.stringify(template.config || {}));
+
+			if (Array.isArray(existing)) {
+				const list = existing.map(function (item) {
+					return (item && typeof item === 'object') ? JSON.parse(JSON.stringify(item)) : {};
+				});
+				const hit = list.find(function (item) { return String(item.id) === String(template.id); });
+				if (hit) {
+					hit.name = template.name;
+					hit.config = nextConfigValue;
+				} else {
+					list.push({ id: template.id, name: template.name, config: nextConfigValue });
+				}
+				return list;
+			}
+
+			const base = (existing && typeof existing === 'object') ? JSON.parse(JSON.stringify(existing)) : {};
+			base.id = template.id;
+			base.name = template.name;
+			base.config = nextConfigValue;
+			return base;
+		}
+
+		async function postNodeConfigToServer(config) {
+			const response = await fetch('/admin/config.json', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					'Cache-Control': 'no-cache, no-store, must-revalidate',
+					'Pragma': 'no-cache',
+					'Expires': '0'
+				},
+				body: JSON.stringify(config)
+			});
+			if (!response.ok) throw new Error('保存失败');
+		}
+
+		// 切换模板并提交成功后，按 currentConfig 把「详细配置」相关控件刷成新值。
+		// 不做这一步的话表单还显示旧值：用户随后点任一模块的「保存」（saveConfig）就会把 DOM 里的旧值
+		// 写回 currentConfig 再 POST，等于把刚切换好的配置又改回去。
+		// 注意：只同步控件，不清空 modifiedSections（其它模块的未保存编辑要保留），
+		// 也不重算 PATH / 完整节点路径 / LINK / 加载时间（这些由 Worker 重新生成，前端不许编造）。
+		function syncNodeConfigFormAfterSwitch() {
+			if (!currentConfig || typeof currentConfig !== 'object') return;
+
+			// 协议类型 / SS：SS 相关下拉先同步，它会在需要时补上 ss 选项（与 renderUI 顺序保持一致）
+			const protocolSelect = document.getElementById('protocol');
+			syncSSProtocolSettingsFromConfig();
+			if (protocolSelect) protocolSelect.value = currentConfig['协议类型'] || 'vless';
+
+			// 传输协议 + gRPC 模式/UA（内部会按协议刷新端口标签、可用性与连接复用显隐）
+			syncTransportSettingsFromConfig();
+			updateProtocol();
+			syncXmuxFromConfig();
+
+			// 跳过证书验证：字段被模板新增时也要把分组放出来，否则用户看不见却仍会被 saveConfig 写回
+			const skipVerifyGroup = document.getElementById('skipVerifyGroup');
+			const skipVerifyCheckbox = document.getElementById('skipVerify');
+			if (currentConfig['跳过证书验证'] !== undefined) {
+				if (skipVerifyGroup) skipVerifyGroup.style.setProperty('display', 'flex', 'important');
+			} else if (skipVerifyGroup) {
+				skipVerifyGroup.style.setProperty('display', 'none', 'important');
+			}
+			if (skipVerifyCheckbox) skipVerifyCheckbox.checked = !!currentConfig['跳过证书验证'];
+
+			// 指纹伪装（含分组显隐）
+			syncFingerprintSelectFromConfig();
+
+			// ALPN（同时复位 loadedALPNValue，避免把同步结果误判成"用户改了 ALPN"）
+			syncALPNSelectFromConfig();
+
+			// ECH：勾选态 + 可用性 + DNS / 解析域名回填
+			const echModule = document.getElementById('echModule');
+			const enableECHCheckbox = document.getElementById('enableECH');
+			if (currentConfig['ECH'] !== undefined) {
+				if (echModule) echModule.style.display = 'block';
+				if (enableECHCheckbox) enableECHCheckbox.checked = !!currentConfig['ECH'];
+				updateECHOptionState();
+				populateEchDNSSelect();
+				populateEchSNISelect();
+			} else if (echModule) {
+				echModule.style.display = 'none';
+			}
+
+			// 保存/取消按钮状态跟随 modifiedSections（本函数不增不减，只刷新一次）
+			updateButtonStates();
+		}
+
+		async function confirmNodeConfigSwitch() {
+			if (nodeConfigSwitching) return;
+
+			const template = findNodeConfigTemplate(nodeConfigPendingTemplateId);
+			if (!template) {
+				closeNodeConfigConfirm();
+				showToast('模板不存在，请重新选择', 'error');
+				return;
+			}
+
+			if (!currentConfig || !Object.keys(currentConfig).length) {
+				closeNodeConfigConfirm();
+				showToast('配置尚未加载完成，请稍后再试', 'error');
+				return;
+			}
+
+			if (!template.config || typeof template.config !== 'object') {
+				closeNodeConfigConfirm();
+				showToast('该模板缺少 config 字段，无法切换', 'error');
+				return;
+			}
+
+			const templateName = template.name || ('模板 ' + template.id);
+			const confirmBtn = document.getElementById('ncfgConfirmBtn');
+			const confirmBtnText = confirmBtn ? confirmBtn.textContent : '';
+			nodeConfigSwitching = true;
+			if (confirmBtn) {
+				confirmBtn.disabled = true;
+				confirmBtn.textContent = '提交中…';
+			}
+
+			try {
+				const nextConfig = JSON.parse(JSON.stringify(currentConfig));
+				// 模板只是"预设"：必须把 template.config 落到 config.json 的顶层字段才真正生效
+				//（后端 Worker 不读「节点配置模板」这条记录，只写记录等于什么都没发生）
+				applyNodeConfigTemplateConfig(nextConfig, template.config);
+				nextConfig[NODE_CONFIG_STORE_KEY] = buildNodeConfigRecord(nextConfig[NODE_CONFIG_STORE_KEY], template);
+
+				await postNodeConfigToServer(nextConfig);
+
+				currentConfig = nextConfig;
+				originalConfig = JSON.parse(JSON.stringify(nextConfig));
+
+				// 提交成功后把详细配置模块的表单刷成新值，否则用户随后点「保存」会把旧值写回去
+				// 表单同步属于 UI 收尾，失败不能反向把"已保存成功"变成"提交失败"
+				try {
+					syncNodeConfigFormAfterSwitch();
+				} catch (syncError) {
+					console.error('[节点配置向导] 切换后表单同步失败:', syncError);
+				}
+
+				showToast('✅ 节点配置已切换至 ' + templateName + '，请更新订阅获取最新节点', 'success');
+				closeNodeConfigConfirm();
+				closeNodeConfigWizard();
+			} catch (error) {
+				console.error('[节点配置向导] 提交 config.json 失败:', error);
+				closeNodeConfigConfirm();
+				showToast('😢 节点配置提交失败：' + (error && error.message ? error.message : '未知错误'), 'error');
+			} finally {
+				nodeConfigSwitching = false;
+				if (confirmBtn) {
+					confirmBtn.disabled = false;
+					confirmBtn.textContent = confirmBtnText || '确定';
+				}
+			}
+		}
+
+		if (document.readyState === 'loading') {
+			document.addEventListener('DOMContentLoaded', function () { startNodeConfigLoad(0); });
+		} else {
+			startNodeConfigLoad(0);
 		}
 
 	</script>

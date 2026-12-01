@@ -11551,6 +11551,9 @@
 		}
 
 		/* ==================== CF 使用统计模块样式 ==================== */
+		/* 作用域说明：本模块的显隐仍由 renderUI() 用 style.display 控制，显示时会把
+		   .cf-usage-module 类移除，因此组件样式统一挂 #cfUsageModule；ID 特异性同时
+		   用来压过全局 .module / .module-title / .module-icon 的通用规则。 */
 
 		.cf-usage-module {
 			display: none;
@@ -11560,245 +11563,581 @@
 			display: block !important;
 		}
 
-		.cf-usage-wrapper {
-			padding: 20px 0;
+		/* 设计令牌：深浅色只换值，不换结构 */
+		#cfUsageModule {
+			--cf-green: #059669;
+			/* 亮色模式：对白底 3.5:1（满足 1.4.11 图形对比度） */
+			--cf-blue: #3b82f6;
+			/* 3.6:1 */
+			--cf-amber: #d97706;
+			--cf-red: #dc2626;
+			--cf-track: #e6ecf4;
+			--cf-line: #e5e7eb;
+			--cf-surface: #f8fafc;
+			--cf-ink: #1f2937;
+			--cf-ink-2: #6b7280;
+			--cf-gap: 3px;
+			/* 状态色默认值（ok），由 [data-state] 覆盖 */
+			--st: #059669;
+			--st-bg: rgba(5, 150, 105, 0.10);
+			--st-bd: rgba(5, 150, 105, 0.26);
 		}
 
-		/* 统计卡片 */
-		.cf-stats-card {
-			background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(6, 182, 212, 0.1) 100%);
-			border-radius: 12px;
-			padding: 20px;
-			margin-bottom: 24px;
-			border-left: 4px solid #3b82f6;
+		html.dark-mode #cfUsageModule {
+			--cf-green: #34d399;
+			--cf-blue: #60a5fa;
+			--cf-amber: #fbbf24;
+			--cf-red: #f87171;
+			--cf-track: rgba(255, 255, 255, 0.10);
+			--cf-line: rgba(255, 255, 255, 0.13);
+			--cf-surface: rgba(255, 255, 255, 0.05);
+			--cf-ink: #e5e5e5;
+			--cf-ink-2: #a0a0a0;
+			--st: #34d399;
+			--st-bg: rgba(52, 211, 153, 0.12);
+			--st-bd: rgba(52, 211, 153, 0.28);
 		}
 
-		.cf-stats-grid {
-			display: grid;
-			grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-			gap: 20px;
+		/* 状态色：ok / warn / danger（显式 rgba，不依赖 color-mix()，兼容旧版 Safari） */
+		#cfUsageModule[data-state="ok"] {
+			--st: #059669;
+			--st-bg: rgba(5, 150, 105, 0.10);
+			--st-bd: rgba(5, 150, 105, 0.26);
 		}
 
-		.cf-stat-item {
-			display: flex;
-			flex-direction: column;
+		#cfUsageModule[data-state="warn"] {
+			--st: #d97706;
+			--st-bg: rgba(217, 119, 6, 0.11);
+			--st-bd: rgba(217, 119, 6, 0.30);
 		}
 
-		.cf-stat-label {
-			font-size: 12px;
-			color: #6b7280;
-			margin-bottom: 8px;
-			text-transform: uppercase;
-			letter-spacing: 0.5px;
-			font-weight: 600;
+		#cfUsageModule[data-state="danger"] {
+			--st: #dc2626;
+			--st-bg: rgba(220, 38, 38, 0.11);
+			--st-bd: rgba(220, 38, 38, 0.30);
 		}
 
-		.cf-stat-value {
-			font-size: 24px;
-			font-weight: 700;
+		html.dark-mode #cfUsageModule[data-state="ok"] {
+			--st: #34d399;
+			--st-bg: rgba(52, 211, 153, 0.12);
+			--st-bd: rgba(52, 211, 153, 0.28);
 		}
 
-		.cf-value-green {
-			color: #10b981;
+		html.dark-mode #cfUsageModule[data-state="warn"] {
+			--st: #fbbf24;
+			--st-bg: rgba(251, 191, 36, 0.12);
+			--st-bd: rgba(251, 191, 36, 0.30);
 		}
 
-		.cf-value-blue {
-			color: #3b82f6;
+		html.dark-mode #cfUsageModule[data-state="danger"] {
+			--st: #f87171;
+			--st-bg: rgba(248, 113, 113, 0.12);
+			--st-bd: rgba(248, 113, 113, 0.30);
 		}
 
-		.cf-value-orange {
-			color: #f59e0b;
+		/* 标题行：把摘要并进去，折叠时标题行就是全部内容 */
+		#cfUsageModule .module-title {
+			margin-bottom: 0;
+			min-width: 0;
 		}
 
-		.cf-progress-header {
-			display: flex;
-			justify-content: space-between;
-			align-items: center;
-			margin-bottom: 12px;
-		}
-
-		.cf-progress-title {
-			font-size: 13px;
-			font-weight: 600;
-			color: #1f2937;
-		}
-
-		.cf-percentage-badge {
-			font-size: 13px;
-			font-weight: 600;
-			color: #f59e0b;
-			background: rgba(245, 158, 11, 0.1);
-			padding: 4px 12px;
-			border-radius: 20px;
-		}
-
-		.cf-progress-bar {
-			position: relative;
-			height: 28px;
-			background: linear-gradient(90deg, #9ca3af 0%, #6b7280 100%);
-			border-radius: 14px;
+		#cfUsageModule .module-label {
+			min-width: 0;
+			white-space: nowrap;
 			overflow: hidden;
-			box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06);
+			text-overflow: ellipsis;
 		}
 
-		.cf-bar-segment {
-			position: absolute;
-			height: 100%;
-			border-radius: 0;
-			width: 0%;
-			transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+		#cfUsageModule .module-title .collapse-icon {
+			margin-left: 14px;
+		}
+
+		#cfUsageModule .cf-head-meta {
+			margin-left: auto;
 			display: flex;
 			align-items: center;
-			font-size: 11px;
-			font-weight: 700;
-			color: white;
-		}
-
-		.cf-bar-green {
-			background: linear-gradient(90deg, #10b981 0%, #059669 100%);
-			box-shadow: 0 0 12px rgba(16, 185, 129, 0.5);
+			flex-wrap: wrap;
+			gap: 6px 10px;
+			font-variant-numeric: tabular-nums;
+			font-feature-settings: "tnum";
+			min-width: 0;
 			justify-content: flex-end;
-			padding-right: 12px;
-			opacity: 0.9;
 		}
 
-		.cf-bar-blue {
-			background: linear-gradient(90deg, #3b82f6 0%, #1d4ed8 100%);
-			box-shadow: 0 0 12px rgba(59, 130, 246, 0.5);
-			justify-content: center;
+		#cfUsageModule .cf-head-pct {
+			font-size: 14px;
+			font-weight: 700;
+			letter-spacing: -0.01em;
+			color: var(--st);
+		}
+
+		#cfUsageModule .cf-head-rule {
+			display: block;
+			width: 1px;
+			height: 13px;
+			background: var(--cf-line);
+			flex: 0 0 1px;
+		}
+
+		/* 标题行继承 700，这里显式降回常规：只有「已用」加粗，「 / 配额」保持常规字重 */
+		#cfUsageModule .cf-head-nums {
+			font-size: 13px;
+			font-weight: 400;
+			color: var(--cf-ink-2);
+			white-space: nowrap;
+		}
+
+		#cfUsageModule .cf-head-nums b {
+			color: var(--cf-ink);
+			font-weight: 650;
+		}
+
+		#cfUsageModule .cf-head-left {
+			display: inline-flex;
+			align-items: baseline;
+			gap: 5px;
+			white-space: nowrap;
+			font-size: 11.5px;
+			color: var(--cf-ink-2);
+			padding: 3px 9px;
+			border-radius: 999px;
+			border: 1px solid var(--cf-line);
+			background: var(--cf-surface);
+		}
+
+		#cfUsageModule .cf-head-left b {
+			color: var(--cf-ink);
+			font-weight: 650;
+			font-size: 12.5px;
+			font-variant-numeric: tabular-nums;
+		}
+
+		#cfUsageModule[data-state="danger"] .cf-head-left b {
+			color: var(--cf-red);
+		}
+
+		/* 折叠态细条：5px，贴在标题下方（展开时隐藏） */
+		#cfUsageModule .cf-strip {
+			display: none;
+			margin-top: 14px;
+			height: 5px;
+			border-radius: 999px;
+			background: var(--cf-track);
+			overflow: hidden;
+			position: relative;
+		}
+
+		#cfUsageModule.collapsed .cf-strip {
+			display: flex;
+			gap: 2px;
+		}
+
+		#cfUsageModule .cf-strip i {
+			display: block;
+			height: 100%;
+			border-radius: 999px;
+			transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+		}
+
+		#cfUsageModule .cf-strip .s-w {
+			background: var(--cf-green);
+		}
+
+		#cfUsageModule .cf-strip .s-p {
+			background: var(--cf-blue);
+		}
+
+		/* 展开区 */
+		#cfUsageModule .cf-detail {
+			padding-top: 22px;
+		}
+
+		#cfUsageModule .cf-hero-top {
+			display: flex;
+			align-items: flex-end;
+			justify-content: space-between;
+			gap: 16px;
+			margin-bottom: 12px;
+			flex-wrap: wrap;
+		}
+
+		#cfUsageModule .cf-hero-label {
+			font-size: 12px;
+			letter-spacing: 0.06em;
+			color: var(--cf-ink-2);
+			font-weight: 600;
+			display: flex;
+			align-items: center;
+			gap: 9px;
+		}
+
+		#cfUsageModule .cf-state {
+			display: inline-flex;
+			align-items: center;
+			gap: 5px;
+			padding: 2px 8px;
+			border-radius: 999px;
+			font-size: 11px;
+			font-weight: 650;
+			letter-spacing: 0;
+			border: 1px solid var(--st-bd);
+			color: var(--st);
+			background: var(--st-bg);
+		}
+
+		#cfUsageModule .cf-state::before {
+			content: '';
+			width: 5px;
+			height: 5px;
+			border-radius: 50%;
+			background: currentColor;
+		}
+
+		#cfUsageModule .cf-hero-fig {
+			display: flex;
+			align-items: baseline;
+			gap: 8px;
+			font-variant-numeric: tabular-nums;
+			font-feature-settings: "tnum";
+		}
+
+		#cfUsageModule .cf-hero-fig b {
+			font-size: 26px;
+			font-weight: 700;
+			letter-spacing: -0.02em;
+			color: var(--cf-ink);
+			line-height: 1;
+		}
+
+		#cfUsageModule .cf-hero-fig span {
+			font-size: 13px;
+			color: var(--cf-ink-2);
+		}
+
+		/* 主进度条：12px，两段之间 3px 留白 */
+		#cfUsageModule .cf-meter {
+			display: flex;
+			gap: var(--cf-gap);
+			height: 12px;
+			border-radius: 999px;
+			background: var(--cf-track);
+			overflow: hidden;
+			box-shadow: inset 0 1px 2px rgba(16, 24, 40, 0.06);
+		}
+
+		#cfUsageModule .cf-seg {
+			height: 100%;
+			border-radius: 999px;
+			overflow: hidden;
+			transition: width 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+			min-width: 0;
+			box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+		}
+
+		#cfUsageModule .cf-seg--w {
+			background: var(--cf-green);
+		}
+
+		#cfUsageModule .cf-seg--p {
+			background: var(--cf-blue);
+		}
+
+		/* 明细账（替代原来的三张渐变大卡） */
+		#cfUsageModule .cf-lhead {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) 128px 92px 104px;
+			align-items: center;
+			gap: 14px;
+			padding: 0 2px 8px;
+			margin-top: 20px;
+			font-size: 10.5px;
+			letter-spacing: 0.07em;
+			color: var(--cf-ink-2);
+			font-weight: 600;
+			border-bottom: 1px solid var(--cf-line);
+		}
+
+		#cfUsageModule .cf-lhead span:not(:first-child) {
+			text-align: right;
+		}
+
+		#cfUsageModule .cf-ledger {
+			margin: 0;
+			padding: 0;
+			list-style: none;
+			border-top: 0;
+		}
+
+		#cfUsageModule .cf-ledger li {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) 128px 92px 104px;
+			align-items: center;
+			gap: 14px;
+			padding: 11px 2px;
+			border-bottom: 1px solid var(--cf-line);
+			transition: background 0.16s ease;
+		}
+
+		#cfUsageModule .cf-ledger li:hover {
+			background: var(--cf-surface);
+		}
+
+		#cfUsageModule .cf-ledger .k {
+			display: flex;
+			align-items: center;
+			gap: 9px;
+			font-size: 13px;
+			color: var(--cf-ink);
+			font-weight: 550;
+			min-width: 0;
+		}
+
+		#cfUsageModule .cf-ledger .k i {
+			width: 8px;
+			height: 8px;
+			border-radius: 50%;
+			flex: 0 0 8px;
+		}
+
+		#cfUsageModule .cf-ledger .k small {
+			font-weight: 400;
+			color: var(--cf-ink-2);
+			font-size: 11.5px;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+		#cfUsageModule .cf-ledger .v {
+			font-size: 15px;
+			font-weight: 650;
+			color: var(--cf-ink);
+			text-align: right;
+			font-variant-numeric: tabular-nums;
+			font-feature-settings: "tnum";
+		}
+
+		#cfUsageModule .cf-ledger .s,
+		#cfUsageModule .cf-ledger .q {
+			font-size: 12px;
+			color: var(--cf-ink-2);
+			text-align: right;
+			font-variant-numeric: tabular-nums;
+			font-feature-settings: "tnum";
+		}
+
+		#cfUsageModule .cf-ledger .cf-left-value.is-danger {
+			color: var(--cf-red);
+		}
+
+		/* 重置信息条 */
+		#cfUsageModule .cf-reset {
+			margin-top: 16px;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			flex-wrap: wrap;
+			padding: 11px 14px;
+			border-radius: 10px;
+			border: 1px solid rgba(217, 119, 6, 0.24);
+			border-left-width: 3px;
+			border-left-color: var(--cf-amber);
+			background: rgba(217, 119, 6, 0.06);
+		}
+
+		html.dark-mode #cfUsageModule .cf-reset {
+			border-color: rgba(251, 191, 36, 0.26);
+			border-left-color: var(--cf-amber);
+			background: rgba(251, 191, 36, 0.07);
+		}
+
+		#cfUsageModule .cf-reset .ic {
+			color: var(--cf-amber);
+			display: flex;
+			flex: 0 0 auto;
+		}
+
+		#cfUsageModule .cf-reset .ic svg {
+			width: 15px;
+			height: 15px;
+		}
+
+		#cfUsageModule .cf-reset .txt {
+			font-size: 12.5px;
+			color: var(--cf-ink-2);
+			line-height: 1.55;
+			min-width: 0;
+		}
+
+		#cfUsageModule .cf-reset .txt b {
+			color: var(--cf-ink);
+			font-weight: 650;
+		}
+
+		#cfUsageModule .cf-reset .cd {
+			font-variant-numeric: tabular-nums;
+			font-feature-settings: "tnum";
+			font-weight: 700;
+			color: var(--cf-amber);
+			letter-spacing: 0.02em;
+		}
+
+		#cfUsageModule .cf-reset .spacer {
+			margin-left: auto;
+		}
+
+		#cfUsageModule .cf-reset .stamp {
+			font-size: 11px;
+			color: var(--cf-ink-2);
+			font-variant-numeric: tabular-nums;
+			white-space: nowrap;
 			opacity: 0.85;
 		}
 
-		.cf-percentage-center {
-			position: absolute;
-			width: 100%;
-			height: 100%;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			font-size: 13px;
-			font-weight: 700;
-			color: white;
-			text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+		/* 响应式：与真实页面 768px 断点对齐 */
+		@media (max-width: 768px) {
+			#cfUsageModule {
+				padding: 16px;
+				border-radius: 12px;
+			}
+
+			#cfUsageModule .module-title {
+				font-size: 17px;
+				line-height: 1.35;
+			}
+
+			#cfUsageModule .module-icon {
+				width: 30px;
+				height: 30px;
+				flex: 0 0 30px;
+				border-radius: 9px;
+			}
+
+			#cfUsageModule .module-icon svg {
+				width: 18px;
+				height: 18px;
+			}
+			/* 折叠箭头不跟着 768 降档：全站箭头只在 480 才缩小（18/5 → 16/3），
+			   这里若跟着缩，其在 481–768 区间会比相邻模块小一圈。 */
 		}
 
-		/* 信息提示框 */
-		.cf-info-box {
-			background: linear-gradient(135deg, rgba(249, 115, 22, 0.05) 0%, rgba(234, 179, 8, 0.05) 100%);
-			border: 1px solid rgba(249, 115, 22, 0.2);
-			border-radius: 8px;
-			padding: 14px;
-			margin-bottom: 0;
-			display: flex;
-			gap: 12px;
-			align-items: flex-start;
-		}
+		@media (max-width: 640px) {
 
-		.cf-info-icon {
-			font-size: 16px;
-			flex-shrink: 0;
-		}
+			/* 摘要换到第二行：标题行只留 图标 + 标题 + 箭头，避免中文标题被挤压折行 */
+			#cfUsageModule .module-title {
+				flex-wrap: wrap;
+			}
 
-		.cf-info-text {
-			font-size: 13px;
-			color: #6b7280;
-			line-height: 1.6;
-		}
+			#cfUsageModule .module-title .collapse-icon {
+				margin-left: auto;
+			}
 
-		.cf-info-text strong {
-			color: #1f2937;
-		}
+			#cfUsageModule .cf-head-meta {
+				flex: 1 0 100%;
+				margin-left: 0;
+				order: 4;
+				gap: 6px 8px;
+				justify-content: flex-start;
+				padding-top: 9px;
+				border-top: 1px solid var(--cf-line);
+				margin-top: 2px;
+			}
 
-		.cf-highlight {
-			color: #f59e0b !important;
-		}
+			#cfUsageModule .cf-head-pct {
+				font-size: 15px;
+			}
 
-		/* 倒计时数字样式 */
-		.countdown-numbers {
-			color: #f59e0b;
-			font-weight: bold;
-		}
+			#cfUsageModule .cf-head-left {
+				margin-left: auto;
+				padding: 3px 8px;
+				font-size: 11.5px;
+			}
 
-		/* 倒计时文字样式 */
-		.countdown-text {
-			color: #6b7280;
-		}
-
-		/* 响应式布局：桌面端隐藏换行符，移动端显示 */
-		@media (min-width: 768px) {
-			.cf-info-text br {
+			/* 摘要行已在正上方，「已用/配额」不再重复一次 */
+			#cfUsageModule .cf-hero-fig {
 				display: none;
 			}
 
-			.cf-info-text {
-				white-space: nowrap;
+			#cfUsageModule .cf-ledger li,
+			#cfUsageModule .cf-lhead {
+				grid-template-columns: minmax(0, 1fr) 96px 74px;
+				gap: 10px;
+			}
+
+			#cfUsageModule .cf-ledger li {
+				padding: 10px 2px;
+			}
+
+			#cfUsageModule .cf-ledger .q,
+			#cfUsageModule .cf-lhead span:nth-child(4) {
+				display: none;
+			}
+
+			#cfUsageModule .cf-ledger .k small {
+				display: none;
+			}
+
+			#cfUsageModule .cf-reset {
+				padding: 10px 12px;
+				gap: 8px;
+			}
+
+			#cfUsageModule .cf-reset .stamp {
+				display: none;
+			}
+
+			#cfUsageModule .cf-reset-extra {
+				display: none;
 			}
 		}
 
-		@media (max-width: 767px) {
-			.cf-info-text br {
-				display: block;
+		/* 极窄屏（≤380）：只留百分比与剩余，避免摘要折行 */
+		@media (max-width: 380px) {
+
+			#cfUsageModule .cf-head-nums,
+			#cfUsageModule .cf-head-rule {
+				display: none;
+			}
+		}
+
+		/* 480 档：跟随全局 480 断点的尺寸（#cfUsageModule 优先级高于 .module-*，必须显式降一档，
+		   否则本模块的图标/内边距会停在上面的 768 档，比相邻模块大一圈） */
+		@media (max-width: 480px) {
+
+			#cfUsageModule {
+				padding: 12px;
+				border-radius: 10px;
 			}
 
-			.cf-info-text {
-				white-space: normal;
+			#cfUsageModule .module-title {
+				font-size: 15px;
+			}
+
+			#cfUsageModule .module-icon {
+				width: 28px;
+				height: 28px;
+				flex: 0 0 28px;
+				border-radius: 8px;
+			}
+
+			#cfUsageModule .module-icon svg {
+				width: 17px;
+				height: 17px;
+			}
+
+			#cfUsageModule .module-title .collapse-icon {
+				width: 16px;
+				height: 16px;
+				padding: 3px;
 			}
 		}
 
-		/* ==================== 深色模式支持 ==================== */
+		@media (prefers-reduced-motion: reduce) {
 
-		html.dark-mode .cf-stats-card {
-			background: linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(6, 182, 212, 0.2) 100%);
-			border-left-color: #3b82f6;
-		}
-
-		html.dark-mode .cf-stat-label {
-			color: var(--text-secondary);
-		}
-
-		html.dark-mode .cf-progress-title {
-			color: var(--text-primary);
-		}
-
-		html.dark-mode .cf-percentage-badge {
-			color: #fbbf24;
-			background: rgba(251, 191, 36, 0.1);
-		}
-
-		html.dark-mode .cf-progress-bar {
-			background: linear-gradient(90deg, #111827 0%, #0f172a 100%);
-		}
-
-		html.dark-mode .cf-percentage-center {
-			color: white;
-		}
-
-		html.dark-mode .cf-info-box {
-			background: linear-gradient(135deg, rgba(249, 115, 22, 0.1) 0%, rgba(234, 179, 8, 0.1) 100%);
-			border-color: rgba(249, 115, 22, 0.3);
-		}
-
-		html.dark-mode .cf-info-text {
-			color: var(--text-secondary);
-		}
-
-		html.dark-mode .cf-info-text strong {
-			color: var(--text-primary);
-		}
-
-		html.dark-mode .cf-highlight {
-			color: #fbbf24 !important;
-		}
-
-		/* 深色模式倒计时数字样式 */
-		html.dark-mode .countdown-numbers {
-			color: #fbbf24;
-			font-weight: bold;
-		}
-
-		/* 深色模式倒计时文字样式 */
-		html.dark-mode .countdown-text {
-			color: #9ca3af;
+			#cfUsageModule .cf-strip i,
+			#cfUsageModule .cf-seg {
+				transition: none;
+			}
 		}
 
 		/* 网络信息卡片样式 */
@@ -13871,17 +14210,9 @@
 			box-shadow: none !important;
 		}
 
-		html.low-performance-mode .cf-bar-segment {
+		html.low-performance-mode .cf-seg,
+		html.low-performance-mode .cf-strip i {
 			transition: none !important;
-		}
-
-		html.low-performance-mode .cf-bar-green,
-		html.low-performance-mode .cf-bar-blue {
-			box-shadow: none !important;
-		}
-
-		html.low-performance-mode .cf-percentage-center {
-			text-shadow: none !important;
 		}
 
 		/* 集中的小屏幕适配：保持桌面布局不变，仅降低平板和手机端的信息密度 */
@@ -14114,46 +14445,8 @@
 				font-size: 11px;
 			}
 
-			.cf-usage-wrapper {
-				padding: 14px 0 0;
-			}
-
-			.cf-stats-card {
-				padding: 14px;
-				margin-bottom: 14px;
-			}
-
-			.cf-stats-grid {
-				grid-template-columns: repeat(3, minmax(0, 1fr));
-				gap: 8px;
-			}
-
-			.cf-stat-label {
-				margin-bottom: 5px;
-				font-size: 10px;
-			}
-
-			.cf-stat-value {
-				font-size: 19px;
-			}
-
-			.cf-progress-bar {
-				height: 22px;
-			}
-
-			.cf-info-box {
-				gap: 8px;
-				padding: 10px;
-			}
-
-			.cf-info-text {
-				min-width: 0;
-				font-size: 11px;
-				line-height: 1.5;
-				white-space: normal;
-				word-break: break-word;
-				overflow-wrap: anywhere;
-			}
+			/* CF 使用统计模块（#cfUsageModule）的移动端规则随组件样式一起维护，
+			   见「CF 使用统计模块样式」区块内的 768 / 640 / 380 断点 */
 
 			.social-links {
 				flex-wrap: wrap;
@@ -14445,24 +14738,6 @@
 			.network-card,
 			.latency-card {
 				padding: 10px;
-			}
-
-			.cf-stats-card {
-				padding: 10px;
-				border-left-width: 3px;
-			}
-
-			.cf-stats-grid {
-				gap: 5px;
-			}
-
-			.cf-stat-label {
-				font-size: 9px;
-				text-transform: none;
-			}
-
-			.cf-stat-value {
-				font-size: 16px;
 			}
 
 			.social-links {
@@ -14949,61 +15224,73 @@
 			</div>
 
 			<!-- Cloudflare Workers/Pages 使用统计模块 -->
-			<div class="module cf-usage-module collapsed" id="cfUsageModule">
-				<div class="module-title" onclick="toggleModule(this)">
+			<div class="module cf-usage-module collapsed" id="cfUsageModule" data-state="ok">
+				<div class="module-title" onclick="toggleModule(this); this.setAttribute('aria-expanded', this.parentElement.classList.contains('collapsed') ? 'false' : 'true');"
+					role="button" tabindex="0" aria-expanded="false"
+					onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleModule(this);this.setAttribute('aria-expanded', this.parentElement.classList.contains('collapsed') ? 'false' : 'true');}">
 					<span class="module-icon module-icon--usage" aria-hidden="true">
-						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.7 16.2A7.8 7.8 0 1 1 19.3 16.2" stroke-width="2.4"/><path d="M12 13.6 16 8.4" stroke-width="2.1"/><circle cx="12" cy="13.6" r="1.8" fill="currentColor" stroke="none"/></svg>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.7 18.4A7.5 7.5 0 1 1 17.3 18.4" stroke-width="2.4"/><path d="M12 13.1 15.9 9.2" stroke-width="2.1"/><circle cx="12" cy="13.1" r="1.75" fill="currentColor" stroke="none"/></svg>
 					</span>
 					<span class="module-label">W/P 请求使用情况</span>
+					<!-- 折叠/展开恒在的摘要 -->
+					<span class="cf-head-meta">
+						<b class="cf-head-pct" id="cfHeadPct">0.00%</b>
+						<i class="cf-head-rule"></i>
+						<span class="cf-head-nums"><b id="cfHeadUsed">0</b> / <span id="cfHeadMax">100,000</span></span>
+						<i class="cf-head-rule"></i>
+						<span class="cf-head-left">剩余 <b id="cfHeadLeft">100,000</b></span>
+					</span>
 					<svg class="collapse-icon" viewBox="0 0 24 24">
 						<path d="M7 10l5 5 5-5z" />
 					</svg>
 				</div>
-				<!-- 进度条 -->
-				<div>
-					<div class="cf-progress-bar">
-						<!-- Workers 进度条 (绿色) -->
-						<div class="cf-bar-segment cf-bar-green" id="cfWorkerBar" title="Workers 请求"></div>
-						<!-- Pages 进度条 (蓝色) -->
-						<div class="cf-bar-segment cf-bar-blue" id="cfPagesBar" title="Pages 请求"></div>
-						<!-- 总体百分比文字 (中央) -->
-						<div class="cf-percentage-center" id="cfPercentageCenter">0%</div>
-					</div>
+				<!-- 仅折叠时显示的 5px 细条 -->
+				<div class="cf-strip" aria-hidden="true">
+					<i class="s-w" style="width: 0%"></i><i class="s-p" style="width: 0%"></i>
 				</div>
 				<div class="module-content">
-					<div class="cf-usage-wrapper">
-						<!-- 使用统计卡片 -->
-						<div class="cf-stats-card">
-							<div class="cf-stats-grid">
-								<div class="cf-stat-item">
-									<div class="cf-stat-label">Workers 请求</div>
-									<div class="cf-stat-value cf-value-green" id="cfWorkerCount">-</div>
-								</div>
-								<div class="cf-stat-item">
-									<div class="cf-stat-label">Pages 请求</div>
-									<div class="cf-stat-value cf-value-blue" id="cfPagesCount">-</div>
-								</div>
-								<div class="cf-stat-item">
-									<div class="cf-stat-label">日配额</div>
-									<div class="cf-stat-value cf-value-orange" id="cfDailyQuota">100,000</div>
-								</div>
-							</div>
+					<div class="cf-detail">
+						<!-- 读数行 -->
+						<div class="cf-hero-top">
+							<div class="cf-hero-label">今日请求用量<span class="cf-state" id="cfStateText">轻载</span></div>
+							<div class="cf-hero-fig"><b id="cfHeroTotal">0</b><span>/ <span id="cfHeroMax">100,000</span></span></div>
 						</div>
-
-						<!-- 信息提示 -->
-						<div class="cf-info-box">
-							<div class="cf-info-icon">ℹ️</div>
-							<div class="cf-info-text">
-								<strong>每日请求数重置清零：</strong><br><span id="countdown" class="cf-highlight"><span
-										class="countdown-text">距离重置还有</span> <span class="countdown-numbers"
-										id="countdownHours">00</span><span class="countdown-text">小时</span><span
-										class="countdown-numbers" id="countdownMinutes">00</span><span
-										class="countdown-text">分</span><span class="countdown-numbers"
-										id="countdownSeconds">00</span><span
-										class="countdown-text">秒</span></span>，<br>北京时间 (UTC+8) <strong
-									class="cf-highlight">8:00</strong>重置，<br>今日使用情况总计：<strong class="cf-highlight"
-									id="cfTotalDisplay">-</strong>。
-							</div>
+						<!-- 主进度条 -->
+						<div class="cf-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+							aria-valuetext="暂无用量数据">
+							<div class="cf-seg cf-seg--w" style="width: 0%"></div>
+							<div class="cf-seg cf-seg--p" style="width: 0%"></div>
+						</div>
+						<!-- 明细账 -->
+						<div class="cf-lhead">
+							<span>项目</span><span>数量</span><span>占总量</span><span>占配额</span>
+						</div>
+						<ul class="cf-ledger">
+							<li>
+								<span class="k"><i style="background: var(--cf-green)"></i>Workers 请求 <small>边缘函数 / 代理</small></span>
+								<span class="v" id="cfWorkerCount">-</span>
+								<span class="s" id="cfWorkerShare">0%</span>
+								<span class="q" id="cfWorkerQuota">0%</span>
+							</li>
+							<li>
+								<span class="k"><i style="background: var(--cf-blue)"></i>Pages 请求 <small>静态站点 / 资源</small></span>
+								<span class="v" id="cfPagesCount">-</span>
+								<span class="s" id="cfPagesShare">0%</span>
+								<span class="q" id="cfPagesQuota">0%</span>
+							</li>
+							<li>
+								<span class="k"><i style="background: var(--cf-track); box-shadow: inset 0 0 0 1px var(--cf-line)"></i>剩余额度 <small>北京时间 8:00 重置</small></span>
+								<span class="v cf-left-value" id="cfLeftCount">-</span>
+								<span class="s">—</span>
+								<span class="q" id="cfLeftQuota">0%</span>
+							</li>
+						</ul>
+						<!-- 重置信息条 -->
+						<div class="cf-reset">
+							<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg></span>
+							<span class="txt">距每日重置 <span class="cd" id="countdown"><span id="countdownHours">00</span>:<span id="countdownMinutes">00</span>:<span id="countdownSeconds">00</span></span><span class="cf-reset-extra"> · 北京时间 <b>08:00</b> 清零 · 日配额 <b id="cfDailyQuota">100,000</b></span></span>
+							<span class="spacer"></span>
+							<span class="stamp" id="cfUpdatedAt">更新于 --:--</span>
 						</div>
 					</div>
 				</div>
@@ -25453,38 +25740,54 @@
 
 		// CF 使用情况显示函数
 		function updateCFUsageDisplay(cfUsage) {
-			const workers = cfUsage.workers || 0;
-			const pages = cfUsage.pages || 0;
-			const total = cfUsage.total || 0;
-			const dailyQuota = cfUsage.max || 100000;
+			const workers = Number(cfUsage.workers) || 0;
+			const pages = Number(cfUsage.pages) || 0;
+			const max = Number(cfUsage.max) || 100000;
+			const total = Number(cfUsage.total) || (workers + pages);
+			const left = Math.max(max - total, 0);
+			const pct = max > 0 ? (total / max) * 100 : 0;
+			const wPct = max > 0 ? (workers / max) * 100 : 0;
+			const pPct = max > 0 ? (pages / max) * 100 : 0;
+			const state = pct >= 90 ? 'danger' : pct >= 70 ? 'warn' : 'ok';
+			const fmt = n => Number(n).toLocaleString('en-US');
 
-			// 更新显示数值
-			document.getElementById('cfWorkerCount').textContent = workers.toLocaleString();
-			document.getElementById('cfPagesCount').textContent = pages.toLocaleString();
-			document.getElementById('cfDailyQuota').textContent = dailyQuota.toLocaleString();
-			document.getElementById('cfTotalDisplay').textContent = total.toLocaleString();
+			const module = document.getElementById('cfUsageModule');
+			if (!module) return;
+			module.dataset.state = state;
 
-			// 计算百分比
-			const percentage = ((total / dailyQuota) * 100).toFixed(2);
+			const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+			setText('cfHeadPct', pct.toFixed(2) + '%');
+			setText('cfHeadUsed', fmt(total));
+			setText('cfHeadMax', fmt(max));
+			setText('cfHeadLeft', fmt(left));
+			setText('cfHeroTotal', fmt(total));
+			setText('cfHeroMax', fmt(max));
+			setText('cfWorkerCount', fmt(workers));
+			setText('cfPagesCount', fmt(pages));
+			setText('cfLeftCount', fmt(left));
+			setText('cfDailyQuota', fmt(max));
+			setText('cfWorkerShare', (total > 0 ? (workers / total) * 100 : 0).toFixed(1) + '%');
+			setText('cfPagesShare', (total > 0 ? (pages / total) * 100 : 0).toFixed(1) + '%');
+			setText('cfWorkerQuota', wPct.toFixed(2) + '%');
+			setText('cfPagesQuota', pPct.toFixed(2) + '%');
+			setText('cfLeftQuota', Math.max(0, 100 - pct).toFixed(2) + '%');
+			setText('cfStateText', state === 'danger' ? '逼近上限' : state === 'warn' ? '紧张' : '轻载');
 
-			// 计算比例并设置进度条宽度
-			const workersRatio = (workers / dailyQuota) * 100;
-			const pagesRatio = (pages / dailyQuota) * 100;
+			const quotaEl = document.querySelector('#cfUsageModule .cf-ledger .cf-left-value');
+			if (quotaEl && state === 'danger') quotaEl.classList.add('is-danger'); else if (quotaEl) quotaEl.classList.remove('is-danger');
 
-			// Workers 进度条：从左边开始
-			const workerBarEl = document.getElementById('cfWorkerBar');
-			workerBarEl.style.width = Math.min(workersRatio, 100) + '%';
-			workerBarEl.textContent = '';
+			const setW = (sel, v) => { const el = document.querySelector(sel); if (el) el.style.width = v + '%'; };
+			setW('#cfUsageModule .cf-strip .s-w', wPct);
+			setW('#cfUsageModule .cf-strip .s-p', pPct);
+			setW('#cfUsageModule .cf-meter .cf-seg--w', wPct);
+			setW('#cfUsageModule .cf-meter .cf-seg--p', pPct);
 
-			// Pages 进度条：紧跟在 Workers 进度条后面
-			const pagesBarEl = document.getElementById('cfPagesBar');
-			pagesBarEl.style.width = Math.min(pagesRatio, 100 - workersRatio) + '%';
-			pagesBarEl.style.left = Math.min(workersRatio, 100) + '%';
-			pagesBarEl.textContent = '';
-
-			// 总体百分比文字 (中央)
-			const percentageCenterEl = document.getElementById('cfPercentageCenter');
-			percentageCenterEl.textContent = `请求使用进度: ${total.toLocaleString()} (${percentage}%)`;
+			const meter = document.querySelector('#cfUsageModule .cf-meter');
+			if (meter) {
+				meter.setAttribute('aria-valuenow', Math.min(100, pct).toFixed(2));
+				meter.setAttribute('aria-valuetext', `已用 ${fmt(total)} / ${fmt(max)} 次，占配额 ${pct.toFixed(2)}%`);
+			}
+			setText('cfUpdatedAt', '更新于 ' + new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false }));
 		}
 
 		async function loadCustomIPs() {
@@ -29422,6 +29725,12 @@
 						content.style.height = '0px';
 						content.style.overflow = 'hidden';
 					}
+				}
+
+				// 同步折叠按钮的 aria-expanded（只作用于显式声明了该属性的标题行）
+				const ariaTitle = module.querySelector('.module-title[aria-expanded]');
+				if (ariaTitle) {
+					ariaTitle.setAttribute('aria-expanded', module.classList.contains('collapsed') ? 'false' : 'true');
 				}
 			});
 		}

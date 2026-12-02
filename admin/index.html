@@ -25242,10 +25242,10 @@
 					<div class="nw-q-head">
 						<span class="nw-q-num">Q2</span>
 						<b>是否绑定了自定义域？</b>
-						<span class="nw-q-hint">决定 TLS 方案</span>
+						<span class="nw-q-hint">决定 ECH 方案</span>
 					</div>
 					<div class="nw-yn-row">
-						<p>自定义域会解锁 h2 / h3 与 gRPC 相关模板。</p>
+						<p>自定义域会决定是否需要开启 ECH</p>
 						<div class="nw-seg" role="group" aria-label="是否绑定自定义域" data-seg="domain">
 							<button type="button" class="nw-seg-btn" data-val="0" aria-pressed="true"
 								onclick="setNodeConfigBooleanAnswer('domain', 0)">否</button>
@@ -25261,7 +25261,7 @@
 						<div class="nw-q-head" style="margin-bottom: 10px;">
 							<span class="nw-q-num">Q3</span>
 							<b>自定义域是否开启了 gRPC？</b>
-							<span class="nw-q-hint">条件题</span>
+							<span class="nw-q-hint">XHTTP前置条件</span>
 						</div>
 						<div class="nw-yn-row">
 							<p>Cloudflare 对应域名 → 网络 (Network) → gRPC。</p>

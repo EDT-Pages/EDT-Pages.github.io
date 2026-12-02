@@ -16083,16 +16083,6 @@
 			gap: 7px;
 		}
 
-		.nw-badge {
-			padding: 2px 6px;
-			border-radius: 5px;
-			background: linear-gradient(135deg, #faab41 0, #f6821f 100%);
-			color: #fff;
-			font-size: 9.5px;
-			font-weight: 800;
-			letter-spacing: .4px;
-		}
-
 		.nw-tpl-name {
 			font-size: 12.5px;
 			font-weight: 700;
@@ -16108,40 +16098,136 @@
 			color: #98a2b3;
 		}
 
-		.nw-meta {
+		/* 主观评分：四项固定 2×2 栅格，跨卡片对齐；右侧综合分为四项均值，列表按它从高到低排 */
+		.nw-rating {
+			display: flex;
+			gap: 10px;
+			margin-top: 6px;
+			padding: 7px 9px;
+			border: 1px solid #eef2f6;
+			border-radius: 9px;
+			background: #f8fafc;
+		}
+
+		.nw-rating-dims {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 5px 18px;
+			flex: 1;
+			min-width: 0;
+		}
+
+		.nw-dim {
 			display: flex;
 			align-items: center;
 			gap: 6px;
-			margin-top: 5px;
+			min-width: 0;
+			--nw-bar: linear-gradient(90deg, #faab41 0, #f6821f 100%);
 		}
 
-		/* 推荐指数：实心星绝对定位覆盖在灰色底星上，靠 width 裁切出小数星级 */
-		.nw-stars {
-			position: relative;
-			display: inline-block;
-			font-size: 11.5px;
-			line-height: 1;
-			letter-spacing: 1.4px;
-		}
-
-		.nw-stars-base {
-			color: #e5e7eb;
-		}
-
-		.nw-stars-fill {
-			position: absolute;
-			left: 0;
-			top: 0;
-			overflow: hidden;
-			white-space: nowrap;
-			color: #f59e0b;
-		}
-
-		.nw-score {
-			font-family: 'Fira Code', 'Consolas', monospace;
+		.nw-dim > i {
+			flex: 0 0 24px;
+			font-style: normal;
 			font-size: 10.5px;
 			font-weight: 700;
+			letter-spacing: .2px;
+			color: #667085;
+		}
+
+		.nw-dim-track {
+			flex: 1;
+			min-width: 0;
+			height: 5px;
+			border-radius: 99px;
+			overflow: hidden;
+			background: #e8edf3;
+		}
+
+		.nw-dim-track > b {
+			display: block;
+			height: 100%;
+			border-radius: 99px;
+			background: var(--nw-bar);
+		}
+
+		.nw-dim > em {
+			flex: 0 0 22px;
+			font-style: normal;
+			font-family: 'Fira Code', 'Consolas', monospace;
+			font-size: 10px;
+			font-weight: 700;
+			text-align: right;
+			color: #475467;
+		}
+
+		/* 分档：>=4 绿 / >=3 琥珀 / <3 红；缺失维度只显示「—」不画条 */
+		.nw-dim[data-lv="hi"] {
+			--nw-bar: linear-gradient(90deg, #34d399, #10b981);
+		}
+
+		.nw-dim[data-lv="hi"] > em {
+			color: #047857;
+		}
+
+		.nw-dim[data-lv="mid"] {
+			--nw-bar: linear-gradient(90deg, #fbbf24, #f59e0b);
+		}
+
+		.nw-dim[data-lv="mid"] > em {
 			color: #b45309;
+		}
+
+		.nw-dim[data-lv="lo"] {
+			--nw-bar: linear-gradient(90deg, #f87171, #ef4444);
+		}
+
+		.nw-dim[data-lv="lo"] > em {
+			color: #b91c1c;
+		}
+
+		.nw-dim[data-lv="na"] > em {
+			color: #98a2b3;
+		}
+
+		.nw-rating-overall {
+			flex: 0 0 56px;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			gap: 1px;
+			padding-left: 8px;
+			border-left: 1px solid #e5e7eb;
+		}
+
+		.nw-rating-overall > i {
+			font-style: normal;
+			font-size: 9.5px;
+			font-weight: 700;
+			letter-spacing: .5px;
+			color: #667085;
+		}
+
+		.nw-rating-overall > b {
+			font-family: 'Fira Code', 'Consolas', monospace;
+			font-size: 16px;
+			font-weight: 800;
+			line-height: 1.1;
+			color: #b45309;
+		}
+
+		/* 旧数据只有单个数字时：不画维度，综合分横排 */
+		.nw-rating.is-solo .nw-rating-overall {
+			flex: 0 0 auto;
+			flex-direction: row;
+			align-items: baseline;
+			gap: 6px;
+			padding-left: 0;
+			border-left: 0;
+		}
+
+		.nw-rating.is-solo .nw-rating-overall > b {
+			font-size: 13px;
 		}
 
 		.nw-tpl-desc {
@@ -16646,13 +16732,45 @@
 			color: #fdba74;
 		}
 
-		html.dark-mode .nw-stars-base {
-			color: #3f3f46;
+		html.dark-mode .nw-rating {
+			background: rgba(255, 255, 255, .045);
+			border-color: #333;
 		}
 
-		html.dark-mode .nw-stars-fill,
-		html.dark-mode .nw-score {
-			color: #fbbf24;
+		html.dark-mode .nw-dim-track {
+			background: rgba(255, 255, 255, .10);
+		}
+
+		html.dark-mode .nw-dim > i {
+			color: #a0a0a0;
+		}
+
+		html.dark-mode .nw-dim > em {
+			color: #d1d5db;
+		}
+
+		html.dark-mode .nw-dim[data-lv="hi"] > em {
+			color: #6ee7b7;
+		}
+
+		html.dark-mode .nw-dim[data-lv="mid"] > em {
+			color: #fcd34d;
+		}
+
+		html.dark-mode .nw-dim[data-lv="lo"] > em {
+			color: #fca5a5;
+		}
+
+		html.dark-mode .nw-rating-overall {
+			border-left-color: #333;
+		}
+
+		html.dark-mode .nw-rating-overall > i {
+			color: #a0a0a0;
+		}
+
+		html.dark-mode .nw-rating-overall > b {
+			color: #fdba74;
 		}
 
 		html.dark-mode .nw-tpl-id,
@@ -16791,6 +16909,27 @@
 
 			.nw-confirm {
 				padding: 20px 18px 14px;
+			}
+
+			.nw-rating {
+				gap: 8px;
+				padding: 7px;
+			}
+
+			.nw-rating-overall {
+				flex-basis: 46px;
+				padding-left: 6px;
+			}
+
+			.nw-rating-overall > b {
+				font-size: 14px;
+			}
+		}
+
+		/* 卡片再窄时四维改成单列，保证条长仍然能分辨 0.5 */
+		@media (max-width: 400px) {
+			.nw-rating-dims {
+				grid-template-columns: 1fr;
 			}
 		}
 
@@ -17253,7 +17392,7 @@
 							<select id="transport" title="传输协议" onchange="handleTransportChange()">
 								<option value="ws">WebSocket 速度快！(适合大多数场景)</option>
 								<option value="xhttp">XHTTP 长连接不断流！(适合AI长思考、单线程下载)</option>
-								<option value="grpc">gRPC 花里胡笑！</option>
+								<!--<option value="grpc">gRPC 花里胡笑！</option>-->
 							</select>
 						</div>
 
@@ -25152,7 +25291,7 @@
 					<div>
 						<h4 class="nw-res-title"><span id="ncfgResultTitle">适配的节点配置模板</span><em
 								id="ncfgResultCount"></em></h4>
-						<p class="nw-res-sub">已按推荐指数从高到低排列</p>
+						<p class="nw-res-sub">按综合评分降序 · 主观分 0–5</p>
 					</div>
 					<button type="button" class="nw-chip-back" onclick="backToNodeConfigQuestions()">
 						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
@@ -40597,37 +40736,96 @@
 			syncNodeConfigBodyFade();
 		}
 
-		// 推荐指数（主观评分，0~5，可能是 3 / 3.5 / 4.5 这类小数）；数据缺失或非法一律按 0 处理
-		function getNodeConfigTemplateScore(template) {
-			const score = Number(template && template['主观评分']);
-			return Number.isFinite(score) ? score : 0;
+		// 主观评分的四个维度：顺序固定，模板缺项时也不会串列
+		const NODE_CONFIG_SCORE_DIMS = ['速度', '稳定', '兼容', '安全'];
+
+		function clampNodeConfigScore(value) {
+			return Math.min(5, Math.max(0, value));
 		}
 
-		// 降序排推荐指数，同分按 id 升序保持稳定；slice() 保证不动 nodeConfigData['节点配置模板'] 的原始顺序
+		// 兼容两种数据：现在是对象 {速度,稳定,兼容,安全}；历史数据可能还是单个数字
+		function readNodeConfigTemplateScore(template) {
+			const raw = template ? template['主观评分'] : null;
+
+			if (typeof raw === 'number' && Number.isFinite(raw)) {
+				return { overall: clampNodeConfigScore(raw), dims: null };
+			}
+
+			if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+				return { overall: null, dims: null };
+			}
+
+			// 先挡掉 null / 空串，否则 Number() 会把它当成 0 算进综合分
+			const dims = NODE_CONFIG_SCORE_DIMS.map(function (key) {
+				const rawValue = raw[key];
+				if (rawValue === null || rawValue === undefined || rawValue === '') return null;
+				const value = Number(rawValue);
+				return Number.isFinite(value) ? clampNodeConfigScore(value) : null;
+			});
+			const present = dims.filter(function (value) { return value !== null; });
+			const sum = present.reduce(function (total, value) { return total + value; }, 0);
+
+			// 四个维度一个都没有：当作无效数据，别渲染出「四项全 — + 综合 —」的空壳
+			if (!present.length) return { overall: null, dims: null };
+
+			return {
+				overall: Math.round(sum / present.length * 10) / 10,
+				dims: dims
+			};
+		}
+
+		// 分档配色：>=4 绿 / >=3 琥珀 / <3 红；缺失维度单列一档
+		function getNodeConfigScoreLevel(value) {
+			if (value === null) return 'na';
+			if (value >= 4) return 'hi';
+			if (value >= 3) return 'mid';
+			return 'lo';
+		}
+
+		function formatNodeConfigScore(value) {
+			return value === null ? '—' : String(value).replace(/\.0$/, '');
+		}
+
+		// 按综合评分降序，同分按 id 升序；不修改入参顺序
 		function sortNodeConfigTemplatesByScore(list) {
 			const source = Array.isArray(list) ? list : [];
 			return source.slice().sort(function (a, b) {
-				return getNodeConfigTemplateScore(b) - getNodeConfigTemplateScore(a) ||
+				const scoreA = readNodeConfigTemplateScore(a).overall;
+				const scoreB = readNodeConfigTemplateScore(b).overall;
+				return (scoreB === null ? 0 : scoreB) - (scoreA === null ? 0 : scoreA) ||
 					(Number(a && a.id) - Number(b && b.id));
 			});
 		}
 
-		// 星级：底星是灰的，实心星绝对定位覆盖上去，靠 width 百分比裁切出 4.5 这种半颗星
+		// 四项条 + 右侧综合分。卡片本体是 <button>，内部只能用 phrasing content（span/i/em/b）
 		function buildNodeConfigScoreHtml(template) {
-			const score = getNodeConfigTemplateScore(template);
-			if (!(score > 0)) return '';
+			const data = readNodeConfigTemplateScore(template);
+			const overallText = data.overall === null ? '—' : data.overall.toFixed(1);
 
-			const percent = Math.min(100, Math.max(0, score / 5 * 100));
-			const percentText = (Math.round(percent * 10) / 10) + '%';
-			const scoreText = String(score).replace(/\.0$/, '');
-			const label = '推荐指数 ' + scoreText + ' / 5';
+			// 旧数据只有单个分数：不画四项，只给综合分，避免伪造维度
+			if (!data.dims) {
+				if (data.overall === null) return '';
+				return '<span class="nw-rating is-solo">' +
+					'<span class="nw-rating-overall"><i>综合</i><b>' +
+					escapeNodeConfigText(overallText) + '</b></span>' +
+					'</span>';
+			}
 
-			return '<span class="nw-meta">' +
-				'<span class="nw-stars" role="img" aria-label="' + escapeNodeConfigText(label) + '">' +
-				'<span class="nw-stars-base">★★★★★</span>' +
-				'<span class="nw-stars-fill" style="width:' + escapeNodeConfigText(percentText) + '">★★★★★</span>' +
-				'</span>' +
-				'<span class="nw-score">' + escapeNodeConfigText(scoreText) + '</span>' +
+			const dimsHtml = NODE_CONFIG_SCORE_DIMS.map(function (key, index) {
+				const value = data.dims[index];
+				const percent = value === null ? 0 : value / 5 * 100;
+				return '<span class="nw-dim" data-lv="' + getNodeConfigScoreLevel(value) + '">' +
+					'<i>' + key + '</i>' +
+					'<span class="nw-dim-track" aria-hidden="true">' +
+					'<b style="width:' + (Math.round(percent * 10) / 10) + '%"></b></span>' +
+					'<em>' + escapeNodeConfigText(formatNodeConfigScore(value)) + '</em>' +
+					'</span>';
+			}).join('');
+
+			return '<span class="nw-rating">' +
+				'<span class="nw-rating-dims">' + dimsHtml + '</span>' +
+				'<span class="nw-rating-overall"><i>综合</i><b>' +
+				escapeNodeConfigText(overallText) + '</b></span>' +
 				'</span>';
 		}
 
@@ -40641,7 +40839,7 @@
 			}
 
 			const templates = Array.isArray(list) ? list : [];
-			box.innerHTML = templates.map(function (template, index) {
+			box.innerHTML = templates.map(function (template) {
 				const name = escapeNodeConfigText(template.name || ('模板 ' + template.id));
 				const desc = escapeNodeConfigText(template['特点描述'] || '');
 				const tags = Array.isArray(template['标签']) ? template['标签'] : [];
@@ -40653,8 +40851,6 @@
 				return '<button type="button" class="nw-tpl" data-template-id="' +
 					escapeNodeConfigText(template.id) + '" onclick="requestNodeConfigSwitch(this.dataset.templateId)">' +
 					'<span class="nw-tpl-top">' +
-					// 列表已按推荐指数降序排过，第一张就是最匹配的那张
-					(index === 0 ? '<span class="nw-badge">最匹配</span>' : '') +
 					'<span class="nw-tpl-name">' + name + '</span>' +
 					'<span class="nw-tpl-id">#' + escapeNodeConfigText(template.id) + '</span>' +
 					'</span>' +
@@ -40778,17 +40974,21 @@
 
 			nodeConfigPendingTemplateId = id;
 
-			// 确认框不再用一句红字，而是把目标模板单独拎成一块卡片：名称 + ID + 推荐指数，重名也不会选错
+			// 确认框不再用一句红字，而是把目标模板单独拎成一块卡片：名称 + ID + 四维评分，重名也不会选错
 			const nameEl = document.getElementById('ncfgConfirmName');
 			if (nameEl) nameEl.textContent = template.name || ('模板 ' + template.id);
 			const idEl = document.getElementById('ncfgConfirmId');
 			if (idEl) idEl.textContent = '#' + template.id;
 			const metaEl = document.getElementById('ncfgConfirmMeta');
 			if (metaEl) {
-				const score = getNodeConfigTemplateScore(template);
-				const scoreText = score > 0 ? String(score).replace(/\.0$/, '') : '—';
+				const data = readNodeConfigTemplateScore(template);
 				const tags = Array.isArray(template['标签']) ? template['标签'] : [];
-				metaEl.textContent = '推荐指数 ' + scoreText + ' · ' + tags.length + ' 项特性';
+				const scoreText = data.dims
+					? NODE_CONFIG_SCORE_DIMS.map(function (key, index) {
+						return key + ' ' + formatNodeConfigScore(data.dims[index]);
+					}).join(' · ')
+					: ('主观评分 ' + formatNodeConfigScore(data.overall));
+				metaEl.textContent = scoreText + ' · ' + tags.length + ' 项特性';
 			}
 
 			const confirmModal = document.getElementById('nodeConfigConfirmModal');

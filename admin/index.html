@@ -466,59 +466,61 @@
 			z-index: 10;
 			display: inline-flex;
 			align-items: center;
-			justify-content: center;
-			width: 24px;
-			height: 24px;
-			padding: 0;
-			border: none;
-			border-radius: 50%;
-			background: linear-gradient(135deg, #faab41 0, #f6821f 100%);
-			color: #fff;
-			font-size: 14px;
-			font-weight: 800;
+			gap: 5px;
+			height: 26px;
+			padding: 0 12px;
+			border: 1.5px solid rgba(246, 130, 31, 0.45);
+			border-radius: 999px;
+			background: rgba(246, 130, 31, 0.10);
+			color: #ea7d17;
+			font-size: 12.5px;
+			font-weight: 600;
 			line-height: 1;
+			white-space: nowrap;
 			cursor: pointer;
-			box-shadow: 0 2px 8px rgba(246, 130, 31, 0.4);
-			transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+			transition: all .2s ease;
 		}
 
-		.inline-hint-btn::after {
-			content: attr(data-tip);
-			position: absolute;
-			left: calc(100% + 8px);
-			top: 50%;
-			transform: translateX(-4px) translateY(-50%);
-			padding: 5px 10px;
-			border-radius: 7px;
-			background: #1e293b;
-			color: #f1f5f9;
-			font-size: 11.5px;
-			font-weight: 600;
-			line-height: 1.4;
-			white-space: nowrap;
-			pointer-events: none;
-			opacity: 0;
-			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-			transition: opacity .2s ease, transform .2s ease;
+		.inline-hint-btn svg {
+			width: 13px;
+			height: 13px;
+			flex: none;
 		}
 
 		.inline-hint-btn:hover {
-			transform: scale(1.12);
-			box-shadow: 0 4px 14px rgba(246, 130, 31, 0.55);
-		}
-
-		.inline-hint-btn:hover::after {
-			opacity: 1;
-			transform: translateX(0) translateY(-50%);
+			background: linear-gradient(135deg, #faab41, #f6821f);
+			color: #fff;
+			border-color: transparent;
+			transform: translateY(-1px);
+			box-shadow: 0 4px 12px rgba(246, 130, 31, 0.35);
 		}
 
 		.inline-hint-btn:active {
-			transform: scale(1);
+			transform: translateY(0);
 		}
 
 		.inline-hint-btn:focus-visible {
 			outline: 2px solid #f6821f;
 			outline-offset: 2px;
+		}
+
+		/* 方案 D：首访引导脉冲 —— 橙色波纹从按钮扩散，播放 3 次（约 4.8s）后由 JS 移除 pulse 类 */
+		.inline-hint-btn.pulse {
+			animation: hintPulse 1.6s ease-out 3;
+		}
+
+		@keyframes hintPulse {
+			0% {
+				box-shadow: 0 0 0 0 rgba(246, 130, 31, 0.55);
+			}
+
+			70% {
+				box-shadow: 0 0 0 12px rgba(246, 130, 31, 0);
+			}
+
+			100% {
+				box-shadow: 0 0 0 0 rgba(246, 130, 31, 0);
+			}
 		}
 
 		.input-wrapper {
@@ -9138,17 +9140,14 @@
 		}
 
 		html.dark-mode .inline-hint-btn {
-			box-shadow: 0 2px 8px rgba(246, 130, 31, 0.35);
-		}
-
-		html.dark-mode .inline-hint-btn::after {
-			background: #0f172a;
-			color: #e2e8f0;
-			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+			border-color: rgba(246, 130, 31, 0.5);
+			background: rgba(246, 130, 31, 0.15);
+			color: #fb923c;
 		}
 
 		html.dark-mode .inline-hint-btn:hover {
-			box-shadow: 0 4px 14px rgba(246, 130, 31, 0.5);
+			color: #fff;
+			box-shadow: 0 4px 12px rgba(246, 130, 31, 0.4);
 		}
 
 		html.dark-mode .api-optimize-modal {
@@ -18737,8 +18736,14 @@
 				<div class="form-group">
 					<div class="label-with-hint">
 						<label for="subLink">自适应订阅</label>
-						<button type="button" class="inline-hint-btn" data-tip="查看订阅鉴权 TOKEN 说明"
-							onclick="showAuthTokenHelpModal('token')" aria-label="查看订阅鉴权 TOKEN 说明">?</button>
+						<button type="button" class="inline-hint-btn"
+							onclick="showAuthTokenHelpModal('token')" aria-label="查看订阅鉴权 TOKEN 说明">
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+								stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<circle cx="12" cy="12" r="10" />
+								<path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" />
+								<line x1="12" y1="17" x2="12" y2="17.01" />
+							</svg>怎么改?</button>
 					</div>
 					<div class="input-wrapper subscription-link-wrapper">
 						<input type="text" id="subLink" title="自适应订阅" readonly>
@@ -18830,8 +18835,14 @@
 					<div id="customIPSection" class="form-group hidden-section">
 						<div class="label-with-hint">
 							<label for="customIPs">自定义优选</label>
-							<button type="button" class="inline-hint-btn" data-tip="查看自定义优选 填写说明"
-								onclick="showAuthTokenHelpModal('customIPs')" aria-label="查看自定义优选 填写说明">?</button>
+							<button type="button" class="inline-hint-btn"
+								onclick="showAuthTokenHelpModal('customIPs')" aria-label="查看自定义优选 填写说明">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+									stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<circle cx="12" cy="12" r="10" />
+									<path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" />
+									<line x1="12" y1="17" x2="12" y2="17.01" />
+								</svg>怎么填?</button>
 						</div>
 						<div class="line-editor line-editor-wrap" id="subCustomEditor">
 							<div class="gutter" aria-hidden="true">
@@ -18842,7 +18853,7 @@
 									<div class="shade-line"></div>
 								</div>
 								<pre class="line-highlight" aria-hidden="true"></pre>
-								<textarea id="customIPs" title="自定义优选地址" wrap="soft" placeholder="www.visa.cn#优选域名
+								<textarea id="customIPs" title="自定义优选地址" wrap="soft" placeholder="cf.090227.xyz#优选域名
 104.24.0.232:8443#优选IPv4
 [2606:4700::]:2053#优选IPv6" onchange="markModified('sub')"></textarea>
 							</div>
@@ -18909,8 +18920,14 @@
 					<div class="form-group">
 						<div class="label-with-hint">
 							<label for="nodeUUID">UUID</label>
-							<button type="button" class="inline-hint-btn" data-tip="查看 UUID 说明"
-								onclick="showAuthTokenHelpModal('uuid')" aria-label="查看 UUID 说明">?</button>
+							<button type="button" class="inline-hint-btn"
+								onclick="showAuthTokenHelpModal('uuid')" aria-label="查看 UUID 说明">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+									stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<circle cx="12" cy="12" r="10" />
+									<path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" />
+									<line x1="12" y1="17" x2="12" y2="17.01" />
+								</svg>怎么改?</button>
 						</div>
 						<input type="text" id="nodeUUID" title="用于节点验证的UUID 仅可通过 'UUID'环境变量 进行修改" readonly>
 					</div>
@@ -32095,6 +32112,57 @@
 			document.addEventListener('DOMContentLoaded', initSocialLinkLongPressGuard);
 		} else {
 			initSocialLinkLongPressGuard();
+		}
+
+		// 方案 D：首访引导脉冲 —— 首次访问时给实际可见的 .inline-hint-btn 加脉冲动画（波纹扩散 3 次），
+		// 用户点击任意一处帮助按钮后写入 localStorage 标记，之后每次访问都静默不再脉冲。
+		const HINT_BTN_PULSE_SEEN_KEY = 'hintBtnPulseSeen';
+
+		function markHintBtnPulseSeen() {
+			try {
+				localStorage.setItem(HINT_BTN_PULSE_SEEN_KEY, 'true');
+			} catch (e) {
+				// 隐私模式 / 存储被禁用时静默失败，不影响按钮本身功能
+			}
+		}
+
+		function hasHintBtnPulseBeenSeen() {
+			try {
+				return localStorage.getItem(HINT_BTN_PULSE_SEEN_KEY) === 'true';
+			} catch (e) {
+				// 读不到存储就视为已看过，避免隐私模式下每次访问都脉冲
+				return true;
+			}
+		}
+
+		function initHintBtnPulse() {
+			const hintBtns = document.querySelectorAll('.inline-hint-btn');
+			hintBtns.forEach((btn) => {
+				// 补充 click 监听写标记并移除脉冲（不动按钮已有的 onclick 属性）
+				btn.addEventListener('click', () => {
+					markHintBtnPulseSeen();
+					btn.classList.remove('pulse');
+				});
+			});
+
+			// 已看过 → 永久静默，什么都不做
+			if (hasHintBtnPulseBeenSeen()) return;
+
+			hintBtns.forEach((btn) => {
+				// 只给当时实际可见的按钮加脉冲（hidden-section 内不可见的跳过）
+				if (btn.offsetParent === null) return;
+				btn.classList.add('pulse');
+				const clearPulse = () => btn.classList.remove('pulse');
+				btn.addEventListener('animationend', clearPulse, { once: true });
+				// 兜底：动画事件万一不触发也能按时清掉 pulse 类，不留残留
+				setTimeout(clearPulse, 1600 * 3 + 200);
+			});
+		}
+
+		if (document.readyState === 'loading') {
+			document.addEventListener('DOMContentLoaded', initHintBtnPulse);
+		} else {
+			initHintBtnPulse();
 		}
 
 		function copySubscription(elementId) {

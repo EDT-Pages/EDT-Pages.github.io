@@ -7846,9 +7846,609 @@
 			padding: 24px;
 		}
 
+		/* ==================== 自定义优选 · 填写说明（重设计） ==================== */
+		/* 作用域全部挂在 #authTokenHelpModal[data-mode="customIPs"] 下，类名统一 cip- 前缀，
+		   不影响 TOKEN / UUID 两个模式的既有样式。 */
+		#authTokenHelpModal[data-mode="customIPs"] {
+			--cip-surface: #f8fafc;
+			--cip-surface-2: #ffffff;
+			--cip-line: #e2e8f0;
+			--cip-line-strong: #cbd5e1;
+			--cip-ink: #0f172a;
+			--cip-ink-2: #334155;
+			--cip-ink-3: #64748b;
+			--cip-accent: #2563eb;
+			--cip-accent-soft: rgba(37, 99, 235, 0.08);
+			--cip-code-bg: #f8fafc;
+			--cip-code-ink: #1e293b;
+			--cip-tok-host: #1558c9;
+			--cip-tok-port: #7c3aed;
+			--cip-tok-note: #b45309;
+			--cip-ok: #067647;
+		}
+
+		html.dark-mode #authTokenHelpModal[data-mode="customIPs"] {
+			--cip-surface: #1c1f26;
+			--cip-surface-2: #1c1f26;
+			--cip-line: #2c3038;
+			--cip-line-strong: #3b414b;
+			--cip-ink: #edeef0;
+			--cip-ink-2: #c3c7ce;
+			--cip-ink-3: #8d939d;
+			--cip-accent: #60a5fa;
+			--cip-accent-soft: rgba(96, 165, 250, 0.12);
+			--cip-code-bg: #101216;
+			--cip-code-ink: #d7dae0;
+			--cip-tok-host: #7db4ff;
+			--cip-tok-port: #c4b5fd;
+			--cip-tok-note: #fdba74;
+			--cip-ok: #4ade80;
+		}
+
+		/* 弹窗容器：头/体/尾三段，仅中间滚动 */
 		#authTokenHelpModal[data-mode="customIPs"] .auth-help-modal {
+			display: flex !important;
+			flex-direction: column;
+			width: min(calc(100vw - 24px), 1120px);
 			max-width: calc(100vw - 24px);
-			width: min(calc(100vw - 24px), 1280px);
+			max-height: min(88vh, 860px);
+			overflow: hidden;
+			padding: 24px;
+		}
+
+		#authTokenHelpModal[data-mode="customIPs"] .api-docs {
+			display: contents;
+		}
+
+		#authTokenHelpModal[data-mode="customIPs"] .auth-help-title {
+			margin-bottom: 6px;
+		}
+
+		.cip-sub {
+			flex: none;
+			margin: 0 0 16px;
+			font-size: 12.5px;
+			line-height: 1.65;
+			color: var(--cip-ink-3);
+		}
+
+		.cip-sub b {
+			color: var(--cip-ink-2);
+			font-weight: 600;
+		}
+
+		/* 分段控件：仅窄屏出现 */
+		.cip-seg {
+			display: none;
+		}
+
+		.cip-body {
+			display: grid;
+			grid-template-columns: 336px minmax(0, 1fr);
+			gap: 22px;
+			flex: 1 1 auto;
+			min-height: 0;
+			overflow-y: auto;
+			overscroll-behavior: contain;
+		}
+
+		.cip-col-left,
+		.cip-col-right {
+			display: flex;
+			flex-direction: column;
+			gap: 12px;
+			min-width: 0;
+		}
+
+		.cip-panel {
+			background: var(--cip-surface);
+			border: 1px solid var(--cip-line);
+			border-radius: 13px;
+			padding: 12px 14px;
+		}
+
+		.cip-panel-t {
+			margin: 0 0 4px;
+			font-size: 12px;
+			font-weight: 700;
+			letter-spacing: 0.06em;
+			color: var(--cip-ink-3);
+		}
+
+		.cip-rule {
+			display: grid;
+			grid-template-columns: 19px minmax(0, 1fr);
+			gap: 10px;
+			padding: 7px 0;
+			border-bottom: 1px dashed var(--cip-line);
+		}
+
+		.cip-rule:last-child {
+			border-bottom: 0;
+			padding-bottom: 0;
+		}
+
+		.cip-rule:first-of-type {
+			padding-top: 6px;
+		}
+
+		.cip-rule-n {
+			width: 19px;
+			height: 19px;
+			border-radius: 6px;
+			display: grid;
+			place-items: center;
+			font-size: 10.5px;
+			font-weight: 700;
+			background: var(--cip-accent-soft);
+			color: var(--cip-accent);
+			margin-top: 1px;
+		}
+
+		.cip-rule-b {
+			font-size: 12.5px;
+			font-weight: 650;
+			line-height: 1.45;
+			color: var(--cip-ink);
+		}
+
+		.cip-rule-b code {
+			font-family: Monaco, Consolas, "Courier New", monospace;
+			font-size: 11.5px;
+			padding: 1px 4px;
+			border-radius: 4px;
+			background: var(--cip-accent-soft);
+			color: var(--cip-tok-host);
+		}
+
+		.cip-rule-d {
+			font-size: 11.5px;
+			line-height: 1.55;
+			color: var(--cip-ink-3);
+			margin-top: 2px;
+		}
+
+		.cip-syn {
+			display: flex;
+			align-items: flex-end;
+			gap: 2px;
+			font-family: Monaco, Consolas, "Courier New", monospace;
+			font-size: 12.5px;
+			font-weight: 600;
+			padding: 4px 0 2px;
+			flex-wrap: wrap;
+		}
+
+		.cip-syn span {
+			padding: 2px 4px;
+			border-radius: 5px;
+		}
+
+		.cip-syn .cip-s-host {
+			color: var(--cip-tok-host);
+			background: rgba(21, 88, 201, 0.1);
+		}
+
+		.cip-syn .cip-s-port {
+			color: var(--cip-tok-port);
+			background: rgba(124, 58, 237, 0.1);
+			border-bottom: 1.5px dashed currentColor;
+		}
+
+		.cip-syn .cip-s-note {
+			color: var(--cip-tok-note);
+			background: rgba(180, 83, 9, 0.1);
+			border-bottom: 1.5px dashed currentColor;
+		}
+
+		.cip-syn .cip-s-sep {
+			color: var(--cip-ink-3);
+			padding: 0;
+		}
+
+		.cip-syn-cap {
+			font-size: 10.5px;
+			font-weight: 600;
+			color: var(--cip-ink-3);
+			margin-top: 8px;
+			display: flex;
+			gap: 10px;
+			flex-wrap: wrap;
+		}
+
+		.cip-syn-cap i {
+			width: 7px;
+			height: 7px;
+			border-radius: 2px;
+			display: inline-block;
+			margin-right: 4px;
+			transform: translateY(-1px);
+		}
+
+		.cip-legend {
+			display: grid;
+			gap: 6px;
+			margin-top: 10px;
+		}
+
+		.cip-lg {
+			display: grid;
+			grid-template-columns: 9px 74px minmax(0, 1fr);
+			align-items: center;
+			gap: 8px;
+			font-size: 11.5px;
+			line-height: 1.4;
+		}
+
+		.cip-lg i {
+			width: 9px;
+			height: 9px;
+			border-radius: 3px;
+		}
+
+		.cip-lg b {
+			font-weight: 650;
+			color: var(--cip-ink-2);
+		}
+
+		.cip-lg span {
+			color: var(--cip-ink-3);
+		}
+
+		.cip-grp-head {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			margin-bottom: 8px;
+			min-width: 0;
+		}
+
+		.cip-grp-head::before {
+			content: "";
+			width: 3px;
+			height: 13px;
+			border-radius: 2px;
+			background: var(--cip-accent);
+			flex: none;
+		}
+
+		.cip-grp-t {
+			font-size: 12.5px;
+			font-weight: 700;
+			color: var(--cip-ink);
+			white-space: nowrap;
+		}
+
+		.cip-grp-n {
+			font-size: 10px;
+			font-weight: 700;
+			padding: 1px 6px;
+			border-radius: 999px;
+			background: var(--cip-accent-soft);
+			color: var(--cip-accent);
+			flex: none;
+		}
+
+		.cip-grp-d {
+			font-size: 11px;
+			color: var(--cip-ink-3);
+			margin-left: auto;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+		.cip-rows {
+			display: grid;
+			gap: 6px;
+		}
+
+		.cip-row {
+			display: grid;
+			grid-template-columns: 66px minmax(0, 1fr) auto;
+			align-items: center;
+			gap: 9px;
+			padding: 5px 6px 5px 7px;
+			border: 1px solid var(--cip-line);
+			border-radius: 9px;
+			background: var(--cip-code-bg);
+			transition: border-color 0.15s ease, background 0.15s ease;
+		}
+
+		.cip-row:hover {
+			border-color: var(--cip-line-strong);
+		}
+
+		.cip-row:focus-within {
+			border-color: var(--cip-accent);
+			box-shadow: 0 0 0 3px var(--cip-accent-soft);
+		}
+
+		.cip-chip {
+			font-size: 10px;
+			font-weight: 700;
+			letter-spacing: 0.02em;
+			text-align: center;
+			padding: 3px 4px;
+			border-radius: 5px;
+			background: rgba(100, 116, 139, 0.12);
+			color: var(--cip-ink-2);
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+		.cip-chip.is-host {
+			background: rgba(21, 88, 201, 0.14);
+			color: var(--cip-tok-host);
+		}
+
+		.cip-chip.is-port {
+			background: rgba(124, 58, 237, 0.14);
+			color: var(--cip-tok-port);
+		}
+
+		.cip-code-wrap {
+			min-width: 0;
+			overflow: hidden;
+		}
+
+		/* 单行显示：不换行、不产生横向滚动，超出只在地址段省略 */
+		.cip-code {
+			display: flex;
+			align-items: baseline;
+			font-family: Monaco, Consolas, "Courier New", monospace;
+			font-size: 12.5px;
+			line-height: 1.6;
+			color: var(--cip-code-ink);
+			white-space: nowrap;
+			overflow: hidden;
+			background: transparent;
+			padding: 0;
+			margin: 0;
+			border: 0;
+		}
+
+		.cip-code .cip-addr {
+			min-width: 0;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: pre;
+		}
+
+		.cip-code .cip-t-n {
+			flex: none;
+			margin-left: 3px;
+			color: var(--cip-tok-note);
+		}
+
+		.cip-code .cip-t-h {
+			color: var(--cip-tok-host);
+		}
+
+		.cip-code .cip-t-p {
+			color: var(--cip-tok-port);
+		}
+
+		.cip-copy {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			height: 26px;
+			min-width: 54px;
+			padding: 0 8px;
+			border: 1px solid var(--cip-line);
+			border-radius: 7px;
+			background: var(--cip-surface-2);
+			color: var(--cip-ink-3);
+			font-family: inherit;
+			font-size: 11px;
+			font-weight: 650;
+			cursor: pointer;
+			transition: all 0.15s ease;
+			flex: none;
+		}
+
+		.cip-copy:hover {
+			color: var(--cip-accent);
+			border-color: var(--cip-accent);
+			background: var(--cip-accent-soft);
+		}
+
+		.cip-copy:focus-visible {
+			outline: 2px solid var(--cip-accent);
+			outline-offset: 2px;
+		}
+
+		.cip-copy.is-done {
+			color: var(--cip-ok);
+			border-color: rgba(6, 118, 71, 0.45);
+			background: rgba(6, 118, 71, 0.1);
+		}
+
+		.cip-row.is-copied {
+			border-color: rgba(6, 118, 71, 0.5);
+			background: rgba(6, 118, 71, 0.06);
+		}
+
+		.cip-foot-hint {
+			flex: none;
+			margin: 12px 0 0;
+			font-size: 11.5px;
+			line-height: 1.5;
+			color: var(--cip-ink-3);
+		}
+
+		.cip-foot-hint b {
+			color: var(--cip-ink-2);
+			font-weight: 650;
+		}
+
+		/* 复用弹窗原有的关闭按钮，仅在本模式下换成设计稿的主按钮形态 */
+		#authTokenHelpModal[data-mode="customIPs"] .btn-close-modal {
+			margin-top: 14px;
+			align-self: flex-end;
+			height: 34px;
+			padding: 0 20px;
+			border: 0;
+			border-radius: 9px;
+			background: #2563eb;
+			color: #fff;
+			font-size: 12.5px;
+			font-weight: 650;
+			box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
+			transition: all 0.15s ease;
+		}
+
+		#authTokenHelpModal[data-mode="customIPs"] .btn-close-modal:hover {
+			background: #1d4ed8;
+			transform: translateY(-1px);
+		}
+
+		/* 641–900：单栏堆叠 */
+		@media (max-width: 900px) {
+			.cip-body {
+				grid-template-columns: minmax(0, 1fr);
+				gap: 16px;
+			}
+
+			.cip-grp-d {
+				display: none;
+			}
+		}
+
+		/* ≤640：底部抽屉 + 分段切换 */
+		@media (max-width: 640px) {
+			#authTokenHelpModal[data-mode="customIPs"] .auth-help-modal {
+				position: fixed;
+				left: 0;
+				right: 0;
+				bottom: 0;
+				width: 100%;
+				max-width: none;
+				max-height: 92vh;
+				padding: 14px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+				border-radius: 18px 18px 0 0;
+				border-bottom: 0;
+			}
+
+			#authTokenHelpModal[data-mode="customIPs"] .auth-help-title {
+				font-size: 15.5px;
+				margin-bottom: 4px;
+			}
+
+			#authTokenHelpModal[data-mode="customIPs"] .modal-close {
+				top: 10px;
+				right: 10px;
+			}
+
+			.cip-sub {
+				margin-bottom: 10px;
+				font-size: 12px;
+				line-height: 1.55;
+				display: -webkit-box;
+				-webkit-line-clamp: 2;
+				-webkit-box-orient: vertical;
+				overflow: hidden;
+			}
+
+			.cip-seg {
+				display: flex;
+				gap: 3px;
+				margin: 0 0 12px;
+				padding: 3px;
+				background: var(--cip-surface);
+				border: 1px solid var(--cip-line);
+				border-radius: 11px;
+				flex: none;
+			}
+
+			.cip-seg-btn {
+				flex: 1;
+				height: 34px;
+				border: 0;
+				border-radius: 8px;
+				background: transparent;
+				color: var(--cip-ink-3);
+				font-family: inherit;
+				font-size: 12.5px;
+				font-weight: 650;
+				cursor: pointer;
+				transition: background 0.18s ease, color 0.18s ease;
+			}
+
+			.cip-seg-btn.is-on {
+				background: #fff;
+				color: var(--cip-ink);
+				box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14), 0 0 0 1px var(--cip-line);
+			}
+
+			html.dark-mode .cip-seg-btn.is-on {
+				background: #2a2e36;
+			}
+
+			/* 分段只切内容，不做整页滚动 */
+			#authTokenCustomIPsSection[data-cip-tab="examples"] .cip-col-left,
+			#authTokenCustomIPsSection[data-cip-tab="rules"] .cip-col-right {
+				display: none;
+			}
+
+			.cip-body {
+				display: block;
+				padding: 0;
+			}
+
+			.cip-grp-head {
+				position: sticky;
+				top: 0;
+				z-index: 3;
+				padding: 6px 0;
+				background: var(--bg-secondary);
+			}
+
+			.cip-row {
+				grid-template-columns: minmax(0, 1fr) auto;
+				grid-template-areas: "chip copy" "code code";
+				row-gap: 7px;
+				padding: 9px 9px 10px;
+				border-radius: 11px;
+				cursor: pointer;
+			}
+
+			.cip-chip {
+				grid-area: chip;
+				justify-self: start;
+				padding: 3px 7px;
+			}
+
+			.cip-copy {
+				grid-area: copy;
+				height: 28px;
+				min-width: 56px;
+			}
+
+			.cip-code-wrap {
+				grid-area: code;
+			}
+
+			.cip-code {
+				font-size: 12px;
+				line-height: 1.55;
+			}
+
+			.cip-foot-hint {
+				width: 100%;
+				margin: 10px 0 8px;
+				font-size: 11px;
+			}
+
+			#authTokenHelpModal[data-mode="customIPs"] .btn-close-modal {
+				width: 100%;
+				height: 46px;
+				margin-top: 0;
+				border-radius: 12px;
+				font-size: 14.5px;
+			}
 		}
 
 		.auth-help-title {
@@ -25570,41 +26170,191 @@
 				</div>
 
 				<!-- 自定义优选 填写说明 -->
-				<div id="authTokenCustomIPsSection" style="display: none;">
-					<div class="auth-help-summary auth-help-summary-warning">
-						<strong>提示：</strong>一行写一条，地址后可加 <b>#备注</b>。优选IPv6 写成 <b>[2606:4700::]:2053</b>，优选域名/IP 端口不写默认
-						<b>443</b>。
+				<div id="authTokenCustomIPsSection" style="display: none;" data-cip-tab="examples">
+					<p class="cip-sub">一行填一条，可加 <b>#备注</b> 标注来源。支持域名、IPv4 / IPv6、TXT 列表地址、订阅生成器和整条节点链接。</p>
+
+					<div class="cip-seg" role="tablist" aria-label="内容切换">
+						<button type="button" class="cip-seg-btn is-on" role="tab" aria-selected="true"
+							data-cip-tab="examples">示例</button>
+						<button type="button" class="cip-seg-btn" role="tab" aria-selected="false"
+							data-cip-tab="rules">填写规则</button>
 					</div>
 
-					<div class="auth-help-section-title" style="margin-top: 20px;">📚 优选节点 案例</div>
-					<div class="auth-example-list">
-						<div class="auth-example-item">
-							<h4>优选域名 / IP</h4>
-							<pre>www.visa.cn#优选域名
-104.24.0.232:8443#优选IPv4
-[2606:4700::]:2053#优选IPv6</pre>
+					<div class="cip-body">
+						<!-- 左：规则 -->
+						<div class="cip-col-left">
+							<div class="cip-panel">
+								<p class="cip-panel-t">填写规则</p>
+
+								<div class="cip-rule">
+									<span class="cip-rule-n">1</span>
+									<div>
+										<div class="cip-rule-b">一行一条</div>
+										<div class="cip-rule-d">空行、以及以 <code>#</code> 开头的整行会被忽略，可以当注释用。</div>
+									</div>
+								</div>
+
+								<div class="cip-rule">
+									<span class="cip-rule-n">2</span>
+									<div>
+										<div class="cip-rule-b">井号后面是备注</div>
+										<div class="cip-rule-d">从 <code>#</code> 到行尾都算备注，不参与解析，会当成节点名显示。</div>
+									</div>
+								</div>
+
+								<div class="cip-rule">
+									<span class="cip-rule-n">3</span>
+									<div>
+										<div class="cip-rule-b">IPv6 要加方括号</div>
+										<div class="cip-rule-d">写成 <code>[2606:4700::]:2053</code>，不加方括号会解析失败。</div>
+									</div>
+								</div>
+
+								<div class="cip-rule">
+									<span class="cip-rule-n">4</span>
+									<div>
+										<div class="cip-rule-b">端口不写默认 443</div>
+										<div class="cip-rule-d">域名和 IP 都可以省略端口，只有非 443 时才需要写。</div>
+									</div>
+								</div>
+							</div>
+
+							<div class="cip-panel">
+								<p class="cip-panel-t">一行拆开看</p>
+								<div class="cip-syn" aria-label="语法结构示意">
+									<span class="cip-s-host">104.24.0.232</span><span class="cip-s-sep">:</span><span
+										class="cip-s-port">8443</span><span class="cip-s-sep">#</span><span
+										class="cip-s-note">优选IPv4</span>
+								</div>
+								<div class="cip-syn-cap">
+									<span><i style="background: var(--cip-tok-host)"></i>地址（必填）</span>
+									<span><i style="background: var(--cip-tok-port)"></i>端口（可省）</span>
+									<span><i style="background: var(--cip-tok-note)"></i>备注（可省）</span>
+								</div>
+
+								<div class="cip-legend">
+									<div class="cip-lg">
+										<i style="background: var(--cip-tok-host)"></i><b>域名 / IP</b>
+										<span>也可以用 <code>sub://</code> 订阅生成器</span>
+									</div>
+									<div class="cip-lg">
+										<i style="background: var(--cip-tok-port)"></i><b>端口</b>
+										<span>省略即 443，范围 1–65535</span>
+									</div>
+									<div class="cip-lg">
+										<i style="background: var(--cip-tok-note)"></i><b>#备注</b>
+										<span>纯文字，随便写，不会报错</span>
+									</div>
+								</div>
+							</div>
 						</div>
-						<div class="auth-example-item">
-							<h4>优选域名 / IP API</h4>
-							<pre>https://raw.githubusercontent.com/cmliu/WorkerVless2sub/main/addressesapi.txt#优选IP_API</pre>
-						</div>
-						<div class="auth-example-item">
-							<h4>优选订阅生成器</h4>
-							<pre>sub://sub.cmliussss.net#CM优选订阅</pre>
+
+						<!-- 右：可复制示例 -->
+						<div class="cip-col-right">
+							<section>
+								<div class="cip-grp-head">
+									<span class="cip-grp-t">优选地址</span>
+									<span class="cip-grp-n">3</span>
+									<span class="cip-grp-d">最常用，直接给域名或 IP</span>
+								</div>
+								<div class="cip-rows">
+									<div class="cip-row">
+										<span class="cip-chip is-host">域名</span>
+										<div class="cip-code-wrap">
+											<code class="cip-code"><span
+													class="cip-addr">cf.090227.xyz</span><span
+													class="cip-t-n">#优选域名</span></code>
+										</div>
+										<button type="button" class="cip-copy"
+											data-copy="cf.090227.xyz#优选域名">复制</button>
+									</div>
+									<div class="cip-row">
+										<span class="cip-chip is-port">IPv4</span>
+										<div class="cip-code-wrap">
+											<code class="cip-code"><span class="cip-addr">104.24.0.232<span
+														class="cip-t-p">:8443</span></span><span
+													class="cip-t-n">#优选IPv4</span></code>
+										</div>
+										<button type="button" class="cip-copy"
+											data-copy="104.24.0.232:8443#优选IPv4">复制</button>
+									</div>
+									<div class="cip-row">
+										<span class="cip-chip is-port">IPv6</span>
+										<div class="cip-code-wrap">
+											<code class="cip-code"><span class="cip-addr"><span
+														class="cip-t-h">[2606:4700::]</span><span
+														class="cip-t-p">:2053</span></span><span
+													class="cip-t-n">#优选IPv6</span></code>
+										</div>
+										<button type="button" class="cip-copy"
+											data-copy="[2606:4700::]:2053#优选IPv6">复制</button>
+									</div>
+								</div>
+							</section>
+
+							<section>
+								<div class="cip-grp-head">
+									<span class="cip-grp-t">优选接口</span>
+									<span class="cip-grp-n">2</span>
+									<span class="cip-grp-d">从外部列表动态取，可随时更新</span>
+								</div>
+								<div class="cip-rows">
+									<div class="cip-row">
+										<span class="cip-chip">TXT</span>
+										<div class="cip-code-wrap">
+											<code class="cip-code"><span
+													class="cip-addr">https://raw.githubusercontent.com/cmliu/WorkerVless2sub/main/addressesapi.txt</span><span
+													class="cip-t-n">#优选IP_API</span></code>
+										</div>
+										<button type="button" class="cip-copy"
+											data-copy="https://raw.githubusercontent.com/cmliu/WorkerVless2sub/main/addressesapi.txt#优选IP_API">复制</button>
+									</div>
+									<div class="cip-row">
+										<span class="cip-chip">订阅器</span>
+										<div class="cip-code-wrap">
+											<code class="cip-code"><span class="cip-addr"><span
+														class="cip-t-h">sub://</span>sub.cmliussss.net</span><span
+													class="cip-t-n">#CM优选订阅</span></code>
+										</div>
+										<button type="button" class="cip-copy"
+											data-copy="sub://sub.cmliussss.net#CM优选订阅">复制</button>
+									</div>
+								</div>
+							</section>
+
+							<section>
+								<div class="cip-grp-head">
+									<span class="cip-grp-t">汇聚订阅</span>
+									<span class="cip-grp-n">2</span>
+									<span class="cip-grp-d">把整份订阅或单条节点并进来</span>
+								</div>
+								<div class="cip-rows">
+									<div class="cip-row">
+										<span class="cip-chip">机场</span>
+										<div class="cip-code-wrap">
+											<code class="cip-code"><span
+													class="cip-addr">https://69yun69.net/auth/register?code=RSuNkt</span><span
+													class="cip-t-n">#69云机场</span></code>
+										</div>
+										<button type="button" class="cip-copy"
+											data-copy="https://69yun69.net/auth/register?code=RSuNkt#69云机场">复制</button>
+									</div>
+									<div class="cip-row">
+										<span class="cip-chip">节点</span>
+										<div class="cip-code-wrap">
+											<code class="cip-code"><span class="cip-addr"><span
+														class="cip-t-h">vless://</span>7b102311-43fd-4e8f-977e-8090623c101d@edt-pages.github.io:443?security=tls&amp;type=ws&amp;host=edt-pages.github.io&amp;path=%2F</span><span
+													class="cip-t-n">#edgetunnel</span></code>
+										</div>
+										<button type="button" class="cip-copy"
+											data-copy="vless://7b102311-43fd-4e8f-977e-8090623c101d@edt-pages.github.io:443?security=tls&type=ws&host=edt-pages.github.io&path=%2F#edgetunnel">复制</button>
+									</div>
+								</div>
+							</section>
 						</div>
 					</div>
 
-					<div class="auth-help-section-title" style="margin-top: 20px;">🔗 汇聚订阅 案例</div>
-					<div class="auth-example-list">
-						<div class="auth-example-item">
-							<h4>汇聚机场订阅</h4>
-							<pre>https://69yun69.net/auth/register?code=RSuNkt#69云机场</pre>
-						</div>
-						<div class="auth-example-item">
-							<h4>汇聚现成节点</h4>
-							<pre>vless://7b102311-43fd-4e8f-977e-8090623c101d@edt-pages.github.io:443?security=tls&type=ws&host=edt-pages.github.io&path=%2F#edgetunnel</pre>
-						</div>
-					</div>
+					<p class="cip-foot-hint">💡 不知道从哪写起？先只留一条 <b>cf.090227.xyz#优选域名</b>，能用之后再逐条加。</p>
 				</div>
 			</div>
 			<button type="button" class="btn btn-primary btn-close-modal" onclick="closeAuthTokenHelpModal()"
@@ -36394,6 +37144,93 @@
 			delete modal.dataset.mode;
 			modal.classList.remove('show');
 		}
+
+		// ==================== 自定义优选 填写说明 · 交互（复制 / 分段切换） ====================
+		// 只作用于 #authTokenCustomIPsSection 内部，不触碰 TOKEN / UUID 两个模式的逻辑。
+		(function () {
+			const section = document.getElementById('authTokenCustomIPsSection');
+			if (!section || section.dataset.cipReady === '1') return;
+			section.dataset.cipReady = '1';
+
+			const legacyCopy = (text) => {
+				const ta = document.createElement('textarea');
+				ta.value = text;
+				ta.setAttribute('readonly', '');
+				ta.style.position = 'fixed';
+				ta.style.top = '-1000px';
+				document.body.appendChild(ta);
+				ta.select();
+				let ok = false;
+				try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+				document.body.removeChild(ta);
+				return ok;
+			};
+
+			const doCopy = (btn) => {
+				const text = btn.getAttribute('data-copy') || '';
+				const row = btn.closest('.cip-row');
+				const done = (ok) => {
+					btn.classList.add('is-done');
+					if (row) row.classList.add('is-copied');
+					btn.textContent = ok ? '已复制 ✓' : '请手动复制';
+					setTimeout(() => {
+						btn.classList.remove('is-done');
+						if (row) row.classList.remove('is-copied');
+						btn.textContent = '复制';
+					}, 1600);
+					if (!ok && row) {
+						const code = row.querySelector('.cip-code');
+						if (!code) return;
+						const range = document.createRange();
+						range.selectNodeContents(code);
+						const sel = window.getSelection();
+						sel.removeAllRanges();
+						sel.addRange(range);
+					}
+				};
+				if (navigator.clipboard && navigator.clipboard.writeText) {
+					navigator.clipboard.writeText(text).then(() => done(true), () => done(legacyCopy(text)));
+				} else {
+					done(legacyCopy(text));
+				}
+			};
+
+			const setTab = (name) => {
+				section.setAttribute('data-cip-tab', name);
+				section.querySelectorAll('.cip-seg-btn').forEach((b) => {
+					const on = b.getAttribute('data-cip-tab') === name;
+					b.classList.toggle('is-on', on);
+					b.setAttribute('aria-selected', String(on));
+				});
+			};
+
+			section.setAttribute('data-cip-tab', 'examples');
+
+			section.addEventListener('click', (ev) => {
+				const copyBtn = ev.target.closest('.cip-copy');
+				if (copyBtn) { doCopy(copyBtn); return; }
+
+				const segBtn = ev.target.closest('.cip-seg-btn');
+				if (segBtn) { setTab(segBtn.getAttribute('data-cip-tab')); return; }
+
+				// 窄屏：整张示例卡可点复制
+				if (window.innerWidth <= 640) {
+					const row = ev.target.closest('.cip-row');
+					if (row) {
+						const btn = row.querySelector('.cip-copy');
+						if (btn) doCopy(btn);
+					}
+				}
+			});
+
+			// 单行省略号会截断长链接，挂 title 便于悬停查看完整内容
+			section.querySelectorAll('.cip-copy').forEach((btn) => {
+				const row = btn.closest('.cip-row');
+				const code = row && row.querySelector('.cip-code');
+				const text = btn.getAttribute('data-copy');
+				if (code && text) code.setAttribute('title', text);
+			});
+		})();
 
 		function switchECHTab(tabIndex) {
 			// 切换选项卡按钮状态（同步 active 类与 aria-selected）

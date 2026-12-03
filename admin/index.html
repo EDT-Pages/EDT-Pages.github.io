@@ -7905,6 +7905,15 @@
 			margin-bottom: 6px;
 		}
 
+		/* 内容分区：弹性列布局（display:flex 由 showAuthTokenHelpModal 以内联样式写入），
+		   把受限高度传导给 .cip-body，否则分区 min-height:auto 永不收缩，
+		   移动端抽屉超出 92vh 的下半部分会被 overflow:hidden 直接裁掉（无法滚动查看） */
+		#authTokenHelpModal[data-mode="customIPs"] #authTokenCustomIPsSection {
+			flex-direction: column;
+			flex: 1 1 auto;
+			min-height: 0;
+		}
+
 		.cip-sub {
 			flex: none;
 			margin: 0 0 16px;
@@ -8327,7 +8336,9 @@
 				bottom: 0;
 				width: 100%;
 				max-width: none;
-				max-height: 92vh;
+				/* 固定高度：两个分段（示例/填写规则）内容高度不同，
+				   若按内容自适应会导致抽屉高度与关闭按钮位置不一致（切换时跳动） */
+				height: 92vh;
 				padding: 14px 16px calc(12px + env(safe-area-inset-bottom, 0px));
 				border-radius: 18px 18px 0 0;
 				border-bottom: 0;
@@ -8444,6 +8455,7 @@
 			}
 
 			#authTokenHelpModal[data-mode="customIPs"] .btn-close-modal {
+				flex: none;
 				width: 100%;
 				height: 46px;
 				margin-top: 0;
@@ -26254,7 +26266,7 @@
 						<div class="cip-col-right">
 							<section>
 								<div class="cip-grp-head">
-									<span class="cip-grp-t">优选地址</span>
+									<span class="cip-grp-t">优选域名/IP</span>
 									<span class="cip-grp-n">3</span>
 									<span class="cip-grp-d">最常用，直接给域名或 IP</span>
 								</div>
@@ -26301,7 +26313,7 @@
 								</div>
 								<div class="cip-rows">
 									<div class="cip-row">
-										<span class="cip-chip">TXT</span>
+										<span class="cip-chip">API</span>
 										<div class="cip-code-wrap">
 											<code class="cip-code"><span
 													class="cip-addr">https://raw.githubusercontent.com/cmliu/WorkerVless2sub/main/addressesapi.txt</span><span
@@ -26331,7 +26343,7 @@
 								</div>
 								<div class="cip-rows">
 									<div class="cip-row">
-										<span class="cip-chip">机场</span>
+										<span class="cip-chip">机场订阅</span>
 										<div class="cip-code-wrap">
 											<code class="cip-code"><span
 													class="cip-addr">https://69yun69.net/auth/register?code=RSuNkt</span><span
@@ -26341,7 +26353,7 @@
 											data-copy="https://69yun69.net/auth/register?code=RSuNkt#69云机场">复制</button>
 									</div>
 									<div class="cip-row">
-										<span class="cip-chip">节点</span>
+										<span class="cip-chip">自建节点</span>
 										<div class="cip-code-wrap">
 											<code class="cip-code"><span class="cip-addr"><span
 														class="cip-t-h">vless://</span>7b102311-43fd-4e8f-977e-8090623c101d@edt-pages.github.io:443?security=tls&amp;type=ws&amp;host=edt-pages.github.io&amp;path=%2F</span><span
@@ -37123,7 +37135,7 @@
 
 			tokenSection.style.display = displayMode === 'token' ? 'block' : 'none';
 			uuidSection.style.display = displayMode === 'uuid' ? 'block' : 'none';
-			customIPsSection.style.display = displayMode === 'customIPs' ? 'block' : 'none';
+			customIPsSection.style.display = displayMode === 'customIPs' ? 'flex' : 'none';
 
 			if (titleEl) {
 				if (displayMode === 'uuid') {

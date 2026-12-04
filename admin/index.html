@@ -19125,7 +19125,17 @@
 				</div>
 				<div class="module-content">
 					<div class="form-group">
-						<label>ECH 设置</label>
+						<div class="label-with-hint">
+							<label>ECH 设置</label>
+							<button type="button" class="inline-hint-btn"
+								onclick="showECHHelpModal()" aria-label="查看 ECH 说明">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+									stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<circle cx="12" cy="12" r="10" />
+									<path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" />
+									<line x1="12" y1="17" x2="12" y2="17.01" />
+								</svg>这是啥?</button>
+						</div>
 						<div class="input-wrapper">
 							<div class="checkbox-group">
 								<input type="checkbox" id="enableECH"
@@ -19181,10 +19191,6 @@
 					</div>
 
 					<div class="module-footer">
-						<button type="button" class="btn btn-ech-help" onclick="showECHHelpModal()"
-							title="了解 ECH 的相关信息">
-							💡 为什么需要ECH？ECH又是什么？
-						</button>
 						<div class="btn-group">
 							<button type="button" class="btn btn-secondary" onclick="cancelEdit('ech')" disabled
 								id="cancelEchBtn">取消</button>
@@ -19209,7 +19215,17 @@
 				<div class="module-content">
 
 					<div class="form-group">
-						<label for="proxyMode">反代模式</label>
+						<div class="label-with-hint">
+							<label for="proxyMode">反代模式</label>
+							<button type="button" class="inline-hint-btn"
+								onclick="showProxyIPHelpModal()" aria-label="查看 PROXYIP 说明">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+									stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<circle cx="12" cy="12" r="10" />
+									<path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" />
+									<line x1="12" y1="17" x2="12" y2="17.01" />
+								</svg>这是啥?</button>
+						</div>
 						<select id="proxyMode" title="反代模式" onchange="updateProxyMode()">
 							<option value="auto">PROXYIP</option>
 							<option value="other">其他代理</option>
@@ -19591,10 +19607,6 @@
 					</div>
 
 					<div class="module-footer">
-						<button type="button" class="btn btn-proxyip-help" onclick="showProxyIPHelpModal()"
-							title="了解 ProxyIP 的相关信息">
-							💡 为什么需要反代？PROXYIP又是什么？
-						</button>
 						<button type="button" class="btn btn-ech-help btn-path-template-config"
 							id="pathTemplateConfigBtn" onclick="showPathTemplateConfigModal()"
 							style="display: none; padding: 10px 16px;" title="配置路径模板">

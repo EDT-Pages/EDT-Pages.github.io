@@ -17769,7 +17769,10 @@
 
 		.nw-fab-item:hover {
 			border-color: var(--hc-brand-line);
-			background: var(--hc-brand-soft);
+			/* surface 实底 + brand-soft 实色叠加：暗色下 brand-soft 为 14% 半透明橙，
+			   单独作背景会让悬浮菜单透出页面内容；叠在 surface 上保证任何主题都不透明 */
+			background-color: var(--hc-surface);
+			background-image: linear-gradient(var(--hc-brand-soft), var(--hc-brand-soft));
 			transform: translateY(-1px);
 		}
 

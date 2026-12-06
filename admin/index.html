@@ -17892,12 +17892,17 @@
 		.qa-tagbar {
 			position: relative;
 			flex: 0 0 auto;
+			display: flex;
+			align-items: flex-start;
+			gap: 8px;
 			padding: 0 20px 12px;
 			border-bottom: 1px solid var(--hc-line-2);
 			background: var(--hc-surface);
 		}
 
 		.qa-tagscroll {
+			flex: 1 1 auto;
+			min-width: 0;
 			display: flex;
 			gap: 7px;
 			overflow-x: auto;
@@ -17911,16 +17916,21 @@
 			display: none;
 		}
 
-		/* 还能往右滚时，右缘渐隐提示"后面还有标签" */
-		.qa-tagbar.can-scroll::after {
-			content: '';
-			position: absolute;
-			top: 0;
-			right: 0;
-			bottom: 12px;
-			width: 36px;
-			pointer-events: none;
-			background: linear-gradient(90deg, transparent, var(--hc-surface) 72%);
+		/* 单行装不下时，左右两缘 40px 渐隐——chip 只会柔和淡出，不会被按钮拦腰截断；
+		   滚到端点时对应侧渐隐自动消失（syncFaqTagFade 维护 fade-start / fade-end） */
+		.qa-tagbar.fade-end .qa-tagscroll {
+			-webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
+			mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
+		}
+
+		.qa-tagbar.fade-start .qa-tagscroll {
+			-webkit-mask-image: linear-gradient(90deg, transparent, #000 40px);
+			mask-image: linear-gradient(90deg, transparent, #000 40px);
+		}
+
+		.qa-tagbar.fade-start.fade-end .qa-tagscroll {
+			-webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+			mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
 		}
 
 		.qa-chip {
@@ -17979,6 +17989,85 @@
 		}
 
 		.qa-chip:focus-visible {
+			outline: 2px solid var(--hc-brand-2);
+			outline-offset: 2px;
+		}
+
+		/* ---------- 展开/收起全部标签：默认单行横滑省空间，点按钮换行铺开看全部 ---------- */
+		.qa-tagbar.is-open .qa-tagscroll {
+			flex-wrap: wrap;
+			overflow-x: hidden;
+			overflow-y: auto;
+			max-height: 180px; /* 约 5 行；标签再多就在这个小区域里纵向滚，不吞正文空间 */
+		}
+
+		/* 展开态内容自适应换行，横向不再溢出，两侧渐隐一并关掉 */
+		.qa-tagbar.is-open .qa-tagscroll {
+			-webkit-mask-image: none;
+			mask-image: none;
+		}
+
+		/* 展开按钮：默认隐藏，JS 检测到横向溢出才挂 has-toggle；标签本就放得下时不出现。
+		   品牌橙渐变 + 白图标 = 主操作视觉（与右下角悬浮入口同语言），明确暗示可点、可展开；
+		   实底渐变同时盖住从下方滚过的 chip；
+		   margin-top 2px 对齐 tagscroll 的顶部 padding，与 chips 齐平；
+		   不加方向性投影——小圆钮上任何偏移投影都会让按钮看起来歪向一边 */
+		.qa-tagtoggle {
+			flex: 0 0 auto;
+			position: relative;
+			display: none;
+			align-items: center;
+			justify-content: center;
+			width: 30px;
+			height: 30px;
+			padding: 0;
+			margin-top: 2px;
+			border: 0;
+			border-radius: 999px;
+			background: linear-gradient(135deg, #faab41 0, #f6821f 100%);
+			color: #fff;
+			cursor: pointer;
+			transition: filter .16s ease;
+		}
+
+		.qa-tagbar.has-toggle .qa-tagtoggle {
+			display: inline-flex;
+		}
+
+		/* 顶部高光：与 FAB 同款，上下对称、无方向性，避免纯渐变显平 */
+		.qa-tagtoggle::after {
+			content: '';
+			position: absolute;
+			inset: 0;
+			border-radius: inherit;
+			pointer-events: none;
+			background: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 46%);
+		}
+
+		.qa-tagtoggle svg {
+			width: 16px;
+			height: 16px;
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 2.2;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+			transition: transform .24s cubic-bezier(.22, 1, .36, 1);
+		}
+
+		.qa-tagtoggle:hover {
+			filter: brightness(1.07);
+		}
+
+		.qa-tagtoggle:active {
+			filter: brightness(.95);
+		}
+
+		.qa-tagtoggle[aria-expanded="true"] svg {
+			transform: rotate(180deg);
+		}
+
+		.qa-tagtoggle:focus-visible {
 			outline: 2px solid var(--hc-brand-2);
 			outline-offset: 2px;
 		}
@@ -18506,6 +18595,8 @@
 			.nw-fab-caret,
 			.qa-card,
 			.qa-chip,
+			.qa-tagtoggle,
+			.qa-tagtoggle svg,
 			.qa-tag,
 			.qa-clear,
 			.qa-exp-panel,
@@ -27161,6 +27252,13 @@
 
 			<div class="qa-tagbar" id="qaTagbar">
 				<div class="qa-tagscroll" id="qaTagScroll" role="group" aria-label="按标签筛选问题"></div>
+				<button type="button" class="qa-tagtoggle" id="qaTagToggle" aria-expanded="false"
+					aria-controls="qaTagScroll" aria-label="展开全部标签" title="展开全部标签">
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M6 6l6 6 6-6"></path>
+						<path d="M6 12l6 6 6-6"></path>
+					</svg>
+				</button>
 			</div>
 
 			<div class="qa-body" id="qaBody"></div>
@@ -43428,8 +43526,23 @@
 		function syncFaqTagFade() {
 			const bar = document.getElementById('qaTagbar');
 			const scroll = document.getElementById('qaTagScroll');
+			const toggle = document.getElementById('qaTagToggle');
 			if (!bar || !scroll || !isFaqModalOpen()) return;
-			bar.classList.toggle('can-scroll', scroll.scrollWidth - scroll.clientWidth > 4);
+			const open = bar.classList.contains('is-open');
+			// 展开态 chips 换行铺满，横向没有溢出可言；收起态才检测溢出
+			const overflow = !open && scroll.scrollWidth - scroll.clientWidth > 4;
+			// 左右两侧独立渐隐：滚过哪端就撤掉哪端的遮罩，端点 chip 完整可见
+			const atStart = scroll.scrollLeft <= 4;
+			const atEnd = scroll.scrollLeft + scroll.clientWidth >= scroll.scrollWidth - 4;
+			bar.classList.toggle('fade-start', overflow && !atStart);
+			bar.classList.toggle('fade-end', overflow && !atEnd);
+			// 标签一行放得下就不出按钮；展开过一次或确实溢出才显示，供随时收起
+			bar.classList.toggle('has-toggle', open || overflow);
+			if (toggle) {
+				toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+				toggle.setAttribute('aria-label', open ? '收起标签栏' : '展开全部标签');
+				toggle.setAttribute('title', open ? '收起标签栏' : '展开全部标签');
+			}
 		}
 
 		function syncFaqBodyFade() {
@@ -43621,6 +43734,14 @@
 			applyFaqFilter(chip.getAttribute('data-tag') || '');
 		}
 
+		// 展开态记在 qaTagbar 的 class 上：重渲染 chips / 换筛选都不影响用户当前的展开选择
+		function toggleFaqTags() {
+			const bar = document.getElementById('qaTagbar');
+			if (!bar) return;
+			bar.classList.toggle('is-open');
+			syncFaqTagFade();
+		}
+
 		function handleFaqBodyClick(event) {
 			if (!event.target || !event.target.closest) return;
 
@@ -43673,6 +43794,9 @@
 				tagScroll.addEventListener('scroll', syncFaqTagFade);
 			}
 
+			const tagToggle = document.getElementById('qaTagToggle');
+			if (tagToggle) tagToggle.addEventListener('click', toggleFaqTags);
+
 			window.addEventListener('resize', function () {
 				syncFaqTagFade();
 				syncFaqBodyFade();
@@ -43684,9 +43808,11 @@
 			if (!modal) return;
 			bindFaq();
 
-			// 打开时重置筛选、清空展开状态（与设计稿一致）
+			// 打开时重置筛选、清空展开状态（与设计稿一致）；标签栏也回到收起的单行态
 			faqFilter = '';
 			faqExpanded = new Set();
+			const openTagbar = document.getElementById('qaTagbar');
+			if (openTagbar) openTagbar.classList.remove('is-open');
 
 			modal.classList.add('show');
 

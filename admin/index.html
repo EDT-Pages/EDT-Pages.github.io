@@ -34005,7 +34005,9 @@
 
 			const raw = (input.value || '').trim();
 			if (!raw) {
-				hostsEditShowError('请输入域名，例如 test.cmliussss.cc.cd');
+				// 示例用当前面板域名，避免出现与本面板无关的硬编码示例域名；
+				// file:// 等取不到 hostname 的环境回退 example.com（保留域名格式示意，不指向任何真实站点）。
+				hostsEditShowError('请输入域名，例如 ' + (hostsEditGetCurrentHost() || 'example.com'));
 				input.focus();
 				return;
 			}

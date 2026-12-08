@@ -14417,6 +14417,11 @@
 			--hosts-dm-danger: #dc2626;
 			--hosts-dm-danger-bg: #fef2f2;
 			--hosts-dm-ok: #16a34a;
+				/* 加权态文字色：--hosts-dm-accent-2(#f6821f) 当正文色在浅底上偏亮，单独给一个可读的深橙 */
+				--hosts-dm-accent-ink: #b45309;
+				--hosts-dm-wt-w: 70px;   /* 权重控件宽 */
+				--hosts-dm-pct-w: 38px;  /* 占比列宽 */
+				--hosts-dm-ops-w: 176px; /* 行操作列宽：表头与数据行必须同宽才会对齐 */
 
 			width: 90vw;
 			max-width: 760px;
@@ -14437,9 +14442,10 @@
 		.hosts-dm-head {
 			flex: none;
 			display: flex;
-			align-items: flex-start;
+			/* 副标题已移除，改为垂直居中，避免图标右侧留出一段空白 */
+			align-items: center;
 			gap: 12px;
-			padding: 20px 22px 16px;
+			padding: 16px 22px 15px;
 			border-bottom: 1px solid var(--border-color);
 		}
 
@@ -14696,7 +14702,11 @@
 		.hosts-dm-list-head {
 			display: flex;
 			align-items: center;
-			padding: 0 12px 8px;
+			gap: 10px;
+			/* 左右内边距与 .hosts-dm-row 对齐（12px / 10px）；数据行卡片自带 1px 透明描边，
+			表头不补这 1px 每列就会整体错开，与行内元素对不齐 */
+			padding: 0 10px 8px 12px;
+			border: 1px solid transparent;
 			font-size: 11px;
 			font-weight: 600;
 			letter-spacing: 0.06em;
@@ -14712,8 +14722,22 @@
 			white-space: nowrap;
 		}
 
+		.hosts-dm-list-head .lh-wt {
+			flex: none;
+			width: var(--hosts-dm-wt-w);
+			text-align: center;
+		}
+
+		.hosts-dm-list-head .lh-pct {
+			flex: none;
+			width: var(--hosts-dm-pct-w);
+			text-align: right;
+		}
+
 		.hosts-dm-list-head .lh-ops {
 			flex: none;
+			width: var(--hosts-dm-ops-w);
+			text-align: right;
 		}
 
 		.hosts-dm-list {
@@ -14815,6 +14839,10 @@
 			text-overflow: ellipsis;
 			white-space: nowrap;
 			cursor: pointer;
+			/* 它是个 <code>：重置全局 code 样式（浅底 / 内边距 / 圆角），保证与行内文本同高同底色 */
+			background: transparent;
+			border: 0;
+			border-radius: 0;
 		}
 
 		/* 域名本身就是复制入口：悬停变橙 + 点状下划线，暗示可点 */
@@ -14866,10 +14894,112 @@
 			font-weight: 600;
 		}
 
-		.hosts-dm-ops {
+		/* --- 流量权重（1~10）：− / 数值 / + 三段控件 + 右侧占比列 --- */
+		.hosts-dm-weight {
 			flex: none;
 			display: flex;
 			align-items: center;
+			width: var(--hosts-dm-wt-w);
+			height: 30px;
+			padding: 0 2px;
+			background: var(--bg-secondary);
+			border: 1px solid var(--border-color);
+			border-radius: 9px;
+			transition: background 0.16s ease, border-color 0.16s ease;
+		}
+
+		/* 加权态（weight ≥ 2）才转橙：权重 1 是默认值，整列发橙会让人以为每一行都改过 */
+		.hosts-dm-weight.is-boost {
+			background: rgba(246, 130, 31, 0.075);
+			border-color: rgba(246, 130, 31, 0.52);
+		}
+
+		.wt-btn {
+			flex: none;
+			width: 24px;
+			height: 24px;
+			display: grid;
+			place-items: center;
+			padding: 0;
+			font-family: inherit;
+			font-size: 14px;
+			font-weight: 600;
+			line-height: 1;
+			color: var(--text-secondary);
+			background: transparent;
+			border: 0;
+			border-radius: 7px;
+			cursor: pointer;
+			transition: background 0.14s ease, color 0.14s ease;
+		}
+
+		.wt-btn:hover:not(:disabled) {
+			background: var(--input-bg);
+		}
+
+		/* 到边界（1 / 10）时置灰但仍占位，布局不跳 */
+		.wt-btn:disabled {
+			opacity: 0.32;
+			cursor: not-allowed;
+		}
+
+		.hosts-dm-weight.is-boost .wt-btn {
+			color: var(--hosts-dm-accent-ink);
+		}
+
+		.wt-val {
+			flex: 1;
+			min-width: 0;
+			height: 24px;
+			padding: 0;
+			font-family: inherit;
+			font-size: 12.5px;
+			font-weight: 700;
+			font-variant-numeric: tabular-nums;
+			text-align: center;
+			color: var(--text-primary);
+			background: transparent;
+			border: 0;
+			outline: none;
+			-moz-appearance: textfield;
+			appearance: textfield;
+		}
+
+		/* 去掉 type=number 的上下箭头（不同内核各一套伪元素） */
+		.wt-val::-webkit-outer-spin-button,
+		.wt-val::-webkit-inner-spin-button {
+			-webkit-appearance: none;
+			margin: 0;
+		}
+
+		.hosts-dm-weight.is-boost .wt-val {
+			color: var(--hosts-dm-accent-ink);
+		}
+
+		.hosts-dm-pct {
+			flex: none;
+			width: var(--hosts-dm-pct-w);
+			font-size: 11.5px;
+			font-weight: 600;
+			font-variant-numeric: tabular-nums;
+			text-align: right;
+			color: #6b7280;
+			white-space: nowrap;
+		}
+
+		.hosts-dm-pct.is-boost {
+			color: var(--hosts-dm-accent-ink);
+			font-weight: 700;
+		}
+
+		/* --- 行操作 --- */
+		.hosts-dm-ops {
+			flex: none;
+			/* 固定宽 + 右对齐：与表头 .lh-ops 同宽，操作按钮才会逐行对齐 */
+			width: var(--hosts-dm-ops-w);
+			display: flex;
+			align-items: center;
+			justify-content: flex-end;
 			gap: 6px;
 		}
 
@@ -15000,13 +15130,24 @@
 		/* --- 焦点环（键盘可见） --- */
 		.hosts-dm-close:focus-visible,
 		.hosts-dm-btn:focus-visible,
-		.hosts-dm-act:focus-visible {
+		.hosts-dm-act:focus-visible,
+		.wt-btn:focus-visible {
 			outline: 2px solid var(--hosts-dm-accent-2);
 			outline-offset: 2px;
 		}
 
 		.hosts-dm-act:focus-visible {
 			outline-offset: 1px;
+		}
+
+		.wt-btn:focus-visible {
+			outline-offset: 1px;
+		}
+
+		/* 权重控件是复合控件：键盘焦点落在内部的输入框上，描边要画在容器上 */
+		.hosts-dm-weight:focus-within {
+			border-color: var(--hosts-dm-accent-2);
+			box-shadow: 0 0 0 3px rgba(246, 130, 31, 0.14);
 		}
 
 		/* --- 窄屏（≤640px）：弹窗全宽，输入框独占一行，行操作折到第二行 --- */
@@ -15088,6 +15229,11 @@
 				padding: 12px 16px 4px;
 			}
 
+			/* 操作按钮在窄屏已折到第二行，表头不能再给操作列留位 */
+			.hosts-dm-list-head .lh-ops {
+				display: none;
+			}
+
 			.hosts-dm-row {
 				flex-wrap: wrap;
 				padding: 10px 10px 10px 11px;
@@ -15155,7 +15301,8 @@
 			.hosts-dm-act-del.is-armed,
 			.hosts-dm-btn,
 			.hosts-dm-act,
-			.hosts-dm-close {
+			.hosts-dm-close,
+			.wt-btn {
 				animation: none !important;
 				transition: none !important;
 			}
@@ -15170,6 +15317,7 @@
 		/* 节点域名管理弹窗：暗色令牌（只覆盖颜色，尺寸沿用浅色规则） */
 		html.dark-mode .modal.hosts-edit-modal {
 			--hosts-dm-accent-soft: rgba(250, 171, 65, 0.12);
+				--hosts-dm-accent-ink: #faab41;
 			--hosts-dm-text-3: #6b7280;
 			--hosts-dm-line-strong: #3a3e46;
 			/* 行卡片比面板 (#181b20) 亮一档，靠亮度阶梯而不是亮度相同来分层次。
@@ -15264,6 +15412,30 @@
 		html.dark-mode .hosts-dm-act-test {
 			background: var(--hosts-dm-info-bg);
 			border-color: transparent;
+		}
+
+		/* 权重控件暗色：--bg-secondary(#0f0d0a) 会沉到面板 #181b20 之下，改用 --input-bg 抬起来 */
+		html.dark-mode .hosts-dm-weight {
+			background: var(--input-bg);
+			border-color: var(--input-border);
+		}
+
+		html.dark-mode .wt-btn:hover:not(:disabled) {
+			/* 暗色下 --input-bg 已经是控件底色，再叠一次看不出来，换成一层白提亮 */
+			background: rgba(255, 255, 255, 0.08);
+		}
+
+		html.dark-mode .hosts-dm-weight.is-boost {
+			background: rgba(250, 171, 65, 0.1);
+			border-color: rgba(250, 171, 65, 0.5);
+		}
+
+		html.dark-mode .hosts-dm-pct {
+			color: #9aa3b2;
+		}
+
+		html.dark-mode .hosts-dm-pct.is-boost {
+			color: var(--hosts-dm-accent-1);
 		}
 
 		html.dark-mode .form-group input[readonly].nodeHost-clickable {
@@ -27248,7 +27420,6 @@
 				</div>
 				<div class="hosts-dm-head-main">
 					<h2 class="hosts-dm-title" id="hostsEditModalTitle">节点域名管理</h2>
-					<p class="hosts-dm-sub">为当前面板维护自定义域名 · 支持单条删除与阻断测试</p>
 				</div>
 				<span class="hosts-dm-count" id="hostsEditCount">0 个域名</span>
 				<button type="button" class="hosts-dm-close" aria-label="关闭弹窗" title="关闭弹窗"
@@ -27295,6 +27466,8 @@
 			<div class="hosts-dm-list-wrap">
 				<div class="hosts-dm-list-head">
 					<span class="lh-name" id="hostsEditListHeadName">节点域名</span>
+					<span class="lh-wt">权重</span>
+					<span class="lh-pct">占比</span>
 					<span class="lh-ops">操作</span>
 				</div>
 				<ul class="hosts-dm-list" id="hostsEditList"></ul>
@@ -30290,7 +30463,7 @@
 			const nodeHostInput = document.getElementById('nodeHost');
 			if (hasMultipleHosts) {
 				// 如果存在 HOSTS 数组，用逗号连接显示所有 host
-				nodeHostInput.value = currentConfig.HOSTS.join('、');
+				nodeHostInput.value = hostsAggregateHostsLabel(currentConfig.HOSTS);
 				// 添加可点击样式和事件
 				nodeHostInput.classList.add('nodeHost-clickable');
 				nodeHostInput.title = '点击 可编辑多个节点域名';
@@ -33756,10 +33929,15 @@
 		}
 
 		// ============ HOSTS 编辑模态框（节点域名管理）相关函数 ============
-		// 数据契约保持不变：始终读写 currentConfig.HOSTS（字符串数组），#nodeHost 仍用「、」拼接显示。
+		// 数据契约保持不变：始终读写 currentConfig.HOSTS（字符串数组），#nodeHost 用「、」拼接显示。
 		// 本弹窗只改内存里的 currentConfig，真正落盘仍由页面「保存配置」完成，所以主按钮文案是「确定」。
 		// 这些函数被 HTML 的 inline onclick 调用，必须是全局函数，不能包进 IIFE / 模块。
-		let hostsEditDomains = [];        // 本次编辑的域名快照，取消或关闭即丢弃
+		//
+		// 流量权重（1~10）不是新的配置字段：它是「HOSTS 里同名域名出现次数」的派生视图 ——
+		// 打开弹窗时按出现次数反推权重，点「确定」时按权重把域名重复 N 次展开写回 HOSTS。
+		// 因此配置文件格式、saveSub() 链路、hasMultipleHosts 判定都不需要任何改动。
+		let hostsEditItems = [];          // 本次编辑的快照：[{ domain: string, weight: number }]，取消或关闭即丢弃
+		const HOSTS_DM_MAX_WEIGHT = 10;   // 单个域名允许的最大权重（= 写回 HOSTS 时最多重复几次）
 		let hostsEditArmedIndex = -1;     // 已进入「确认删除」态的行下标，-1 表示无
 		let hostsEditArmTimer = null;     // 3 秒后自动退回「删除」的计时器
 		let hostsEditTriggerEl = null;    // 打开弹窗的元素，关闭后把焦点还回去
@@ -33783,6 +33961,134 @@
 		/** getElementById 的简写，减少重复噪音 */
 		function hostsEditEl(id) {
 			return document.getElementById(id);
+		}
+
+		/**
+		 * 把 HOSTS 数组聚合成一行可读文案：按首次出现顺序，重复的域名折叠成「域名 xN」。
+		 * 例：['a.com', 'a.com', 'b.com'] → 'a.com x2、b.com'
+		 * 注意：这里刻意用 ASCII 小写 x（设计稿定的视觉），HOSTS 不匹配弹窗的 badge 用乘号 ×，两处不同。
+		 * @param {Array<string>} hosts 域名数组，允许为空数组或含空值
+		 * @return {string}
+		 */
+		function hostsAggregateHostsLabel(hosts) {
+			if (!Array.isArray(hosts)) return '';
+
+			const order = [];                    // 首次出现顺序
+			const counts = Object.create(null);  // 用无原型对象当 map，避免 constructor / __proto__ 这类域名撞键
+
+			hosts.forEach(function (item) {
+				const domain = String(item === undefined || item === null ? '' : item).trim();
+				if (!domain) return;
+				if (counts[domain] === undefined) {
+					counts[domain] = 1;
+					order.push(domain);
+					return;
+				}
+				counts[domain] += 1;
+			});
+
+			return order.map(function (domain) {
+				const times = counts[domain];
+				return times > 1 ? (domain + ' x' + times) : domain;
+			}).join('、');
+		}
+
+		/**
+		 * 每行的流量占比（整数百分比）：最大余数法，保证所有行相加正好 100。
+		 * total 为 0（空列表或权重全为 0）时返回等长的全 0 数组。
+		 * @return {Array<number>}
+		 */
+		function hostsEditPercentages() {
+			const len = hostsEditItems.length;
+			const result = [];
+			for (let i = 0; i < len; i += 1) result.push(0);
+			if (len === 0) return result;
+
+			let total = 0;
+			for (let i = 0; i < len; i += 1) total += hostsEditItems[i].weight;
+			if (total <= 0) return result;
+
+			// 先取整数部分，同时记下每行被截掉的小数余数
+			const remainders = [];
+			let assigned = 0;
+			for (let i = 0; i < len; i += 1) {
+				const exact = (hostsEditItems[i].weight * 100) / total;
+				const floor = Math.floor(exact);
+				result[i] = floor;
+				assigned += floor;
+				remainders.push({ index: i, rest: exact - floor });
+			}
+
+			// 剩下的百分点按余数从大到小依次补给；余数相同时按行序，保证结果稳定可复现
+			let left = 100 - assigned;
+			if (left > 0) {
+				remainders.sort(function (a, b) {
+					if (b.rest !== a.rest) return b.rest - a.rest;
+					return a.index - b.index;
+				});
+				for (let k = 0; k < remainders.length && left > 0; k += 1) {
+					result[remainders[k].index] += 1;
+					left -= 1;
+				}
+			}
+
+			return result;
+		}
+
+		/**
+		 * 按权重展开成真正写回 currentConfig.HOSTS 的数组：域名重复 N 次，顺序＝列表顺序。
+		 * 例：[{edt1, 2}, {edt2, 1}] → ['edt1', 'edt1', 'edt2']
+		 * @return {Array<string>}
+		 */
+		function hostsEditFlatten() {
+			const out = [];
+			hostsEditItems.forEach(function (item) {
+				for (let i = 0; i < item.weight; i += 1) out.push(item.domain);
+			});
+			return out;
+		}
+
+		/**
+		 * 只刷新数字与状态类，不重建 DOM —— 重建会丢输入焦点，连点 ± 时还会丢事件。
+		 * 更新内容：每行占比文案、控件与占比列的 is-boost 态、± 的 disabled、输入框数值回写。
+		 */
+		function hostsEditSyncNumbers() {
+			const list = hostsEditEl('hostsEditList');
+			if (!list) return;
+
+			const percents = hostsEditPercentages();
+			const rows = list.querySelectorAll('.hosts-dm-row');
+
+			for (let i = 0; i < rows.length; i += 1) {
+				const row = rows[i];
+				const index = Number(row.getAttribute('data-host-index'));
+				if (isNaN(index)) continue;
+
+				const item = hostsEditItems[index];
+				if (!item) continue;
+
+				// 权重 1 是默认值：只有 ≥2 才转橙
+				const boosted = item.weight > 1;
+				const pctEl = row.querySelector('.hosts-dm-pct');
+				const weightEl = row.querySelector('.hosts-dm-weight');
+				const valueInput = row.querySelector('.wt-val');
+				const decBtn = row.querySelector('[data-host-wt="dec"]');
+				const incBtn = row.querySelector('[data-host-wt="inc"]');
+
+				if (weightEl) weightEl.classList.toggle('is-boost', boosted);
+				if (pctEl) {
+					pctEl.classList.toggle('is-boost', boosted);
+					const pct = percents[index] === undefined ? 0 : percents[index];
+					pctEl.textContent = pct + '%';
+				}
+				if (decBtn) decBtn.disabled = item.weight <= 1;
+				if (incBtn) incBtn.disabled = item.weight >= HOSTS_DM_MAX_WEIGHT;
+
+				// 只在值真的不一致时回写，避免打断用户正在输入的中间态
+				if (valueInput && valueInput.value !== String(item.weight)) {
+					valueInput.value = String(item.weight);
+				}
+			}
 		}
 
 		/**
@@ -33834,13 +34140,15 @@
 		const HOSTS_DM_ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/></svg>';
 
 		/**
-		 * 造一行域名：绿色状态点 + 等宽域名（点击即复制）+ 面板/并用徽标 + 两个行内操作。
-		 * @param {string} domain 已清洗的域名
-		 * @param {number} index 在 hostsEditDomains 里的下标
+		 * 造一行域名：绿色状态点 + 等宽域名（点击即复制）+ 面板/并用徽标 + 权重控件 + 占比 + 两个行内操作。
+		 * @param {{domain: string, weight: number}} item 行数据（weight 为 1~10 的整数）
+		 * @param {number} index 在 hostsEditItems 里的下标
 		 * @param {boolean} isCurrent 是否为当前浏览器访问的域名
 		 * @return {HTMLLIElement}
 		 */
-		function hostsEditBuildRow(domain, index, isCurrent) {
+		function hostsEditBuildRow(item, index, isCurrent) {
+			const domain = item.domain;
+			const weight = item.weight;
 			const row = document.createElement('li');
 			// is-enter 只在「打开弹窗」的首帧出现（由 hostsEditRender 消费开关后关掉），
 			// 新增一行时不给它加 is-enter：新行自己的反馈交给 hostsEditHighlight 的 is-flash。
@@ -33853,7 +34161,14 @@
 				? '<span class="hosts-dm-badge">面板</span>'
 				: '<span class="hosts-dm-badge hosts-dm-badge-alt">并用</span>';
 
-			// 域名已过 isValidDomain，只含 a-z0-9- 和点，拼进 innerHTML 不构成注入风险
+			// 权重 1 是默认值：只有 ≥2 才挂 is-boost 转橙；到边界时对应按钮直接 disabled
+			const boostClass = weight > 1 ? ' is-boost' : '';
+			const decDisabled = weight <= 1 ? ' disabled' : '';
+			const incDisabled = weight >= HOSTS_DM_MAX_WEIGHT ? ' disabled' : '';
+
+			// 域名已过 isValidDomain，只含 a-z0-9- 和点，拼进 innerHTML 不构成注入风险；
+			// weight 是 1~10 的整数，直接拼进 value 同样安全。
+			// 权重容器刻意不重复使用 data-host-index：行（li）上已经有一份，重复会让 closest() 取到控件本身。
 			// 域名自身即复制入口：复用行内统一的 data-host-action 委托，键盘可达由 role+tabindex 提供
 			row.innerHTML =
 				'<span class="hosts-dm-dot" aria-hidden="true"></span>' +
@@ -33862,6 +34177,14 @@
 				' aria-label="复制域名 ' + domain + '" title="点击复制域名：' + domain + '">' + domain + '</code>' +
 				badge +
 				'</div>' +
+				'<div class="hosts-dm-weight' + boostClass + '" role="group" aria-label="流量权重">' +
+				'<button type="button" class="wt-btn" data-host-wt="dec" aria-label="权重减 1"' + decDisabled + '>−</button>' +
+				'<input class="wt-val" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2"' +
+				' value="' + weight + '" aria-label="流量权重，1 到 10"' +
+				' title="流量权重 1~10：写回 HOSTS 时该域名重复 N 次">' +
+				'<button type="button" class="wt-btn" data-host-wt="inc" aria-label="权重加 1"' + incDisabled + '>+</button>' +
+				'</div>' +
+				'<span class="hosts-dm-pct' + boostClass + '">0%</span>' +
 				'<div class="hosts-dm-ops">' +
 				'<button type="button" class="hosts-dm-act hosts-dm-act-test" data-host-action="test"' +
 				' aria-label="阻断测试 ' + domain + '" title="在新标签页打开 itdog 阻断测试">' +
@@ -33888,14 +34211,14 @@
 			}
 
 			const currentHost = hostsEditGetCurrentHost();
-			const total = hostsEditDomains.length;
+			const total = hostsEditItems.length;
 			let matchedCount = 0;
 
 			list.innerHTML = '';
-			hostsEditDomains.forEach(function (domain, index) {
-				const isCurrent = domain === currentHost;
+			hostsEditItems.forEach(function (item, index) {
+				const isCurrent = item.domain === currentHost;
 				if (isCurrent) matchedCount += 1;
-				list.appendChild(hostsEditBuildRow(domain, index, isCurrent));
+				list.appendChild(hostsEditBuildRow(item, index, isCurrent));
 			});
 
 			if (count) count.textContent = total + ' 个域名';
@@ -33908,13 +34231,18 @@
 
 			// 当前面板域名已在列表中（或环境取不到 hostname）→ 置灰并改 title，删掉该行后随即恢复可点
 			if (addPanelBtn) {
-				const alreadyAdded = hostsEditDomains.indexOf(currentHost) !== -1;
+				const alreadyAdded = hostsEditItems.some(function (item) {
+					return item.domain === currentHost;
+				});
 				const unavailable = alreadyAdded || !currentHost;
 				addPanelBtn.disabled = unavailable;
 				addPanelBtn.title = alreadyAdded
 					? '当前面板域名已在列表中'
 					: ('一键添加当前面板域名 ' + (currentHost || '（当前环境取不到 hostname）'));
 			}
+
+			// 占比与 ± 的禁用态统一交给 sync 计算：放在 append 之后，保证拿到的是本次新建的节点
+			hostsEditSyncNumbers();
 
 			// 一次性入场收尾：开关立刻关掉（本次渲染已经把 is-enter 加到行上了），
 			// 这样紧随其后的新增/删除/切换 re-render 都不会再触发整列动画；
@@ -33974,13 +34302,16 @@
 
 		/**
 		 * 统一入库入口：手输与「添加面板域名」都走这里，保证清洗后去重口径一致。
+		 * 新增的域名权重固定为 1（不重复写回 HOSTS），想加权由用户自己点 +。
 		 * @param {string} domain 已清洗并小写的域名
 		 * @param {{successPrefix?: string, duplicateMessage?: string}} [options] 提示文案定制
 		 * @return {boolean} 是否真的新增了一条
 		 */
 		function hostsEditCommitDomain(domain, options) {
 			const opts = options || {};
-			const existIndex = hostsEditDomains.indexOf(domain);
+			const existIndex = hostsEditItems.findIndex(function (item) {
+				return item.domain === domain;
+			});
 
 			if (existIndex !== -1) {
 				hostsEditClearError();
@@ -33995,7 +34326,7 @@
 			// 列表内容变了，待定态本就该失效（与关闭弹窗、点别处同一口径），这里先撤销。
 			hostsEditDisarmAll();
 			// 新增置顶：unshift 让最新一条成为列表第 0 行，写回配置后它同时也是 HOSTS[0]
-			hostsEditDomains.unshift(domain);
+			hostsEditItems.unshift({ domain: domain, weight: 1 });
 			hostsEditRender();
 
 			// 列表较长时新行会落在视口之外，必须滚回顶部才能让用户看到。
@@ -34129,8 +34460,10 @@
 		 * @param {HTMLElement} btn 被点的删除按钮
 		 */
 		function hostsEditHandleDeleteClick(index, btn) {
-			const domain = hostsEditDomains[index];
-			if (!domain) return;
+			const item = hostsEditItems[index];
+			if (!item) return;
+
+			const domain = item.domain;
 
 			if (hostsEditArmedIndex !== index) {
 				hostsEditDisarmAll();
@@ -34147,15 +34480,65 @@
 			}
 
 			hostsEditDisarmAll();
-			hostsEditDomains.splice(index, 1);
+			hostsEditItems.splice(index, 1);
 			hostsEditRender();
 			showToast('已删除 ' + domain + '，点「确定」后才会写回配置', 'success');
 		}
 
-		/** 列表点击委托：阻断测试 / 复制 / 删除 */
+		/**
+		 * 设置某行的流量权重：先四舍五入并 clamp 到 1~10，越界时提示并落回边界值；
+		 * 最后只刷新数字与状态，不重建 DOM（重建会丢输入焦点、连点 ± 还会丢事件）。
+		 * @param {number} index 行下标
+		 * @param {number} next 期望权重（可能是越界值或 NaN）
+		 */
+		function hostsEditSetWeight(index, next) {
+			const item = hostsEditItems[index];
+			if (!item) return;
+
+			const raw = Number(next);
+			const wanted = isNaN(raw) ? item.weight : Math.round(raw);
+			const clamped = Math.max(1, Math.min(HOSTS_DM_MAX_WEIGHT, wanted));
+
+			if (clamped !== wanted) {
+				showToast('权重范围 1 ~ 10，已修正为 ' + clamped, 'error');
+			}
+
+			if (clamped === item.weight) {
+				// 值没变也要 sync 一次：把输入框里的非法文本（空串、'01'、越界值）回写成合法值
+				hostsEditSyncNumbers();
+				return;
+			}
+
+			item.weight = clamped;
+			hostsEditSyncNumbers();
+		}
+
+		/** 列表点击委托：权重 ± / 阻断测试 / 复制 / 删除 */
 		function hostsEditOnListClick(event) {
 			const target = event.target;
-			const btn = (target && typeof target.closest === 'function') ? target.closest('[data-host-action]') : null;
+			if (!target || typeof target.closest !== 'function') return;
+
+			// 权重按钮优先：它不属于 data-host-action 体系，必须在这里先拦下来
+			const wtBtn = target.closest('[data-host-wt]');
+			if (wtBtn) {
+				const wtRow = wtBtn.closest('[data-host-index]');
+				if (!wtRow) return;
+
+				const wtIndex = Number(wtRow.getAttribute('data-host-index'));
+				if (isNaN(wtIndex)) return;
+
+				const item = hostsEditItems[wtIndex];
+				if (!item) return;
+
+				const dir = wtBtn.getAttribute('data-host-wt');
+				const delta = dir === 'inc' ? 1 : (dir === 'dec' ? -1 : 0);
+				if (!delta) return;
+
+				hostsEditSetWeight(wtIndex, item.weight + delta);
+				return;
+			}
+
+			const btn = target.closest('[data-host-action]');
 			if (!btn) return;
 
 			const row = btn.closest('[data-host-index]');
@@ -34164,9 +34547,10 @@
 			const index = Number(row.getAttribute('data-host-index'));
 			if (isNaN(index)) return;
 
-			const domain = hostsEditDomains[index];
-			if (!domain) return;
+			const item = hostsEditItems[index];
+			if (!item) return;
 
+			const domain = item.domain;
 			const action = btn.getAttribute('data-host-action');
 			if (action === 'test') {
 				openBlockingTest(domain);
@@ -34181,16 +34565,84 @@
 			}
 		}
 
+		/** 权重输入：只就地过滤非数字字符（不提交，等 change / blur 再统一 clamp） */
+		function hostsEditOnListInput(event) {
+			const target = event.target;
+			if (!target || !target.classList || !target.classList.contains('wt-val')) return;
+
+			const digits = String(target.value || '').replace(/[^0-9]/g, '').slice(0, 2);
+			if (digits !== target.value) target.value = digits;
+		}
+
+		/** 权重提交（失焦 / 回车 / ± 之外的直接输入）：clamp 到 1~10 并回写 */
+		function hostsEditOnListChange(event) {
+			const target = event.target;
+			if (!target || !target.classList || !target.classList.contains('wt-val')) return;
+
+			const row = target.closest('[data-host-index]');
+			if (!row) return;
+
+			const index = Number(row.getAttribute('data-host-index'));
+			if (isNaN(index)) return;
+
+			const item = hostsEditItems[index];
+			if (!item) return;
+
+			const raw = String(target.value || '').trim();
+			const parsed = parseInt(raw, 10);
+
+			if (!raw || isNaN(parsed)) {
+				// 空值 / 纯空格 / 非数字：先还原成当前权重并明确告知 —— 否则 setWeight 会因「值没变」提前 return，提示被吞掉
+				target.value = String(item.weight);
+				showToast('权重范围 1 ~ 10，已修正为 ' + item.weight, 'error');
+				hostsEditSyncNumbers();
+				return;
+			}
+
+			// 越界（0 / 11）仍交给 setWeight 内部 clamp + 提示；合法且未变（如 7 → 7）时保持安静
+			hostsEditSetWeight(index, parsed);
+
+			// 兜底：值恰好等于当前权重时 setWeight 不会回写，这里补一次，保证输入框永远显示合法值
+			if (target.value !== String(item.weight)) target.value = String(item.weight);
+		}
+
 		/**
-		 * 列表键盘委托：非原生按钮的行内可操作元素（域名 code）上按 Enter / 空格等价于点它。
-		 * 原生 button 的 Enter / Space 浏览器已会派发 click，这里直接跳过以免重复复制。
+		 * 列表键盘委托：
+		 * 1) 权重输入框的 ↑ / ↓ 加减 1、Enter 提交（blur 触发 change）；
+		 * 2) 非原生按钮的行内可操作元素（域名 code）上按 Enter / 空格等价于点它。
+		 * 原生 button 的 Enter / Space 浏览器已会派发 click，这里直接跳过以免重复触发。
 		 * @param {KeyboardEvent} event 键盘事件
 		 */
 		function hostsEditOnListKeydown(event) {
-			if (!event || event.repeat) return;
-			if (event.key !== 'Enter' && event.key !== ' ' && event.key !== 'Spacebar') return;
+			if (!event) return;
 
 			const target = event.target;
+			const isWeightInput = !!(target && target.classList && target.classList.contains('wt-val'));
+
+			if (isWeightInput) {
+				if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+					event.preventDefault();
+					const row = target.closest('[data-host-index]');
+					if (!row) return;
+					const index = Number(row.getAttribute('data-host-index'));
+					if (isNaN(index)) return;
+					const item = hostsEditItems[index];
+					if (!item) return;
+					hostsEditSetWeight(index, item.weight + (event.key === 'ArrowUp' ? 1 : -1));
+					return;
+				}
+				if (event.key === 'Enter') {
+					event.preventDefault();
+					// blur 会触发 change，统一走 clamp 那条路径，避免两条提交逻辑
+					target.blur();
+					return;
+				}
+				return;
+			}
+
+			if (event.repeat) return;
+			if (event.key !== 'Enter' && event.key !== ' ' && event.key !== 'Spacebar') return;
+
 			const el = (target && typeof target.closest === 'function') ? target.closest('[data-host-action]') : null;
 			if (!el || el !== target) return;
 
@@ -34229,7 +34681,7 @@
 			closeHostsEditModal();
 		}
 
-		/** 事件委托只绑定一次（列表点击 / 列表键盘、弹窗内其它点击、输入框回车与输入清错） */
+		/** 事件委托只绑定一次（列表点击/键盘/权重输入、弹窗内其它点击、输入框回车与输入清错） */
 		function hostsEditBindEventsOnce() {
 			if (hostsEditBound) return;
 
@@ -34241,6 +34693,8 @@
 
 			list.addEventListener('click', hostsEditOnListClick);
 			list.addEventListener('keydown', hostsEditOnListKeydown);
+			list.addEventListener('input', hostsEditOnListInput);
+			list.addEventListener('change', hostsEditOnListChange);
 			dialog.addEventListener('click', hostsEditOnDialogClick);
 			input.addEventListener('keydown', hostsEditOnInputKeydown);
 			input.addEventListener('input', function () {
@@ -34274,12 +34728,27 @@
 
 			hostsEditTriggerEl = (event && event.currentTarget) ? event.currentTarget : hostsEditEl('nodeHost');
 
-			// 每次打开都从 currentConfig.HOSTS 重新拷贝快照：取消/关闭直接丢弃，不需要回滚逻辑
+			// 每次打开都从 currentConfig.HOSTS 重新拷贝快照：取消/关闭直接丢弃，不需要回滚逻辑。
+			// 权重按「同名域名出现次数」反推：首次出现记 1 并记住下标，之后再出现就 +1（超过上限 clamp）。
 			const sourceHosts = Array.isArray(currentConfig.HOSTS) ? currentConfig.HOSTS : [];
-			hostsEditDomains = [];
-			sourceHosts.forEach(function (item) {
-				const domain = cleanHostDomain(item);
-				if (domain && hostsEditDomains.indexOf(domain) === -1) hostsEditDomains.push(domain);
+			hostsEditItems = [];
+
+			const indexByDomain = Object.create(null); // 域名 → 在 hostsEditItems 里的下标
+
+			sourceHosts.forEach(function (raw) {
+				const domain = cleanHostDomain(raw);
+				if (!domain) return;
+
+				const exist = indexByDomain[domain];
+				if (exist === undefined) {
+					indexByDomain[domain] = hostsEditItems.length;
+					hostsEditItems.push({ domain: domain, weight: 1 });
+					return;
+				}
+
+				// 老配置里同一域名可能出现 >10 次，这里静默 clamp，不打扰用户
+				const item = hostsEditItems[exist];
+				item.weight = Math.min(HOSTS_DM_MAX_WEIGHT, item.weight + 1);
 			});
 
 			const currentHost = hostsEditGetCurrentHost();
@@ -34313,7 +34782,7 @@
 			hostsEditClearError();
 
 			// 丢弃本次编辑：下次打开会重新从 currentConfig.HOSTS 拷贝快照
-			hostsEditDomains = [];
+			hostsEditItems = [];
 
 			hostsEditRestoreFocus();
 		}
@@ -34322,16 +34791,18 @@
 			const nodeHostInput = hostsEditEl('nodeHost');
 
 			// HOSTS 必须至少保留一条：空列表不允许落库，直接拦在弹窗里并提示
-			if (!Array.isArray(hostsEditDomains) || hostsEditDomains.length === 0) {
+			if (!Array.isArray(hostsEditItems) || hostsEditItems.length === 0) {
 				showToast('请至少保留一个节点域名', 'error');
 				return;
 			}
 
-			// 只改内存里的配置，落盘交给页面「保存配置」
-			currentConfig.HOSTS = hostsEditDomains.slice();
+			// 只改内存里的配置，落盘交给页面「保存配置」。
+			// 权重在这里展开成重复项：权重 2 且排第一 → HOSTS[0] 和 HOSTS[1] 都是它。
+			currentConfig.HOSTS = hostsEditFlatten();
 
 			if (nodeHostInput) {
-				nodeHostInput.value = currentConfig.HOSTS.join('、');
+				// 输入框里不能出现两个一模一样的域名，聚合成「edt1.pages.dev x2、edt2.pages.dev」
+				nodeHostInput.value = hostsAggregateHostsLabel(currentConfig.HOSTS);
 			}
 
 			markModified('config');
@@ -43228,10 +43699,22 @@
 				// 清空并用 HTML 结构重新填充
 				currentHostsEl.innerHTML = '';
 
+				// 同一域名重复出现 = 流量权重，折叠成「域名 ×N」而不是把同一个域名铺满一行
+				// （这里用乘号 ×，与 #nodeHost 里 ASCII 的 x 是设计稿定的视觉差异）
+				const counts = Object.create(null);
+				const order = [];
 				hosts.forEach((host) => {
+					if (counts[host] === undefined) {
+						counts[host] = 1;
+						order.push(host);
+						return;
+					}
+					counts[host] += 1;
+				});
+				order.forEach((host) => {
 					const badge = document.createElement('span');
 					badge.className = 'hosts-badge';
-					badge.textContent = host;
+					badge.textContent = counts[host] > 1 ? (host + ' ×' + counts[host]) : host;
 					currentHostsEl.appendChild(badge);
 				});
 			}

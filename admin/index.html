@@ -14734,7 +14734,8 @@
 			border: 1px solid transparent;
 			border-radius: 8px;
 			transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-			animation: hostsDmRowIn 0.26s ease both;
+			/* 入场动画不再常驻：常驻会让每次 re-render（新增/删除/切换）都整列重播一遍，
+			   用户看到的就是「一次添加两次动效」。改为只由 .is-enter 一次性触发。 */
 		}
 
 		@keyframes hostsDmRowIn {
@@ -14747,6 +14748,12 @@
 				opacity: 1;
 				transform: none;
 			}
+		}
+
+		/* 一次性入场：只在「打开弹窗」的首帧由 JS 加上，动画结束后即被移除，
+		   后续新增/删除/切换等 re-render 不会再让整列滑动。 */
+		.hosts-dm-row.is-enter {
+			animation: hostsDmRowIn 0.26s ease both;
 		}
 
 		.hosts-dm-row:hover {
@@ -14801,9 +14808,42 @@
 			font-weight: 500;
 			letter-spacing: 0.01em;
 			color: var(--text-primary);
+			/* 抬高行盒：让 3px 偏移的虚线下划线落在盒内，不被 overflow:hidden 裁掉；顺带把触摸热区从 16px 抬到 ~24px */
+			line-height: 1.6;
+			padding: 4px 0;
 			overflow: hidden;
 			text-overflow: ellipsis;
 			white-space: nowrap;
+			cursor: pointer;
+		}
+
+		/* 域名本身就是复制入口：悬停变橙 + 点状下划线，暗示可点 */
+		.hosts-dm-domain:hover {
+			color: var(--hosts-dm-accent-2);
+			text-decoration: underline dotted;
+			text-underline-offset: 3px;
+		}
+
+		.hosts-dm-domain:focus-visible {
+			outline: 2px solid var(--hosts-dm-accent-2);
+			outline-offset: 2px;
+			border-radius: 4px;
+		}
+
+		/* 复制成功的短暂底色确认（300ms 后由脚本移除 class） */
+		.hosts-dm-domain.is-copied {
+			animation: hostsDmDomainCopied 0.3s ease;
+		}
+
+		@keyframes hostsDmDomainCopied {
+			0%,
+			100% {
+				background: transparent;
+			}
+
+			40% {
+				background: rgba(246, 130, 31, 0.16);
+			}
 		}
 
 		.hosts-dm-badge {
@@ -14872,12 +14912,6 @@
 			color: var(--hosts-dm-info-fg);
 			border-color: transparent;
 			filter: brightness(0.96);
-		}
-
-		.hosts-dm-act-icon {
-			width: 32px;
-			padding: 0;
-			justify-content: center;
 		}
 
 		.hosts-dm-act-del:hover {
@@ -15080,10 +15114,6 @@
 				height: 36px;
 			}
 
-			.hosts-dm-act-icon {
-				width: 36px;
-			}
-
 			.hosts-dm-act-test .hosts-dm-act-label {
 				font-size: 12px;
 			}
@@ -15119,7 +15149,9 @@
 		/* 尊重系统「减少动态效果」偏好 */
 		@media (prefers-reduced-motion: reduce) {
 			.hosts-dm-row,
+			.hosts-dm-row.is-enter,
 			.hosts-dm-row.is-flash,
+			.hosts-dm-domain.is-copied,
 			.hosts-dm-act-del.is-armed,
 			.hosts-dm-btn,
 			.hosts-dm-act,
@@ -15140,13 +15172,53 @@
 			--hosts-dm-accent-soft: rgba(250, 171, 65, 0.12);
 			--hosts-dm-text-3: #6b7280;
 			--hosts-dm-line-strong: #3a3e46;
-			--hosts-dm-row-bg: #1d2025;
-			--hosts-dm-row-hover: #22252b;
+			/* 行卡片比面板 (#181b20) 亮一档，靠亮度阶梯而不是亮度相同来分层次。
+			   实测：行 #23272f vs 面板 = 1.1531（≥1.15 验收线，留 0.0031 余量），
+			   hover #2b2f38 = 1.2877，与行之间仍有明显跳变 */
+			--hosts-dm-row-bg: #23272f;
+			--hosts-dm-row-hover: #2b2f38;
 			--hosts-dm-info-bg: rgba(99, 102, 241, 0.14);
 			--hosts-dm-info-fg: #a5b4fc;
 			--hosts-dm-danger: #f87171;
 			--hosts-dm-danger-bg: rgba(248, 113, 113, 0.12);
 			--hosts-dm-ok: #4ade80;
+
+			/* 面板本体：--bg-secondary(#0f0d0a) 与页面底 --admin-bg-base(#070b12) 都是近黑，
+			   沿用基类会让整个弹窗糊在黑背景上。这里显式抬到 #181b20（vs body = 1.1415，≥1.13），
+			   再用 1px 亮边勾轮廓 + 外投影+内描边双层阴影把弹窗从背景里"抬"起来。
+			   html.dark-mode .modal.hosts-edit-modal (0,3,1) > html.dark-mode .modal (0,2,1)，
+			   同时 .modal 基类没有 background !important，所以这条能稳定覆盖。 */
+			background: #181b20;
+			border: 1px solid rgba(255, 255, 255, 0.14);
+			box-shadow: 0 28px 64px -16px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(0, 0, 0, 0.55);
+		}
+
+		/* 只作用于本弹窗：共用的 .modal-overlay 全站生效，这里用 id 收窄，避免波及其它弹窗 */
+		html.dark-mode #hostsEditModal.modal-overlay {
+			background: rgba(0, 0, 0, 0.72);
+			-webkit-backdrop-filter: blur(2px);
+			backdrop-filter: blur(2px);
+		}
+
+		/* 暗色行描边：1px 6% 白，让卡片从面板表面上"浮"出来（浅色仍是 transparent） */
+		html.dark-mode .hosts-dm-row {
+			border-color: rgba(255, 255, 255, 0.06);
+		}
+
+		/* 上一条 (0,2,1) 会盖住浅色规则里同为 (0,2,0) 的 :hover / .is-current 描边，
+		   这里在暗色下把悬停与「当前行」的描边还原回来，避免交互反馈被吃掉 */
+		html.dark-mode .hosts-dm-row:hover,
+		html.dark-mode .hosts-dm-row.is-current {
+			border-color: rgba(255, 255, 255, 0.14);
+		}
+
+		/* 暗色分隔线：--border-color(#333) 贴 #181b20 对比偏弱，弹窗内单独提到 8% 白 */
+		html.dark-mode .hosts-dm-head {
+			border-bottom-color: rgba(255, 255, 255, 0.08);
+		}
+
+		html.dark-mode .hosts-dm-foot {
+			border-top-color: rgba(255, 255, 255, 0.08);
 		}
 
 		html.dark-mode .hosts-dm-count {
@@ -15163,19 +15235,21 @@
 			border-color: var(--hosts-dm-accent-1);
 		}
 
-		/* 禁用态：暗色下用深底 + 中性灰字，确保「不可点」的语义不丢 */
+		/* 禁用态：暗色下用深底 + 中性灰字，确保「不可点」的语义不丢。
+		   底色比面板 #181b20 亮一档(#21262c)才看得出这是一个按钮而不是一块面板，
+		   描边降到 6% 白，弱于可用态但仍有轮廓。 */
 		html.dark-mode .hosts-dm-btn-outline:disabled,
 		html.dark-mode .hosts-dm-btn-outline[disabled] {
 			color: #6b7280;
-			background: #1f2228;
-			border-color: #2c2f36;
+			background: #21262c;
+			border-color: rgba(255, 255, 255, 0.06);
 		}
 
 		html.dark-mode .hosts-dm-btn-outline:disabled:hover,
 		html.dark-mode .hosts-dm-btn-outline[disabled]:hover {
 			color: #6b7280;
-			background: #1f2228;
-			border-color: #2c2f36;
+			background: #21262c;
+			border-color: rgba(255, 255, 255, 0.06);
 		}
 
 		html.dark-mode .hosts-dm-field {
@@ -33674,6 +33748,12 @@
 		let hostsEditArmTimer = null;     // 3 秒后自动退回「删除」的计时器
 		let hostsEditTriggerEl = null;    // 打开弹窗的元素，关闭后把焦点还回去
 		let hostsEditBound = false;       // 事件委托只绑定一次
+		let hostsEditLastCopyDomain = ''; // 上一次被复制的域名，用于双击/连点去重
+		let hostsEditLastCopyAt = 0;      // 上一次复制的时间戳（ms），配合 350ms 窗口判重
+		const HOSTS_EDIT_COPY_DEDUPE_MS = 350; // 同一域名在这个窗口内只复制一次
+		let hostsEditEnterAnimate = false; // 一次性入场开关：只有「刚打开弹窗」的首帧让整列淡入一次
+		let hostsEditEnterTimer = null;    // 首帧入场动画结束后清理 is-enter 的计时器
+		const HOSTS_EDIT_ENTER_CLEANUP_MS = 300; // 略长于 hostsDmRowIn 的 260ms，保证动画先播完
 
 		/**
 		 * 当前面板域名：只取 hostname（不含端口），统一小写。
@@ -33735,11 +33815,10 @@
 
 		// 行内操作图标（内联 SVG，避免额外请求；配色由 CSS currentColor 控制）
 		const HOSTS_DM_ICON_TEST = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.5L5.2 18a2 2 0 0 0 1.7 3h10.2a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7.5 15h9"/></svg>';
-		const HOSTS_DM_ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>';
 		const HOSTS_DM_ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/></svg>';
 
 		/**
-		 * 造一行域名：绿色状态点 + 等宽域名 + 面板/并用徽标 + 三个行内操作。
+		 * 造一行域名：绿色状态点 + 等宽域名（点击即复制）+ 面板/并用徽标 + 两个行内操作。
 		 * @param {string} domain 已清洗的域名
 		 * @param {number} index 在 hostsEditDomains 里的下标
 		 * @param {boolean} isCurrent 是否为当前浏览器访问的域名
@@ -33747,7 +33826,11 @@
 		 */
 		function hostsEditBuildRow(domain, index, isCurrent) {
 			const row = document.createElement('li');
-			row.className = 'hosts-dm-row' + (isCurrent ? ' is-current' : '');
+			// is-enter 只在「打开弹窗」的首帧出现（由 hostsEditRender 消费开关后关掉），
+			// 新增一行时不给它加 is-enter：新行自己的反馈交给 hostsEditHighlight 的 is-flash。
+			row.className = 'hosts-dm-row'
+				+ (isCurrent ? ' is-current' : '')
+				+ (hostsEditEnterAnimate ? ' is-enter' : '');
 			row.setAttribute('data-host-index', String(index));
 
 			const badge = isCurrent
@@ -33755,19 +33838,18 @@
 				: '<span class="hosts-dm-badge hosts-dm-badge-alt">并用</span>';
 
 			// 域名已过 isValidDomain，只含 a-z0-9- 和点，拼进 innerHTML 不构成注入风险
+			// 域名自身即复制入口：复用行内统一的 data-host-action 委托，键盘可达由 role+tabindex 提供
 			row.innerHTML =
 				'<span class="hosts-dm-dot" aria-hidden="true"></span>' +
 				'<div class="hosts-dm-row-main">' +
-				'<code class="hosts-dm-domain" title="' + domain + '">' + domain + '</code>' +
+				'<code class="hosts-dm-domain" data-host-action="copy" role="button" tabindex="0"' +
+				' aria-label="复制域名 ' + domain + '" title="点击复制域名：' + domain + '">' + domain + '</code>' +
 				badge +
 				'</div>' +
 				'<div class="hosts-dm-ops">' +
 				'<button type="button" class="hosts-dm-act hosts-dm-act-test" data-host-action="test"' +
 				' aria-label="阻断测试 ' + domain + '" title="在新标签页打开 itdog 阻断测试">' +
 				HOSTS_DM_ICON_TEST + '<span class="hosts-dm-act-label">阻断测试</span></button>' +
-				'<button type="button" class="hosts-dm-act hosts-dm-act-icon" data-host-action="copy"' +
-				' aria-label="复制域名 ' + domain + '" title="复制域名">' +
-				HOSTS_DM_ICON_COPY + '</button>' +
 				'<button type="button" class="hosts-dm-act hosts-dm-act-del" data-host-action="delete"' +
 				' aria-label="删除域名 ' + domain + '" title="删除需点击两次确认：第一次变红「确认删除」，3 秒内再点一次才真正删除">' +
 				HOSTS_DM_ICON_TRASH + '<span class="hosts-dm-act-label">删除</span></button>' +
@@ -33783,7 +33865,11 @@
 			const count = hostsEditEl('hostsEditCount');
 			const headName = hostsEditEl('hostsEditListHeadName');
 			const addPanelBtn = hostsEditEl('hostsEditAddPanelBtn');
-			if (!list) return;
+			if (!list) {
+				// 列表节点缺失时什么也渲染不出来，顺手丢掉一次性入场标记，避免残留到下一次渲染
+				hostsEditEnterAnimate = false;
+				return;
+			}
 
 			const currentHost = hostsEditGetCurrentHost();
 			const total = hostsEditDomains.length;
@@ -33801,7 +33887,7 @@
 
 			// 当前访问域名不在列表里时不打扰用户，只在列表头标注一句
 			if (headName) {
-				headName.textContent = (total > 0 && matchedCount === 0) ? '域名（当前访问域名未在列表中）' : '域名';
+				headName.textContent = (total > 0 && matchedCount === 0) ? '节点域名（当前访问域名未在列表中）' : '节点域名';
 			}
 
 			// 当前面板域名已在列表中（或环境取不到 hostname）→ 置灰并改 title，删掉该行后随即恢复可点
@@ -33812,6 +33898,25 @@
 				addPanelBtn.title = alreadyAdded
 					? '当前面板域名已在列表中'
 					: ('一键添加当前面板域名 ' + (currentHost || '（当前环境取不到 hostname）'));
+			}
+
+			// 一次性入场收尾：开关立刻关掉（本次渲染已经把 is-enter 加到行上了），
+			// 这样紧随其后的新增/删除/切换 re-render 都不会再触发整列动画；
+			// 动画播完后再统一摘掉 is-enter，避免类名残留到下一批节点上。
+			if (hostsEditEnterAnimate) {
+				hostsEditEnterAnimate = false;
+
+				if (hostsEditEnterTimer) {
+					window.clearTimeout(hostsEditEnterTimer);
+					hostsEditEnterTimer = null;
+				}
+
+				hostsEditEnterTimer = window.setTimeout(function () {
+					hostsEditEnterTimer = null;
+					list.querySelectorAll('.hosts-dm-row.is-enter').forEach(function (row) {
+						row.classList.remove('is-enter');
+					});
+				}, HOSTS_EDIT_ENTER_CLEANUP_MS);
 			}
 		}
 
@@ -33869,9 +33974,26 @@
 			}
 
 			hostsEditClearError();
-			hostsEditDomains.push(domain);
+			// unshift 会让所有行索引 +1，若此时还有「确认删除」待定态，hostsEditArmedIndex
+			// 会指到另一行上，用户对新 index 的那行点一次删除就会跳过确认直接删掉。
+			// 列表内容变了，待定态本就该失效（与关闭弹窗、点别处同一口径），这里先撤销。
+			hostsEditDisarmAll();
+			// 新增置顶：unshift 让最新一条成为列表第 0 行，写回配置后它同时也是 HOSTS[0]
+			hostsEditDomains.unshift(domain);
 			hostsEditRender();
-			hostsEditHighlight(hostsEditDomains.length - 1);
+
+			// 列表较长时新行会落在视口之外，必须滚回顶部才能让用户看到。
+			// 注意：ul#hostsEditList 自己 overflow: visible、scrollHeight === clientHeight，
+			// 对它赋 scrollTop 是空操作；真正的滚动容器是祖先 .hosts-dm-list-wrap（overflow-y: auto）。
+			const listEl = hostsEditEl('hostsEditList');
+			const wrapEl = listEl
+				? (listEl.closest('.hosts-dm-list-wrap') || listEl.parentElement)
+				: null;
+			if (wrapEl) wrapEl.scrollTop = 0;
+
+			// 索引随 unshift 变成 0；hostsEditHighlight 内部有 void row.offsetWidth 强制回流，
+			// 置顶后依然能取到第 0 行并把 is-flash 播出来
+			hostsEditHighlight(0);
 			showToast((opts.successPrefix || '已添加 ') + domain, 'success');
 			return true;
 		}
@@ -33921,13 +34043,26 @@
 			});
 		}
 
-		/** 复制域名（仅图标按钮）；剪贴板不可用时降级提示手动复制 */
-		function hostsEditCopyDomain(domain) {
+		/**
+		 * 复制域名（点击/回车域名本身触发）；剪贴板不可用时降级提示手动复制。
+		 * 同一域名 350ms 内的重复调用会被静默丢弃，避免双击/连点弹出多个 toast。
+		 * @param {string} domain 待复制的域名
+		 * @param {HTMLElement=} feedbackEl 成功后给一次短暂高亮的元素，可省略
+		 */
+		function hostsEditCopyDomain(domain, feedbackEl) {
 			if (!domain) return;
+
+			const now = Date.now();
+			if (domain === hostsEditLastCopyDomain && (now - hostsEditLastCopyAt) < HOSTS_EDIT_COPY_DEDUPE_MS) {
+				return;
+			}
+			hostsEditLastCopyDomain = domain;
+			hostsEditLastCopyAt = now;
 
 			if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
 				navigator.clipboard.writeText(domain).then(function () {
 					showToast('已复制：' + domain, 'success');
+					hostsEditFlashCopied(feedbackEl);
 				}).catch(function () {
 					showToast('复制失败，请手动选中域名复制：' + domain, 'error');
 				});
@@ -33935,6 +34070,22 @@
 			}
 
 			showToast('当前浏览器不支持自动复制，请手动选中域名复制：' + domain, 'error');
+		}
+
+		/**
+		 * 复制成功后给元素一次 300ms 的短暂高亮（只为“确实复制了”提供视觉确认）。
+		 * @param {HTMLElement=} el 目标元素，缺失时静默跳过
+		 */
+		function hostsEditFlashCopied(el) {
+			if (!el || !el.classList) return;
+
+			el.classList.remove('is-copied');
+			// 强制回流一次，保证连点时动画能重新播放
+			void el.offsetWidth;
+			el.classList.add('is-copied');
+			window.setTimeout(function () {
+				el.classList.remove('is-copied');
+			}, 300);
 		}
 
 		/**
@@ -34004,12 +34155,33 @@
 				return;
 			}
 			if (action === 'copy') {
-				hostsEditCopyDomain(domain);
+				hostsEditCopyDomain(domain, btn);
 				return;
 			}
 			if (action === 'delete') {
 				hostsEditHandleDeleteClick(index, btn);
 			}
+		}
+
+		/**
+		 * 列表键盘委托：非原生按钮的行内可操作元素（域名 code）上按 Enter / 空格等价于点它。
+		 * 原生 button 的 Enter / Space 浏览器已会派发 click，这里直接跳过以免重复复制。
+		 * @param {KeyboardEvent} event 键盘事件
+		 */
+		function hostsEditOnListKeydown(event) {
+			if (!event || event.repeat) return;
+			if (event.key !== 'Enter' && event.key !== ' ' && event.key !== 'Spacebar') return;
+
+			const target = event.target;
+			const el = (target && typeof target.closest === 'function') ? target.closest('[data-host-action]') : null;
+			if (!el || el !== target) return;
+
+			const tag = el.tagName;
+			if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+
+			// Space 默认会滚动页面，必须先阻断再走与点击完全相同的委托路径
+			event.preventDefault();
+			el.click();
 		}
 
 		/** 点弹窗里别处 → 取消「确认删除」待定态 */
@@ -34039,7 +34211,7 @@
 			closeHostsEditModal();
 		}
 
-		/** 事件委托只绑定一次（列表点击、弹窗内其它点击、输入框回车与输入清错） */
+		/** 事件委托只绑定一次（列表点击 / 列表键盘、弹窗内其它点击、输入框回车与输入清错） */
 		function hostsEditBindEventsOnce() {
 			if (hostsEditBound) return;
 
@@ -34050,6 +34222,7 @@
 			if (!dialog || !list || !input) return;
 
 			list.addEventListener('click', hostsEditOnListClick);
+			list.addEventListener('keydown', hostsEditOnListKeydown);
 			dialog.addEventListener('click', hostsEditOnDialogClick);
 			input.addEventListener('keydown', hostsEditOnInputKeydown);
 			input.addEventListener('input', function () {
@@ -34099,6 +34272,8 @@
 
 			hostsEditClearError();
 			hostsEditDisarmAll();
+			// 只有这一处把入场开关打开：打开弹窗时整列淡入一次，之后任何 re-render 都不再重播
+			hostsEditEnterAnimate = true;
 			hostsEditRender();
 
 			modal.classList.add('show');

@@ -30283,9 +30283,12 @@
 		// 由 initLineEditor() 初始化时查询；未注册但容器内存在 .line-highlight 时回落为纯转义文本。
 		const LINE_RENDERERS = { customIPs: renderCustomIPsLine };
 
-		// ==================== 自定义优选 · 全角字符自动清洗 ====================
+		// ==================== 自定义优选 · 格式自动清洗 ====================
+		// 职责：① 全角字符清洗（＃/：→ #/:）；② GitHub 网页链接 → raw 直链自动转换。
 		// 针对 #customIPs：用户误输入全角「＃」(U+FF03) 会导致备注语法失效，须自动换回半角「#」；
-		// 全角「：」(U+FF1A) 出现在半角#之前属于误输入，须自动换回半角「:」。
+		// 全角「：」(U+FF1A) 出现在半角#之前属于误输入，须自动换回半角「:」；
+		// 误把 github.com/.../blob/... 网页版链接当 raw 直链填入，后端 fetch 到 HTML 导致报错，
+		// 须统一转成 raw.githubusercontent.com 直链。
 		// 纯函数不触碰 DOM，便于单独测试；所有行各自独立判断，互不影响。
 		// 每行必须先处理完所有全角＃，再处理全角：：
 		// 冒号判据是「该：之前是否存在半角#」，若先处理冒号，a＃b：c 中分隔符＃尚未变成半角#，
@@ -30343,15 +30346,59 @@
 			return { text, hashCount, colonCount };
 		}
 
-		// 清洗 #customIPs 的统一入口：回写 value、刷新行编辑器（行号/高亮层需同步）、
-		// 标记修改（程序化回写不会触发 onchange，须显式调用 markModified）。
-		// 返回实际替换总数；showTip 控制是否弹出轻提示（计数为 0 的段不显示，两者均为 0 时完全静默）。
-		function applyFullWidthCharSanitize(showTip) {
+		// GitHub 网页链接 → raw 直链自动转换（纯函数，不触碰 DOM，便于单独测试）。
+		// 规则：
+		//  - github.com/{owner}/{repo}/blob/{ref}/{path} → raw.githubusercontent.com/{owner}/{repo}/{ref}/{path}
+		//  - github.com/{owner}/{repo}/raw/{ref}/{path}（旧版 raw 页面路径）→ 同上
+		//  - 无协议头（github.com/... 开头）自动补全为 https；http:// 升级为 https；可选 www. 前缀
+		//  - 剥离 URL 上的查询参数（如 ?plain=1）
+		//  - raw.githubusercontent.com 直链原样保留，不计入转换数
+		//  - 仅处理每行第一个 # 之前的 body 部分，# 之后的备注原样保留
+		//  - ref 段取 blob/ 后到下一个 / 的单段，其后全部作为 path 原样拼接，
+		//    含斜杠的分支名（blob/feature/x/f.txt）与 blob 页面语义天然一致
+		//  - lookbehind 断言匹配起点前不是 [A-Za-z0-9.\-]，防止 notgithub.com、
+		//    mygithub.com.evil.io 这类域名中的 github.com 子串被误匹配；
+		//    行内 vless:// 等其他协议不满足 github.com 域名上下文，天然不受影响
+		//  - 空目录地址（blob/ 后无 path）不转换，原样保留
+		function convertGithubUrlsToRaw(value) {
+			const source = typeof value === 'string' ? value : '';
+			let convertCount = 0;
+			// 按行处理；健壮处理粘贴内容中的 \r\n / \r，统一以 \n 回拼（与 sanitizeFullWidthChars 一致）
+			const text = source.split(/\r\n|\r|\n/).map((line) => {
+				// 只处理每行第一个 # 之前的 body 部分；# 之后的备注原样保留
+				const hashIdx = line.indexOf('#');
+				const body = hashIdx === -1 ? line : line.slice(0, hashIdx);
+				const comment = hashIdx === -1 ? '' : line.slice(hashIdx);
+				// github.com blob/raw 网页链接匹配（global，一行允许多处，计数按实际替换累加）：
+				//  - 捕获 1: owner，捕获 2: repo（字符集含 . 以支持 cmliu/cmliu.github.io 这类仓库名）
+				//  - (?:blob|raw)：仅网页版路径形式；raw.githubusercontent.com 的域名不含
+				//    「github.com/」字面子串，不会被误匹配，故已是直链的行不产生替换
+				//  - 捕获 3: ref（单段，到下一个 / 为止），捕获 4: path（直至空白/?/#）
+				//  - 末尾可选的 (?:[?#][^\s]*)? 吞掉查询参数/锚点残余（如 ?plain=1），
+				//    否则未匹配的尾串会残留在替换后的 raw 直链之后
+				const githubUrlRe = /(?<![A-Za-z0-9.\-])(?:https?:\/\/)?(?:www\.)?github\.com\/([A-Za-z0-9_.\-]+)\/([A-Za-z0-9_.\-]+)\/(?:blob|raw)\/([^\/\s?#]+)\/([^\s?#]+)(?:[?#][^\s]*)?/g;
+				const converted = body.replace(githubUrlRe, (match, owner, repo, ref, path) => {
+					convertCount++;
+					return `https://raw.githubusercontent.com/${owner}/${repo}/${ref}/${path}`;
+				});
+				return converted + comment;
+			}).join('\n');
+			return { text, convertCount };
+		}
+
+		// 清洗 #customIPs 的统一入口：依次执行全角字符清洗与 GitHub 链接转换，
+		// 任一计数 > 0 才回写 value、刷新行编辑器（行号/高亮层需同步）、
+		// 标记修改（程序化回写不会触发 onchange，须显式调用 markModified）；
+		// 全零时完全静默。返回实际修正总数；showTip 控制是否弹出轻提示。
+		function applyCustomIPsSanitize(showTip) {
 			const textarea = document.getElementById('customIPs');
 			if (!textarea) return 0;
-			const { text, hashCount, colonCount } = sanitizeFullWidthChars(textarea.value);
-			if (hashCount + colonCount <= 0) return 0;
-			textarea.value = text;
+			// 全角清洗先执行（保持既有行为不变），GitHub 转换在其结果上执行
+			const width = sanitizeFullWidthChars(textarea.value);
+			const gh = convertGithubUrlsToRaw(width.text);
+			const total = width.hashCount + width.colonCount + gh.convertCount;
+			if (total <= 0) return 0;
+			textarea.value = gh.text;
 			if (textarea._refreshLineEditor) {
 				textarea._refreshLineEditor();
 			}
@@ -30359,11 +30406,16 @@
 			if (showTip) {
 				// 文案按实际命中的类型动态拼接，避免冗长折行
 				const parts = [];
-				if (hashCount > 0) parts.push(`${hashCount} 处全角井号`);
-				if (colonCount > 0) parts.push(`${colonCount} 处全角冒号`);
+				if (width.hashCount > 0) parts.push(`${width.hashCount} 处全角井号`);
+				if (width.colonCount > 0) parts.push(`${width.colonCount} 处全角冒号`);
+				if (gh.convertCount > 0) {
+					// 仅 GitHub 转换时补充去向说明，与全角修正混合出现时保持文案简洁
+					const ghOnly = width.hashCount + width.colonCount === 0;
+					parts.push(ghOnly ? `${gh.convertCount} 处 GitHub 链接（已转为 raw 直链）` : `${gh.convertCount} 处 GitHub 链接`);
+				}
 				showToast(`已自动修正 ${parts.join('、')}`, 'info');
 			}
-			return hashCount + colonCount;
+			return total;
 		}
 
 		async function loadConfig() {
@@ -34850,8 +34902,9 @@
 					return;
 				}
 			} else if (mode === 'custom') {
-				// 保存前先清洗全角井号（＃→#）与全角冒号（：→:），确保提交到 /admin/ADD.txt 的是修正后的内容
-				applyFullWidthCharSanitize(true);
+				// 保存前先清洗全角井号（＃→#）、全角冒号（：→:），并把 github.com/blob/ 网页链接
+				// 自动转成 raw 直链，确保提交到 /admin/ADD.txt 的是修正后的内容
+				applyCustomIPsSanitize(true);
 				const customIPs = document.getElementById('customIPs').value.trim();
 				if (!customIPs) {
 					showToast('自定义优选地址不能为空', 'error');
@@ -40915,11 +40968,11 @@
 			initUserMode();
 			// 行编辑器（含 #customIPs 的语法高亮层）由 initLineEditor 单管线统一初始化
 			initLineEditor('customIPs');
-			// #customIPs 失焦时自动清洗全角井号（＃→#）。
+			// #customIPs 失焦时自动格式清洗：全角井号/冒号修正 + GitHub 网页链接转 raw 直链。
 			// 仅挂 blur，不挂 input，避免干扰输入法与打字过程。
 			const customIPsEditor = document.getElementById('customIPs');
 			if (customIPsEditor) {
-				customIPsEditor.addEventListener('blur', () => applyFullWidthCharSanitize(true));
+				customIPsEditor.addEventListener('blur', () => applyCustomIPsSanitize(true));
 			}
 			initNodeUUIDEasterEgg();
 			// PROXYIP 预设下拉（自绘面板）：绑定开合/选中/键盘导航

@@ -14398,93 +14398,735 @@
 			animation: latencyPulse 1.5s ease-in-out infinite;
 		}
 
-		/* HOSTS 编辑模态框样式 */
-		.hosts-edit-modal {
-			overflow-y: auto;
+		/* HOSTS 编辑模态框样式（节点域名管理） */
+		/* 说明：内部结构类名统一 hosts-dm-* 前缀，避免与页面既有样式撞名；
+		   旧的一套 hosts-edit-* 内部类名与 btn-hosts-* 按钮类名已随 textarea 方案整体废弃（全文件无其他引用）。
+		   容器写成 .modal.hosts-edit-modal 复合选择器提高特异性：768px / 480px 断点里通用 .modal
+		   的 padding、border-radius 会覆盖过来（那几条规则其他弹窗共用，不能动），这里压住它。 */
+		.modal.hosts-edit-modal {
+			/* 局部令牌：只在弹窗作用域内生效，不新增全局 CSS 变量 */
+			--hosts-dm-accent-1: #faab41;
+			--hosts-dm-accent-2: #f6821f;
+			--hosts-dm-accent-soft: rgba(246, 130, 31, 0.10);
+			--hosts-dm-text-3: #9ca3af;
+			--hosts-dm-line-strong: #d8dde5;
+			--hosts-dm-row-bg: #f7f8fa;
+			--hosts-dm-row-hover: #ffffff;
+			--hosts-dm-info-bg: #eef2ff;
+			--hosts-dm-info-fg: #4338ca;
+			--hosts-dm-danger: #dc2626;
+			--hosts-dm-danger-bg: #fef2f2;
+			--hosts-dm-ok: #16a34a;
+
 			width: 90vw;
-			max-width: 500px;
-			margin: 0 auto;
+			max-width: 760px;
 			max-height: 90vh;
+			/* 三段式纵向布局：头/添加区/底部固定，只让列表区内部滚动，底部「取消 / 确定」常驻可见。
+			   .modal 基础样式里有 display:block !important，这里必须同样带 !important 才能改成 flex。 */
+			display: flex !important;
+			flex-direction: column;
+			/* 原来的 overflow-y: auto 会让整窗滚动、把 footer 推出视口，改为 hidden 交给列表区自己滚 */
+			overflow: hidden;
+			-webkit-overflow-scrolling: touch;
+			/* .modal 基础样式是 padding:30px + text-align:center；本弹窗各分区自带内边距且需左对齐 */
+			padding: 0;
+			text-align: left;
 		}
 
-		.hosts-edit-modal-title {
-			margin-bottom: 20px;
-			font-size: 18px;
+		/* --- 头部 --- */
+		.hosts-dm-head {
+			flex: none;
+			display: flex;
+			align-items: flex-start;
+			gap: 12px;
+			padding: 20px 22px 16px;
+			border-bottom: 1px solid var(--border-color);
+		}
+
+		.hosts-dm-icon {
+			flex: none;
+			width: 38px;
+			height: 38px;
+			display: grid;
+			place-items: center;
+			border-radius: 11px;
+			background: linear-gradient(135deg, var(--hosts-dm-accent-1) 0, var(--hosts-dm-accent-2) 100%);
+			box-shadow: 0 6px 16px -6px rgba(246, 130, 31, 0.6);
+			color: #fff;
+		}
+
+		.hosts-dm-icon svg {
+			width: 20px;
+			height: 20px;
+		}
+
+		.hosts-dm-head-main {
+			flex: 1;
+			min-width: 0;
+		}
+
+		.hosts-dm-title {
+			margin: 0 0 4px;
+			font-size: 17px;
+			font-weight: 700;
+			letter-spacing: -0.01em;
+			color: var(--text-primary);
+		}
+
+		.hosts-dm-sub {
+			margin: 0;
+			font-size: 12.5px;
+			line-height: 1.55;
+			color: var(--text-secondary);
+		}
+
+		.hosts-dm-count {
+			flex: none;
+			align-self: center;
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			height: 26px;
+			padding: 0 10px;
+			font-size: 12px;
 			font-weight: 600;
+			color: var(--hosts-dm-accent-2);
+			background: var(--hosts-dm-accent-soft);
+			border-radius: 999px;
+			white-space: nowrap;
+		}
+
+		.hosts-dm-close {
+			flex: none;
+			width: 30px;
+			height: 30px;
+			display: grid;
+			place-items: center;
+			font-size: 20px;
+			line-height: 1;
+			color: var(--text-secondary);
+			background: transparent;
+			border: 0;
+			border-radius: 8px;
+			cursor: pointer;
+			transition: background 0.18s ease, color 0.18s ease;
+		}
+
+		.hosts-dm-close:hover {
+			background: var(--input-bg);
+			color: var(--text-primary);
+		}
+
+		/* --- 添加区 --- */
+		.hosts-dm-add {
+			flex: none;
+			padding: 18px 22px 6px;
+		}
+
+		.hosts-dm-add-row {
+			display: flex;
+			gap: 10px;
+			align-items: center;
+		}
+
+		.hosts-dm-add-btns {
+			flex: none;
+			display: flex;
+			gap: 8px;
+		}
+
+		.hosts-dm-field {
+			flex: 1;
+			min-width: 0;
+			display: flex;
+			align-items: center;
+			height: 44px;
+			background: var(--bg-secondary);
+			border: 1.5px solid var(--border-color);
+			border-radius: 12px;
+			transition: border-color 0.18s ease, box-shadow 0.18s ease;
+		}
+
+		.hosts-dm-field:focus-within {
+			border-color: var(--hosts-dm-accent-2);
+			box-shadow: 0 0 0 3px rgba(246, 130, 31, 0.14);
+		}
+
+		.hosts-dm-field.is-error {
+			border-color: var(--hosts-dm-danger);
+			box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+		}
+
+		.hosts-dm-prefix {
+			flex: none;
+			padding-left: 14px;
+			font-family: inherit;
+			font-size: 13px;
+			color: var(--hosts-dm-text-3);
+			user-select: none;
+		}
+
+		.hosts-dm-field input {
+			flex: 1;
+			min-width: 0;
+			height: 100%;
+			padding: 0 14px 0 2px;
+			font-family: inherit;
+			font-size: 13.5px;
+			color: var(--text-primary);
+			background: transparent;
+			border: 0;
+			outline: 0;
+			border-radius: 12px;
+		}
+
+		.hosts-dm-field input::placeholder {
+			color: var(--hosts-dm-text-3);
+		}
+
+		.hosts-dm-add-error {
+			display: none;
+			align-items: center;
+			gap: 6px;
+			margin: 9px 0 0;
+			font-size: 12px;
+			font-weight: 600;
+			color: var(--hosts-dm-danger);
+		}
+
+		.hosts-dm-add-error.show {
+			display: flex;
+		}
+
+		/* --- 按钮 --- */
+		.hosts-dm-btn {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 6px;
+			height: 44px;
+			padding: 0 18px;
+			font-family: inherit;
+			font-size: 14px;
+			font-weight: 600;
+			letter-spacing: 0.01em;
+			border: 0;
+			border-radius: 12px;
+			cursor: pointer;
+			white-space: nowrap;
+			transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+		}
+
+		.hosts-dm-btn:active {
+			transform: translateY(0) scale(0.985);
+		}
+
+		.hosts-dm-btn svg {
+			width: 15px;
+			height: 15px;
+			flex: none;
+		}
+
+		.hosts-dm-btn-primary {
+			color: #fff;
+			background: linear-gradient(135deg, var(--hosts-dm-accent-1) 0, var(--hosts-dm-accent-2) 100%);
+			box-shadow: 0 6px 18px -8px rgba(246, 130, 31, 0.8);
+		}
+
+		.hosts-dm-btn-primary:hover {
+			transform: translateY(-1px);
+			box-shadow: 0 10px 24px -8px rgba(246, 130, 31, 0.85);
+		}
+
+		.hosts-dm-btn-ghost {
+			color: var(--text-primary);
+			background: var(--input-bg);
+		}
+
+		.hosts-dm-btn-ghost:hover {
+			background: var(--border-color);
+		}
+
+		/* 次要按钮：透明底 + 橙色描边橙字，弱于主按钮但仍属同族动作 */
+		.hosts-dm-btn-outline {
+			color: var(--hosts-dm-accent-2);
+			background: transparent;
+			border: 1.5px solid rgba(246, 130, 31, 0.42);
+			box-shadow: none;
+		}
+
+		.hosts-dm-btn-outline:hover {
+			background: var(--hosts-dm-accent-soft);
+			border-color: var(--hosts-dm-accent-2);
+		}
+
+		/* 禁用态：当前面板域名已在列表中时置灰，hover 不变色 */
+		.hosts-dm-btn:disabled,
+		.hosts-dm-btn[disabled] {
+			cursor: not-allowed;
+			transform: none !important;
+			box-shadow: none;
+		}
+
+		.hosts-dm-btn-outline:disabled,
+		.hosts-dm-btn-outline[disabled] {
+			color: var(--hosts-dm-text-3);
+			background: var(--input-bg);
+			border-color: var(--border-color);
+			box-shadow: none;
+		}
+
+		.hosts-dm-btn-outline:disabled:hover,
+		.hosts-dm-btn-outline[disabled]:hover {
+			color: var(--hosts-dm-text-3);
+			background: var(--input-bg);
+			border-color: var(--border-color);
+		}
+
+		/* --- 列表 --- */
+		.hosts-dm-list-wrap {
+			/* 唯一可伸缩、可滚动的区域：min-height: 0 缺了 flex 子项不会收缩，footer 又会被挤出去 */
+			flex: 1 1 auto;
+			min-height: 0;
+			overflow-y: auto;
+			-webkit-overflow-scrolling: touch;
+			padding: 14px 22px 4px;
+		}
+
+		.hosts-dm-list-head {
+			display: flex;
+			align-items: center;
+			padding: 0 12px 8px;
+			font-size: 11px;
+			font-weight: 600;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+			color: var(--hosts-dm-text-3);
+		}
+
+		.hosts-dm-list-head .lh-name {
+			flex: 1;
+			min-width: 0;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		.hosts-dm-list-head .lh-ops {
+			flex: none;
+		}
+
+		.hosts-dm-list {
+			list-style: none;
+			margin: 0;
+			padding: 0;
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+		}
+
+		.hosts-dm-row {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			padding: 10px 10px 10px 12px;
+			background: var(--hosts-dm-row-bg);
+			border: 1px solid transparent;
+			border-radius: 8px;
+			transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+			animation: hostsDmRowIn 0.26s ease both;
+		}
+
+		@keyframes hostsDmRowIn {
+			from {
+				opacity: 0;
+				transform: translateY(-4px);
+			}
+
+			to {
+				opacity: 1;
+				transform: none;
+			}
+		}
+
+		.hosts-dm-row:hover {
+			background: var(--hosts-dm-row-hover);
+			border-color: var(--border-color);
+			box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.14);
+		}
+
+		/* 命中当前浏览器访问域名的那一行：左侧橙色竖线 + 卡片底色 */
+		.hosts-dm-row.is-current {
+			background: var(--hosts-dm-row-hover);
+			border-color: var(--border-color);
+			box-shadow: inset 3px 0 0 0 var(--hosts-dm-accent-2);
+		}
+
+		.hosts-dm-row.is-flash {
+			animation: hostsDmFlash 0.7s ease;
+		}
+
+		@keyframes hostsDmFlash {
+			0%,
+			100% {
+				border-color: transparent;
+			}
+
+			30% {
+				border-color: var(--hosts-dm-accent-2);
+				background: var(--hosts-dm-accent-soft);
+			}
+		}
+
+		.hosts-dm-dot {
+			flex: none;
+			width: 7px;
+			height: 7px;
+			border-radius: 50%;
+			background: var(--hosts-dm-ok);
+			box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.14);
+		}
+
+		.hosts-dm-row-main {
+			flex: 1;
+			min-width: 0;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+
+		.hosts-dm-domain {
+			font-family: inherit;
+			font-size: 13.5px;
+			font-weight: 500;
+			letter-spacing: 0.01em;
+			color: var(--text-primary);
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		.hosts-dm-badge {
+			flex: none;
+			height: 19px;
+			padding: 0 7px;
+			display: inline-flex;
+			align-items: center;
+			font-size: 10.5px;
+			font-weight: 700;
+			letter-spacing: 0.02em;
+			color: #fff;
+			background: linear-gradient(135deg, var(--hosts-dm-accent-1) 0, var(--hosts-dm-accent-2) 100%);
+			border-radius: 5px;
+		}
+
+		.hosts-dm-badge-alt {
+			color: var(--hosts-dm-info-fg);
+			background: var(--hosts-dm-info-bg);
+			font-weight: 600;
+		}
+
+		.hosts-dm-ops {
+			flex: none;
+			display: flex;
+			align-items: center;
+			gap: 6px;
+		}
+
+		.hosts-dm-act {
+			display: inline-flex;
+			align-items: center;
+			gap: 5px;
+			height: 32px;
+			padding: 0 11px;
+			font-family: inherit;
+			font-size: 12.5px;
+			font-weight: 600;
+			color: var(--text-secondary);
+			background: var(--bg-secondary);
+			border: 1px solid var(--border-color);
+			border-radius: 8px;
+			cursor: pointer;
+			white-space: nowrap;
+			transition: color 0.16s ease, background 0.16s ease, border-color 0.16s ease, filter 0.16s ease;
+		}
+
+		.hosts-dm-act svg {
+			width: 13px;
+			height: 13px;
+			flex: none;
+		}
+
+		.hosts-dm-act:hover {
+			border-color: var(--hosts-dm-line-strong);
+			color: var(--text-primary);
+		}
+
+		.hosts-dm-act-test {
+			color: var(--hosts-dm-info-fg);
+			background: var(--hosts-dm-info-bg);
+			border-color: transparent;
+		}
+
+		.hosts-dm-act-test:hover {
+			color: var(--hosts-dm-info-fg);
+			border-color: transparent;
+			filter: brightness(0.96);
+		}
+
+		.hosts-dm-act-icon {
+			width: 32px;
+			padding: 0;
+			justify-content: center;
+		}
+
+		.hosts-dm-act-del:hover {
+			color: var(--hosts-dm-danger);
+			border-color: var(--hosts-dm-danger);
+			background: var(--hosts-dm-danger-bg);
+		}
+
+		/* 两步删除的「已上膛」态：一次点击后变红，3 秒内二次点击才真删 */
+		.hosts-dm-act-del.is-armed {
+			color: #fff !important;
+			background: var(--hosts-dm-danger) !important;
+			border-color: var(--hosts-dm-danger) !important;
+			animation: hostsDmPulseArm 0.5s ease;
+		}
+
+		@keyframes hostsDmPulseArm {
+			0% {
+				transform: scale(1);
+			}
+
+			50% {
+				transform: scale(1.05);
+			}
+
+			100% {
+				transform: scale(1);
+			}
+		}
+
+		/* --- 空状态 --- */
+		.hosts-dm-empty {
+			display: none;
+			flex-direction: column;
+			align-items: center;
+			padding: 34px 20px 40px;
 			text-align: center;
 		}
 
-		.hosts-edit-container {
-			margin: 20px 0;
+		.hosts-dm-empty.show {
+			display: flex;
 		}
 
-		.hosts-edit-label {
-			display: block;
+		.hosts-dm-empty-art {
+			width: 52px;
+			height: 52px;
+			display: grid;
+			place-items: center;
+			margin-bottom: 14px;
+			color: var(--hosts-dm-text-3);
+			background: var(--input-bg);
+			border-radius: 14px;
+		}
+
+		.hosts-dm-empty-art svg {
+			width: 24px;
+			height: 24px;
+		}
+
+		.hosts-dm-empty-title {
 			font-size: 14px;
 			font-weight: 600;
-			color: #374151;
-			margin-bottom: 8px;
-			text-align: left;
+			margin: 0 0 6px;
+			color: var(--text-primary);
 		}
 
-		.hosts-edit-textarea {
-			width: 100%;
-			padding: 12px;
-			border: 2px solid #e5e7eb;
-			border-radius: 8px;
-			font-family: 'Monaco', 'Courier New', monospace;
-			font-size: 14px;
-			height: 200px;
-			background-color: #f9fafb;
-			color: #1f2937;
-			resize: vertical;
-			overflow-y: auto;
-			box-sizing: border-box;
+		.hosts-dm-empty-desc {
+			font-size: 12.5px;
+			color: var(--text-secondary);
+			margin: 0;
 			line-height: 1.6;
+			max-width: 340px;
 		}
 
-		.hosts-edit-textarea:focus {
-			outline: none;
-			border-color: #3b82f6;
-			box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-		}
-
-		.hosts-edit-hint {
-			font-size: 12px;
-			color: #9ca3af;
-			text-align: left;
-		}
-
-		.hosts-edit-footer {
+		/* --- 底部：只放「取消 / 确定」 --- */
+		.hosts-dm-foot {
+			flex: none;
 			display: flex;
-			justify-content: space-between;
 			align-items: center;
-			margin-top: 16px;
+			justify-content: flex-end;
+			gap: 8px;
+			padding: 12px 22px 16px;
+			border-top: 1px solid var(--border-color);
 		}
 
-		.hosts-edit-buttons {
-			display: flex;
-			gap: 10px;
+		/* --- 焦点环（键盘可见） --- */
+		.hosts-dm-close:focus-visible,
+		.hosts-dm-btn:focus-visible,
+		.hosts-dm-act:focus-visible {
+			outline: 2px solid var(--hosts-dm-accent-2);
+			outline-offset: 2px;
 		}
 
-		.btn-hosts-confirm {
-			background: linear-gradient(135deg, #3b82f6 0, #1d4ed8 100%);
-			color: #fff;
-			box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+		.hosts-dm-act:focus-visible {
+			outline-offset: 1px;
 		}
 
-		.btn-hosts-confirm:hover {
-			transform: translateY(-2px);
-			box-shadow: 0 6px 25px rgba(59, 130, 246, 0.5);
+		/* --- 窄屏（≤640px）：弹窗全宽，输入框独占一行，行操作折到第二行 --- */
+		@media (max-width: 640px) {
+			.modal.hosts-edit-modal {
+				width: calc(100vw - 20px);
+				max-width: 100%;
+				max-height: calc(100vh - 24px);
+				max-height: calc(100dvh - 24px);
+				border-radius: 16px;
+			}
+
+			.hosts-dm-head {
+				padding: 16px 16px 13px;
+				gap: 10px;
+			}
+
+			.hosts-dm-icon {
+				width: 34px;
+				height: 34px;
+				border-radius: 10px;
+			}
+
+			.hosts-dm-icon svg {
+				width: 18px;
+				height: 18px;
+			}
+
+			.hosts-dm-title {
+				font-size: 15.5px;
+			}
+
+			.hosts-dm-sub {
+				font-size: 11.5px;
+			}
+
+			/* 窄屏让位给标题，域名数量在列表头仍然可见 */
+			.hosts-dm-count {
+				display: none;
+			}
+
+			.hosts-dm-close {
+				width: 34px;
+				height: 34px;
+			}
+
+			.hosts-dm-add {
+				padding: 14px 16px 4px;
+			}
+
+			.hosts-dm-add-row {
+				flex-wrap: wrap;
+			}
+
+			.hosts-dm-field {
+				flex: 1 1 100%;
+				height: 46px;
+			}
+
+			.hosts-dm-add-btns {
+				flex: 1 1 100%;
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+			}
+
+			.hosts-dm-add-btns .hosts-dm-btn {
+				width: 100%;
+				height: 40px;
+				padding: 0 10px;
+				font-size: 13px;
+			}
+
+			/* 16px 避免 iOS 聚焦时自动放大页面 */
+			.hosts-dm-field input {
+				font-size: 16px;
+			}
+
+			.hosts-dm-list-wrap {
+				padding: 12px 16px 4px;
+			}
+
+			.hosts-dm-row {
+				flex-wrap: wrap;
+				padding: 10px 10px 10px 11px;
+				gap: 8px;
+			}
+
+			.hosts-dm-row-main {
+				flex: 1 1 auto;
+			}
+
+			.hosts-dm-domain {
+				font-size: 12.5px;
+			}
+
+			.hosts-dm-ops {
+				width: 100%;
+				justify-content: flex-end;
+				gap: 6px;
+				padding-top: 2px;
+			}
+
+			/* 触控目标放大到 36px */
+			.hosts-dm-act {
+				height: 36px;
+			}
+
+			.hosts-dm-act-icon {
+				width: 36px;
+			}
+
+			.hosts-dm-act-test .hosts-dm-act-label {
+				font-size: 12px;
+			}
+
+			.hosts-dm-foot {
+				padding: 12px 16px 16px;
+			}
+
+			.hosts-dm-foot > .hosts-dm-btn {
+				flex: 1;
+				height: 42px;
+				font-size: 13.5px;
+			}
 		}
 
-		.btn-hosts-cancel {
-			background: linear-gradient(135deg, #e5e7eb 0, #d1d5db 100%);
-			color: #374151;
+		/* --- 超窄屏（≤340px）：两个添加按钮纵向堆叠，阻断测试收成纯图标 --- */
+		@media (max-width: 340px) {
+			.hosts-dm-add-btns {
+				grid-template-columns: 1fr;
+			}
+
+			.hosts-dm-act-test .hosts-dm-act-label {
+				display: none;
+			}
+
+			.hosts-dm-act-test {
+				width: 36px;
+				padding: 0;
+				justify-content: center;
+			}
 		}
 
-		.btn-hosts-cancel:hover {
-			background: linear-gradient(135deg, #d1d5db 0, #b3b8be 100%);
+		/* 尊重系统「减少动态效果」偏好 */
+		@media (prefers-reduced-motion: reduce) {
+			.hosts-dm-row,
+			.hosts-dm-row.is-flash,
+			.hosts-dm-act-del.is-armed,
+			.hosts-dm-btn,
+			.hosts-dm-act,
+			.hosts-dm-close {
+				animation: none !important;
+				transition: none !important;
+			}
 		}
 
 		.form-group input[readonly].nodeHost-clickable {
@@ -14493,36 +15135,61 @@
 			color: #1f2937 !important;
 		}
 
-		html.dark-mode .hosts-edit-modal {
-			background: var(--bg-secondary);
-			color: var(--text-primary);
+		/* 节点域名管理弹窗：暗色令牌（只覆盖颜色，尺寸沿用浅色规则） */
+		html.dark-mode .modal.hosts-edit-modal {
+			--hosts-dm-accent-soft: rgba(250, 171, 65, 0.12);
+			--hosts-dm-text-3: #6b7280;
+			--hosts-dm-line-strong: #3a3e46;
+			--hosts-dm-row-bg: #1d2025;
+			--hosts-dm-row-hover: #22252b;
+			--hosts-dm-info-bg: rgba(99, 102, 241, 0.14);
+			--hosts-dm-info-fg: #a5b4fc;
+			--hosts-dm-danger: #f87171;
+			--hosts-dm-danger-bg: rgba(248, 113, 113, 0.12);
+			--hosts-dm-ok: #4ade80;
 		}
 
-		html.dark-mode .hosts-edit-modal-title {
-			color: var(--text-primary);
+		html.dark-mode .hosts-dm-count {
+			color: var(--hosts-dm-accent-1);
 		}
 
-		html.dark-mode .hosts-edit-label {
-			color: var(--text-primary);
+		html.dark-mode .hosts-dm-btn-outline {
+			color: var(--hosts-dm-accent-1);
+			border-color: rgba(250, 171, 65, 0.42);
 		}
 
-		html.dark-mode .hosts-edit-textarea {
+		html.dark-mode .hosts-dm-btn-outline:hover {
+			background: rgba(250, 171, 65, 0.12);
+			border-color: var(--hosts-dm-accent-1);
+		}
+
+		/* 禁用态：暗色下用深底 + 中性灰字，确保「不可点」的语义不丢 */
+		html.dark-mode .hosts-dm-btn-outline:disabled,
+		html.dark-mode .hosts-dm-btn-outline[disabled] {
+			color: #6b7280;
+			background: #1f2228;
+			border-color: #2c2f36;
+		}
+
+		html.dark-mode .hosts-dm-btn-outline:disabled:hover,
+		html.dark-mode .hosts-dm-btn-outline[disabled]:hover {
+			color: #6b7280;
+			background: #1f2228;
+			border-color: #2c2f36;
+		}
+
+		html.dark-mode .hosts-dm-field {
 			background: var(--input-bg);
-			color: var(--text-primary);
 			border-color: var(--input-border);
 		}
 
-		html.dark-mode .hosts-edit-hint {
-			color: #6b7280;
-		}
-
-		html.dark-mode .btn-hosts-cancel {
+		html.dark-mode .hosts-dm-act {
 			background: var(--input-bg);
-			color: var(--text-primary);
 		}
 
-		html.dark-mode .btn-hosts-cancel:hover {
-			background: var(--border-color);
+		html.dark-mode .hosts-dm-act-test {
+			background: var(--hosts-dm-info-bg);
+			border-color: transparent;
 		}
 
 		html.dark-mode .form-group input[readonly].nodeHost-clickable {
@@ -15012,8 +15679,7 @@
 			.reset-modal-buttons,
 			.skipverify-buttons,
 			.alpn-buttons,
-			.ech-buttons,
-			.hosts-edit-buttons {
+			.ech-buttons {
 				gap: 8px !important;
 			}
 
@@ -15164,8 +15830,7 @@
 			}
 
 			.api-form-group,
-			.api-results-container,
-			.hosts-edit-container {
+			.api-results-container {
 				margin-bottom: 14px;
 			}
 
@@ -15192,8 +15857,7 @@
 				font-size: 13px;
 			}
 
-			.api-results-textarea,
-			.hosts-edit-textarea {
+			.api-results-textarea {
 				height: 160px;
 				padding: 9px;
 				font-size: 12px;
@@ -15447,8 +16111,7 @@
 			.reset-modal-buttons,
 			.skipverify-buttons,
 			.alpn-buttons,
-			.ech-buttons,
-			.hosts-edit-footer {
+			.ech-buttons {
 				flex-wrap: wrap;
 				gap: 6px;
 			}
@@ -15456,9 +16119,7 @@
 			.reset-modal-buttons .btn,
 			.skipverify-buttons .btn,
 			.alpn-buttons .btn,
-			.ech-buttons .btn,
-			.hosts-edit-buttons,
-			.hosts-edit-buttons .btn {
+			.ech-buttons .btn {
 				flex: 1 1 100%;
 				width: 100%;
 			}
@@ -26498,23 +27159,89 @@
 		</div>
 	</div>
 
-	<!-- HOSTS 编辑模态框 -->
-	<div class="modal-overlay" id="hostsEditModal">
-		<div class="modal hosts-edit-modal" onclick="event.stopPropagation()">
-			<button type="button" class="modal-close" onclick="closeHostsEditModal()">×</button>
-			<h2 class="hosts-edit-modal-title">✏️ 编辑节点 自定义域名 列表</h2>
-
-			<div class="hosts-edit-container">
-				<label class="hosts-edit-label">自定义域名列表:</label>
-				<textarea id="hostsEditTextarea" class="hosts-edit-textarea" placeholder="每行输入一个域名"></textarea>
+	<!-- HOSTS 编辑模态框（节点域名管理） -->
+	<div class="modal-overlay" id="hostsEditModal" onclick="closeHostsEditModal(event)">
+		<div class="modal hosts-edit-modal" id="hostsEditDialog" role="dialog" aria-modal="true"
+			aria-labelledby="hostsEditModalTitle" onclick="event.stopPropagation()">
+			<!-- 头部：地球图标 + 标题 + 域名计数 + 关闭 -->
+			<div class="hosts-dm-head">
+				<div class="hosts-dm-icon" aria-hidden="true">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+						stroke-linejoin="round">
+						<circle cx="12" cy="12" r="9" />
+						<path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />
+					</svg>
+				</div>
+				<div class="hosts-dm-head-main">
+					<h2 class="hosts-dm-title" id="hostsEditModalTitle">节点域名管理</h2>
+					<p class="hosts-dm-sub">为当前面板维护自定义域名 · 支持单条删除与阻断测试</p>
+				</div>
+				<span class="hosts-dm-count" id="hostsEditCount">0 个域名</span>
+				<button type="button" class="hosts-dm-close" aria-label="关闭弹窗" title="关闭弹窗"
+					onclick="closeHostsEditModal()">×</button>
 			</div>
 
-			<div class="hosts-edit-footer">
-				<div class="hosts-edit-hint">💡 一行一个节点域名，无需添加逗号</div>
-				<div class="hosts-edit-buttons">
-					<button type="button" class="btn btn-hosts-cancel" onclick="closeHostsEditModal()">取消</button>
-					<button type="button" class="btn btn-hosts-confirm" onclick="confirmHostsEdit()">确定</button>
+			<!-- 添加区：输入框占位符直接回显当前面板域名 -->
+			<div class="hosts-dm-add">
+				<div class="hosts-dm-add-row">
+					<div class="hosts-dm-field" id="hostsEditField">
+						<span class="hosts-dm-prefix">https://</span>
+						<input type="text" id="hostsEditInput" autocomplete="off" spellcheck="false"
+							aria-label="输入要添加的节点域名">
+					</div>
+					<div class="hosts-dm-add-btns">
+						<button type="button" class="hosts-dm-btn hosts-dm-btn-primary" onclick="hostsEditAddDomain()">
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+								stroke-linecap="round">
+								<path d="M12 5v14M5 12h14" />
+							</svg>
+							添加节点域名
+						</button>
+						<button type="button" class="hosts-dm-btn hosts-dm-btn-outline" id="hostsEditAddPanelBtn"
+							onclick="hostsEditAddPanelDomain()">
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+								stroke-linecap="round">
+								<path d="M12 5v14M5 12h14" />
+							</svg>
+							添加面板域名
+						</button>
+					</div>
 				</div>
+				<p class="hosts-dm-add-error" id="hostsEditError" role="alert">
+					<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"
+						stroke-linecap="round">
+						<circle cx="12" cy="12" r="9" />
+						<path d="M12 8v5M12 16.5v.01" />
+					</svg>
+					<span id="hostsEditErrorText"></span>
+				</p>
+			</div>
+
+			<!-- 列表区：一行一域名，行内可直接阻断测试 / 复制 / 两步删除 -->
+			<div class="hosts-dm-list-wrap">
+				<div class="hosts-dm-list-head">
+					<span class="lh-name" id="hostsEditListHeadName">节点域名</span>
+					<span class="lh-ops">操作</span>
+				</div>
+				<ul class="hosts-dm-list" id="hostsEditList"></ul>
+
+				<div class="hosts-dm-empty" id="hostsEditEmpty">
+					<div class="hosts-dm-empty-art" aria-hidden="true">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+							stroke-linecap="round" stroke-linejoin="round">
+							<rect x="3" y="4" width="18" height="16" rx="2" />
+							<path d="M3 10h18M8 15h3" />
+						</svg>
+					</div>
+					<p class="hosts-dm-empty-title">还没有自定义域名</p>
+					<p class="hosts-dm-empty-desc">在上方输入框填入域名后点击「添加节点域名」；也可点「添加面板域名」一键加入当前面板域名，至少保留一条。</p>
+				</div>
+			</div>
+
+			<!-- 底部：只保留「取消 / 确定」，不设批量清空入口 -->
+			<div class="hosts-dm-foot">
+				<button type="button" class="hosts-dm-btn hosts-dm-btn-ghost" onclick="closeHostsEditModal()">取消</button>
+				<button type="button" class="hosts-dm-btn hosts-dm-btn-primary" onclick="confirmHostsEdit()">确定</button>
 			</div>
 		</div>
 	</div>
@@ -32938,65 +33665,494 @@
 			showToast('已填入默认参数，点击「保存」后才会生效', 'info');
 		}
 
-		// HOSTS 编辑模态框相关函数
-		function openHostsEditModal(event) {
-			if (event) event.stopPropagation();
-			const modal = document.getElementById('hostsEditModal');
-			const textarea = document.getElementById('hostsEditTextarea');
+		// ============ HOSTS 编辑模态框（节点域名管理）相关函数 ============
+		// 数据契约保持不变：始终读写 currentConfig.HOSTS（字符串数组），#nodeHost 仍用「、」拼接显示。
+		// 本弹窗只改内存里的 currentConfig，真正落盘仍由页面「保存配置」完成，所以主按钮文案是「确定」。
+		// 这些函数被 HTML 的 inline onclick 调用，必须是全局函数，不能包进 IIFE / 模块。
+		let hostsEditDomains = [];        // 本次编辑的域名快照，取消或关闭即丢弃
+		let hostsEditArmedIndex = -1;     // 已进入「确认删除」态的行下标，-1 表示无
+		let hostsEditArmTimer = null;     // 3 秒后自动退回「删除」的计时器
+		let hostsEditTriggerEl = null;    // 打开弹窗的元素，关闭后把焦点还回去
+		let hostsEditBound = false;       // 事件委托只绑定一次
 
-			// 将 HOSTS 数组内容填入文本框，每行一个
-			if (currentConfig.HOSTS && Array.isArray(currentConfig.HOSTS)) {
-				textarea.value = currentConfig.HOSTS.join('\n');
-			} else {
-				textarea.value = '';
+		/**
+		 * 当前面板域名：只取 hostname（不含端口），统一小写。
+		 * file:// 之类取不到 hostname 的环境返回空字符串，此时所有行都只能标「并用」。
+		 * @return {string}
+		 */
+		function hostsEditGetCurrentHost() {
+			return (window.location.hostname || '').toLowerCase();
+		}
+
+		/** getElementById 的简写，减少重复噪音 */
+		function hostsEditEl(id) {
+			return document.getElementById(id);
+		}
+
+		/**
+		 * 校验清洗后的域名是否合法（已小写、无协议/路径/端口）。
+		 * 规则：至少两段；每段 1-63 字符，只允许 a-z0-9-，首尾不能是连字符；总长 ≤ 253。
+		 * 说明：这里刻意用「分段拆开校验」而不是带 (?<!-) 负向后行断言的正则 ——
+		 * iOS Safari 16.4 之前遇到后行断言会在解析期直接抛 SyntaxError，整段脚本都会挂掉。
+		 * @param {string} domain 已清洗的域名
+		 * @return {boolean}
+		 */
+		function isValidDomain(domain) {
+			if (!domain || domain.length > 253) return false;
+
+			const labels = domain.split('.');
+			if (labels.length < 2) return false;
+
+			for (let i = 0; i < labels.length; i += 1) {
+				const label = labels[i];
+				if (!label || label.length > 63) return false;
+				if (!/^[a-z0-9-]+$/.test(label)) return false;
+				if (label.charAt(0) === '-' || label.charAt(label.length - 1) === '-') return false;
 			}
 
-			modal.classList.add('show');
-			textarea.focus();
+			return true;
 		}
 
-		function closeHostsEditModal(event) {
-			if (event && event.target !== event.currentTarget) return;
-			const modal = document.getElementById('hostsEditModal');
-			modal.classList.remove('show');
+		/** 输入行报错：输入框红边 + 行内红字（容器带 role="alert"，读屏会播报） */
+		function hostsEditShowError(message) {
+			const field = hostsEditEl('hostsEditField');
+			const errorBox = hostsEditEl('hostsEditError');
+			const errorText = hostsEditEl('hostsEditErrorText');
+			if (!field || !errorBox || !errorText) return;
+
+			field.classList.add('is-error');
+			errorText.textContent = message;
+			errorBox.classList.add('show');
 		}
 
-		function confirmHostsEdit() {
-			const textarea = document.getElementById('hostsEditTextarea');
-			const nodeHostInput = document.getElementById('nodeHost');
+		/** 清掉输入行报错（用户重新输入、或操作成功时调用） */
+		function hostsEditClearError() {
+			const field = hostsEditEl('hostsEditField');
+			const errorBox = hostsEditEl('hostsEditError');
+			if (field) field.classList.remove('is-error');
+			if (errorBox) errorBox.classList.remove('show');
+		}
 
-			// 将文本框内容按 逗号、中文逗号 和 换行 分割成数组
-			const text = textarea.value;
-			// 使用正则表达式，将 , 、， 和 \n 都作为分隔符
-			const items = text.split(/[ ,，。\n]+/)
-				.map(item => cleanHostDomain(item.trim()))
-				.filter(item => item.length > 0);
+		// 行内操作图标（内联 SVG，避免额外请求；配色由 CSS currentColor 控制）
+		const HOSTS_DM_ICON_TEST = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.5L5.2 18a2 2 0 0 0 1.7 3h10.2a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7.5 15h9"/></svg>';
+		const HOSTS_DM_ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>';
+		const HOSTS_DM_ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/></svg>';
 
-			if (items.length === 0) {
-				showToast('请至少输入一个域名', 'error');
+		/**
+		 * 造一行域名：绿色状态点 + 等宽域名 + 面板/并用徽标 + 三个行内操作。
+		 * @param {string} domain 已清洗的域名
+		 * @param {number} index 在 hostsEditDomains 里的下标
+		 * @param {boolean} isCurrent 是否为当前浏览器访问的域名
+		 * @return {HTMLLIElement}
+		 */
+		function hostsEditBuildRow(domain, index, isCurrent) {
+			const row = document.createElement('li');
+			row.className = 'hosts-dm-row' + (isCurrent ? ' is-current' : '');
+			row.setAttribute('data-host-index', String(index));
+
+			const badge = isCurrent
+				? '<span class="hosts-dm-badge">面板</span>'
+				: '<span class="hosts-dm-badge hosts-dm-badge-alt">并用</span>';
+
+			// 域名已过 isValidDomain，只含 a-z0-9- 和点，拼进 innerHTML 不构成注入风险
+			row.innerHTML =
+				'<span class="hosts-dm-dot" aria-hidden="true"></span>' +
+				'<div class="hosts-dm-row-main">' +
+				'<code class="hosts-dm-domain" title="' + domain + '">' + domain + '</code>' +
+				badge +
+				'</div>' +
+				'<div class="hosts-dm-ops">' +
+				'<button type="button" class="hosts-dm-act hosts-dm-act-test" data-host-action="test"' +
+				' aria-label="阻断测试 ' + domain + '" title="在新标签页打开 itdog 阻断测试">' +
+				HOSTS_DM_ICON_TEST + '<span class="hosts-dm-act-label">阻断测试</span></button>' +
+				'<button type="button" class="hosts-dm-act hosts-dm-act-icon" data-host-action="copy"' +
+				' aria-label="复制域名 ' + domain + '" title="复制域名">' +
+				HOSTS_DM_ICON_COPY + '</button>' +
+				'<button type="button" class="hosts-dm-act hosts-dm-act-del" data-host-action="delete"' +
+				' aria-label="删除域名 ' + domain + '" title="删除需点击两次确认：第一次变红「确认删除」，3 秒内再点一次才真正删除">' +
+				HOSTS_DM_ICON_TRASH + '<span class="hosts-dm-act-label">删除</span></button>' +
+				'</div>';
+
+			return row;
+		}
+
+		/** 重渲染列表 / 计数 / 空状态 / 「添加面板域名」禁用态 / 列表头提示 */
+		function hostsEditRender() {
+			const list = hostsEditEl('hostsEditList');
+			const empty = hostsEditEl('hostsEditEmpty');
+			const count = hostsEditEl('hostsEditCount');
+			const headName = hostsEditEl('hostsEditListHeadName');
+			const addPanelBtn = hostsEditEl('hostsEditAddPanelBtn');
+			if (!list) return;
+
+			const currentHost = hostsEditGetCurrentHost();
+			const total = hostsEditDomains.length;
+			let matchedCount = 0;
+
+			list.innerHTML = '';
+			hostsEditDomains.forEach(function (domain, index) {
+				const isCurrent = domain === currentHost;
+				if (isCurrent) matchedCount += 1;
+				list.appendChild(hostsEditBuildRow(domain, index, isCurrent));
+			});
+
+			if (count) count.textContent = total + ' 个域名';
+			if (empty) empty.classList.toggle('show', total === 0);
+
+			// 当前访问域名不在列表里时不打扰用户，只在列表头标注一句
+			if (headName) {
+				headName.textContent = (total > 0 && matchedCount === 0) ? '域名（当前访问域名未在列表中）' : '域名';
+			}
+
+			// 当前面板域名已在列表中（或环境取不到 hostname）→ 置灰并改 title，删掉该行后随即恢复可点
+			if (addPanelBtn) {
+				const alreadyAdded = hostsEditDomains.indexOf(currentHost) !== -1;
+				const unavailable = alreadyAdded || !currentHost;
+				addPanelBtn.disabled = unavailable;
+				addPanelBtn.title = alreadyAdded
+					? '当前面板域名已在列表中'
+					: ('一键添加当前面板域名 ' + (currentHost || '（当前环境取不到 hostname）'));
+			}
+		}
+
+		/** 让某一行闪一次橙色边框（重复域名 / 新增成功时给的位置反馈） */
+		function hostsEditHighlight(index) {
+			const list = hostsEditEl('hostsEditList');
+			if (!list) return;
+
+			const row = list.querySelector('[data-host-index="' + index + '"]');
+			if (!row) return;
+
+			row.classList.remove('is-flash');
+			// 强制回流一次，保证同一条重复触发时动画能重新播放
+			void row.offsetWidth;
+			row.classList.add('is-flash');
+			window.setTimeout(function () {
+				row.classList.remove('is-flash');
+			}, 720);
+		}
+
+		/** 取消所有「确认删除」待定态（超时、点了别处、关闭弹窗都会调用） */
+		function hostsEditDisarmAll() {
+			hostsEditArmedIndex = -1;
+
+			if (hostsEditArmTimer) {
+				window.clearTimeout(hostsEditArmTimer);
+				hostsEditArmTimer = null;
+			}
+
+			const list = hostsEditEl('hostsEditList');
+			if (!list) return;
+
+			list.querySelectorAll('.hosts-dm-act-del.is-armed').forEach(function (btn) {
+				btn.classList.remove('is-armed');
+				const label = btn.querySelector('.hosts-dm-act-label');
+				if (label) label.textContent = '删除';
+			});
+		}
+
+		/**
+		 * 统一入库入口：手输与「添加面板域名」都走这里，保证清洗后去重口径一致。
+		 * @param {string} domain 已清洗并小写的域名
+		 * @param {{successPrefix?: string, duplicateMessage?: string}} [options] 提示文案定制
+		 * @return {boolean} 是否真的新增了一条
+		 */
+		function hostsEditCommitDomain(domain, options) {
+			const opts = options || {};
+			const existIndex = hostsEditDomains.indexOf(domain);
+
+			if (existIndex !== -1) {
+				hostsEditClearError();
+				hostsEditHighlight(existIndex);
+				showToast(opts.duplicateMessage || '该域名已在列表中', 'error');
+				return false;
+			}
+
+			hostsEditClearError();
+			hostsEditDomains.push(domain);
+			hostsEditRender();
+			hostsEditHighlight(hostsEditDomains.length - 1);
+			showToast((opts.successPrefix || '已添加 ') + domain, 'success');
+			return true;
+		}
+
+		/** 「添加节点域名」：清洗 → 校验 → 去重入库；成功后清空输入并保持聚焦 */
+		function hostsEditAddDomain() {
+			const input = hostsEditEl('hostsEditInput');
+			if (!input) return;
+
+			const raw = (input.value || '').trim();
+			if (!raw) {
+				hostsEditShowError('请输入域名，例如 test.cmliussss.cc.cd');
+				input.focus();
 				return;
 			}
 
-			// 更新 currentConfig.HOSTS 数组
-			currentConfig.HOSTS = items;
+			const domain = cleanHostDomain(raw);
+			if (!isValidDomain(domain)) {
+				hostsEditShowError('域名格式不正确：' + domain);
+				input.focus();
+				return;
+			}
 
-			// 更新输入框显示（用逗号连接）
-			nodeHostInput.value = items.join('、');
-
-			// 关闭模态框
-			closeHostsEditModal();
-
-			// 标记配置已修改
-			markModified('config');
-
-			showToast('域名列表已更新，请保存配置', 'success');
+			if (hostsEditCommitDomain(domain)) {
+				input.value = '';
+			}
+			input.focus();
 		}
 
-		// 清理域名格式：去掉协议、路径、端口号，只保留纯域名
+		/** 「添加面板域名」：一键把当前 hostname 加入列表 */
+		function hostsEditAddPanelDomain() {
+			const currentHost = hostsEditGetCurrentHost();
+
+			if (!currentHost) {
+				showToast('当前环境取不到面板域名，请手动输入', 'error');
+				return;
+			}
+
+			if (!isValidDomain(currentHost)) {
+				showToast('当前面板域名不是合法域名，无法一键添加：' + currentHost, 'error');
+				return;
+			}
+
+			hostsEditCommitDomain(currentHost, {
+				successPrefix: '已添加当前面板域名 ',
+				duplicateMessage: '当前面板域名已在列表中'
+			});
+		}
+
+		/** 复制域名（仅图标按钮）；剪贴板不可用时降级提示手动复制 */
+		function hostsEditCopyDomain(domain) {
+			if (!domain) return;
+
+			if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+				navigator.clipboard.writeText(domain).then(function () {
+					showToast('已复制：' + domain, 'success');
+				}).catch(function () {
+					showToast('复制失败，请手动选中域名复制：' + domain, 'error');
+				});
+				return;
+			}
+
+			showToast('当前浏览器不支持自动复制，请手动选中域名复制：' + domain, 'error');
+		}
+
+		/**
+		 * 阻断测试：按 itdog 的 URL 规则拼链接并在新标签页打开。
+		 * 形如 https://www.itdog.cn/http/https%3A%2F%2Ftest.example.com
+		 * @param {string} domain 待测试域名
+		 */
+		function openBlockingTest(domain) {
+			const clean = cleanHostDomain(domain);
+			if (!clean) {
+				showToast('域名为空，无法发起阻断测试', 'error');
+				return;
+			}
+
+			const targetUrl = 'https://www.itdog.cn/http/' + encodeURIComponent('https://' + clean);
+			window.open(targetUrl, '_blank', 'noopener');
+			showToast('已在新标签页打开阻断测试：' + clean, 'success');
+		}
+
+		/**
+		 * 行内删除：一次点击进入「确认删除」（红色 + 3 秒倒计时），二次点击才真删。
+		 * @param {number} index 行下标
+		 * @param {HTMLElement} btn 被点的删除按钮
+		 */
+		function hostsEditHandleDeleteClick(index, btn) {
+			const domain = hostsEditDomains[index];
+			if (!domain) return;
+
+			if (hostsEditArmedIndex !== index) {
+				hostsEditDisarmAll();
+				hostsEditArmedIndex = index;
+				btn.classList.add('is-armed');
+
+				const label = btn.querySelector('.hosts-dm-act-label');
+				if (label) label.textContent = '确认删除';
+
+				hostsEditArmTimer = window.setTimeout(function () {
+					hostsEditDisarmAll();
+				}, 3000);
+				return;
+			}
+
+			hostsEditDisarmAll();
+			hostsEditDomains.splice(index, 1);
+			hostsEditRender();
+			showToast('已删除 ' + domain + '，点「确定」后才会写回配置', 'success');
+		}
+
+		/** 列表点击委托：阻断测试 / 复制 / 删除 */
+		function hostsEditOnListClick(event) {
+			const target = event.target;
+			const btn = (target && typeof target.closest === 'function') ? target.closest('[data-host-action]') : null;
+			if (!btn) return;
+
+			const row = btn.closest('[data-host-index]');
+			if (!row) return;
+
+			const index = Number(row.getAttribute('data-host-index'));
+			if (isNaN(index)) return;
+
+			const domain = hostsEditDomains[index];
+			if (!domain) return;
+
+			const action = btn.getAttribute('data-host-action');
+			if (action === 'test') {
+				openBlockingTest(domain);
+				return;
+			}
+			if (action === 'copy') {
+				hostsEditCopyDomain(domain);
+				return;
+			}
+			if (action === 'delete') {
+				hostsEditHandleDeleteClick(index, btn);
+			}
+		}
+
+		/** 点弹窗里别处 → 取消「确认删除」待定态 */
+		function hostsEditOnDialogClick(event) {
+			if (hostsEditArmedIndex === -1) return;
+
+			const target = event.target;
+			if (target && typeof target.closest === 'function' && target.closest('.hosts-dm-act-del.is-armed')) return;
+
+			hostsEditDisarmAll();
+		}
+
+		/** 输入框回车等价于点「添加节点域名」 */
+		function hostsEditOnInputKeydown(event) {
+			if (!event || event.key !== 'Enter') return;
+			event.preventDefault();
+			hostsEditAddDomain();
+		}
+
+		/** 弹窗打开期间 Esc 关闭并丢弃本次编辑 */
+		function hostsEditOnDocumentKeydown(event) {
+			if (!event || event.key !== 'Escape') return;
+
+			const modal = hostsEditEl('hostsEditModal');
+			if (!modal || !modal.classList.contains('show')) return;
+
+			closeHostsEditModal();
+		}
+
+		/** 事件委托只绑定一次（列表点击、弹窗内其它点击、输入框回车与输入清错） */
+		function hostsEditBindEventsOnce() {
+			if (hostsEditBound) return;
+
+			const dialog = hostsEditEl('hostsEditDialog');
+			const list = hostsEditEl('hostsEditList');
+			const input = hostsEditEl('hostsEditInput');
+			const field = hostsEditEl('hostsEditField');
+			if (!dialog || !list || !input) return;
+
+			list.addEventListener('click', hostsEditOnListClick);
+			dialog.addEventListener('click', hostsEditOnDialogClick);
+			input.addEventListener('keydown', hostsEditOnInputKeydown);
+			input.addEventListener('input', function () {
+				if (field && field.classList.contains('is-error')) hostsEditClearError();
+			});
+
+			hostsEditBound = true;
+		}
+
+		/** 关闭后把焦点还给触发元素，键盘操作不丢位置 */
+		function hostsEditRestoreFocus() {
+			const target = hostsEditTriggerEl;
+			hostsEditTriggerEl = null;
+			if (!target || typeof target.focus !== 'function') return;
+
+			try {
+				target.focus({ preventScroll: true });
+			} catch (error) {
+				target.focus();
+			}
+		}
+
+		function openHostsEditModal(event) {
+			if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
+
+			const modal = hostsEditEl('hostsEditModal');
+			const input = hostsEditEl('hostsEditInput');
+			if (!modal || !input) return;
+
+			hostsEditBindEventsOnce();
+
+			hostsEditTriggerEl = (event && event.currentTarget) ? event.currentTarget : hostsEditEl('nodeHost');
+
+			// 每次打开都从 currentConfig.HOSTS 重新拷贝快照：取消/关闭直接丢弃，不需要回滚逻辑
+			const sourceHosts = Array.isArray(currentConfig.HOSTS) ? currentConfig.HOSTS : [];
+			hostsEditDomains = [];
+			sourceHosts.forEach(function (item) {
+				const domain = cleanHostDomain(item);
+				if (domain && hostsEditDomains.indexOf(domain) === -1) hostsEditDomains.push(domain);
+			});
+
+			const currentHost = hostsEditGetCurrentHost();
+			input.value = '';
+			// 占位符直接回显当前面板域名；取不到（file:// 等）时给个示例，避免输入框空得没有提示
+			input.placeholder = currentHost || 'example.com';
+			input.title = '当前面板域名：' + (currentHost || '当前环境取不到 hostname');
+
+			hostsEditClearError();
+			hostsEditDisarmAll();
+			hostsEditRender();
+
+			modal.classList.add('show');
+			document.addEventListener('keydown', hostsEditOnDocumentKeydown);
+			input.focus();
+		}
+
+		function closeHostsEditModal(event) {
+			// 只有点在遮罩本身才关闭（点在弹窗内部不算）；× / 取消 / Esc 不带 event 或 event 为空，直接关
+			if (event && event.target !== event.currentTarget) return;
+
+			const modal = hostsEditEl('hostsEditModal');
+			if (!modal) return;
+
+			modal.classList.remove('show');
+			document.removeEventListener('keydown', hostsEditOnDocumentKeydown);
+
+			hostsEditDisarmAll();
+			hostsEditClearError();
+
+			// 丢弃本次编辑：下次打开会重新从 currentConfig.HOSTS 拷贝快照
+			hostsEditDomains = [];
+
+			hostsEditRestoreFocus();
+		}
+
+		function confirmHostsEdit() {
+			const nodeHostInput = hostsEditEl('nodeHost');
+
+			// HOSTS 必须至少保留一条：空列表不允许落库，直接拦在弹窗里并提示
+			if (!Array.isArray(hostsEditDomains) || hostsEditDomains.length === 0) {
+				showToast('请至少保留一个节点域名', 'error');
+				return;
+			}
+
+			// 只改内存里的配置，落盘交给页面「保存配置」
+			currentConfig.HOSTS = hostsEditDomains.slice();
+
+			if (nodeHostInput) {
+				nodeHostInput.value = currentConfig.HOSTS.join('、');
+			}
+
+			markModified('config');
+
+			showToast('域名列表已更新，请点页面「保存配置」写回', 'success');
+			closeHostsEditModal();
+		}
+
+		// 清理域名格式：去掉协议、路径、端口、query/hash 和结尾的点，最后 trim + 小写
+		// 例：'HTTPS://Test.com./a?x=1#h' → 'test.com'
 		function cleanHostDomain(input) {
 			if (!input) return '';
 
-			let domain = input;
+			let domain = String(input).trim();
 
 			// 去掉协议前缀 (http:// 或 https://)
 			domain = domain.replace(/^https?:\/\//i, '');
@@ -33010,7 +34166,13 @@
 			// 去掉端口号（: 及之后的数字）
 			domain = domain.replace(/:\d+$/, '');
 
-			return domain.trim();
+			// 去掉 query / hash 残留（路径剥掉后仍可能留着 ?a=1 或 #tag）
+			domain = domain.replace(/[?#].*$/, '');
+
+			// 去掉结尾的点：test.com. 与 test.com 视为同一条
+			domain = domain.replace(/\.+$/, '');
+
+			return domain.trim().toLowerCase();
 		}
 
 		async function saveSub() {

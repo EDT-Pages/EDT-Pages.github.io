@@ -27818,7 +27818,7 @@
 			</span>
 		</button>
 
-		<!-- 菜单放在按钮之后：Tab 顺序才和视觉顺序一致（按钮 → 条目1 → 条目2）。
+		<!-- 菜单放在按钮之后：Tab 顺序才和视觉顺序一致（按钮 → 条目1 → 条目2 → 条目3）。
 		     它本身是 position:absolute 且贴按钮顶部，DOM 顺序不影响渲染位置 -->
 		<div class="nw-fab-menu" id="helpFabMenu">
 			<button type="button" class="nw-fab-item" id="helpWizardEntry" aria-disabled="true">
@@ -27851,6 +27851,22 @@
 				<span class="nw-fab-item-txt">
 					<b>常见问题汇总</b>
 					<span id="helpFaqEntrySub">正在加载…</span>
+				</span>
+				<span class="nw-fab-item-arrow" aria-hidden="true">
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+						<path d="M9 6l6 6-6 6"></path>
+					</svg>
+				</span>
+			</button>
+			<button type="button" class="nw-fab-item" id="helpHostsEntry" aria-disabled="false">
+				<span class="nw-fab-item-ic" aria-hidden="true">
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+						<path d="M3 12h4.2l2.1-5.6 3.4 11.2 2.1-5.6H21"></path>
+					</svg>
+				</span>
+				<span class="nw-fab-item-txt">
+					<b>节点阻断测试</b>
+					<span>打开节点域名管理</span>
 				</span>
 				<span class="nw-fab-item-arrow" aria-hidden="true">
 					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
@@ -43859,6 +43875,12 @@
 			openFaq();
 		}
 
+		// 节点阻断测试：不依赖向导 / FAQ 数据加载状态，点击直接打开「节点域名管理」弹窗
+		function handleHelpHostsEntry() {
+			closeHelpMenu();
+			openHostsEditModal();
+		}
+
 		function bindHelpEntries() {
 			if (helpEntriesBound) return;
 			helpEntriesBound = true;
@@ -43867,6 +43889,8 @@
 			if (wizardEntry) wizardEntry.addEventListener('click', handleHelpWizardEntry);
 			const faqEntry = document.getElementById('helpFaqEntry');
 			if (faqEntry) faqEntry.addEventListener('click', handleHelpFaqEntry);
+			const hostsEntry = document.getElementById('helpHostsEntry');
+			if (hostsEntry) hostsEntry.addEventListener('click', handleHelpHostsEntry);
 
 			// 点入口之外的地方收起菜单（只绑一次；wrap 内部的点击一律放过）
 			if (!helpOutsideClickBound) {

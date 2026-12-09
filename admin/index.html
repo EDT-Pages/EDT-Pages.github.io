@@ -34146,6 +34146,9 @@
 		/**
 		 * 校验清洗后的域名是否合法（已小写、无协议/路径/端口）。
 		 * 规则：至少两段；每段 1-63 字符，只允许 a-z0-9-，首尾不能是连字符；总长 ≤ 253。
+		 * 通配符：只允许出现在最左段（labels[0]）的段首，且每段最多一个 *；
+		 * 形如 *.test.com（裸通配符段）与 *test.com（段首前缀通配符）均视为合法，
+		 * 与后端 HOSTS 匹配支持的两种写法保持一致；* 出现在其它段或段中一律不合法。
 		 * 说明：这里刻意用「分段拆开校验」而不是带 (?<!-) 负向后行断言的正则 ——
 		 * iOS Safari 16.4 之前遇到后行断言会在解析期直接抛 SyntaxError，整段脚本都会挂掉。
 		 * @param {string} domain 已清洗的域名
@@ -34158,7 +34161,17 @@
 			if (labels.length < 2) return false;
 
 			for (let i = 0; i < labels.length; i += 1) {
-				const label = labels[i];
+				let label = labels[i];
+
+				// 通配符只在最左段段首、且每段最多一个；先剥掉这个 *，剩下的继续走原规则校验
+				if (label.indexOf('*') !== -1) {
+					if (i !== 0 || label.charAt(0) !== '*') return false;
+					label = label.substring(1);
+					if (label.indexOf('*') !== -1) return false;
+					// 裸通配符段（* 单独成段，如 *.test.com）：本段直接放行
+					if (!label) continue;
+				}
+
 				if (!label || label.length > 63) return false;
 				if (!/^[a-z0-9-]+$/.test(label)) return false;
 				if (label.charAt(0) === '-' || label.charAt(label.length - 1) === '-') return false;
@@ -34492,6 +34505,8 @@
 		/**
 		 * 阻断测试：按 itdog 的 URL 规则拼链接并在新标签页打开。
 		 * 形如 https://www.itdog.cn/http/https%3A%2F%2Ftest.example.com
+		 * 通配符域名（如 *.test.example.com）在跳转前会把「*」全部替换为字面量 cf，
+		 * 因为 itdog 只能测具体主机名，带「*」的域名没有意义。
 		 * @param {string} domain 待测试域名
 		 */
 		function openBlockingTest(domain) {
@@ -34501,9 +34516,12 @@
 				return;
 			}
 
-			const targetUrl = 'https://www.itdog.cn/http/' + encodeURIComponent('https://' + clean);
+			// itdog 只能测具体主机名：HOSTS 里的通配符「*」统一换成 cf 再送去测试
+			const testedHost = clean.replace(/\*/g, 'cf');
+
+			const targetUrl = 'https://www.itdog.cn/http/' + encodeURIComponent('https://' + testedHost);
 			window.open(targetUrl, '_blank', 'noopener');
-			showToast('已在新标签页打开阻断测试：' + clean, 'success');
+			showToast('已在新标签页打开阻断测试：' + testedHost, 'success');
 		}
 
 		/**

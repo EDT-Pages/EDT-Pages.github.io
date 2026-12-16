@@ -17755,7 +17755,7 @@
 			display: block
 		}
 
-		/* ---------- 展开后的两条去路（绝对定位在按钮上方，不占布局） ---------- */
+		/* ---------- 展开后的四条去路（绝对定位在按钮上方，不占布局） ---------- */
 
 		/* 显隐做在容器上，条目只做位移：这样即使过渡被浏览器禁用，条目也不会停在 opacity:0 */
 		.nw-fab-menu {
@@ -17799,6 +17799,15 @@
 
 		.nw-fabwrap.is-open .nw-fab-item:nth-child(2) {
 			animation: nwItemIn .26s cubic-bezier(.22, 1, .36, 1) both .06s
+		}
+
+		.nw-fabwrap.is-open .nw-fab-item:nth-child(3) {
+			animation: nwItemIn .26s cubic-bezier(.22, 1, .36, 1) both .10s
+		}
+
+		/* 外链条目排在最后（中间隔着 .nw-fab-divider，:nth-child 序号会跳位），改用类名定位，延迟固定 .14s */
+		.nw-fabwrap.is-open .nw-fab-item--ext {
+			animation: nwItemIn .26s cubic-bezier(.22, 1, .36, 1) both .14s
 		}
 
 		@keyframes nwItemIn {
@@ -17895,6 +17904,32 @@
 			width: 14px;
 			height: 14px;
 			stroke-width: 2.2
+		}
+
+		/* 分隔线：把「站内弹窗」和「站外跳转」两类去路隔开（作为 grid 子项参与换行，不参与错峰动画） */
+		.nw-fab-divider {
+			height: 1px;
+			margin: 1px 6px;
+			background: var(--hc-line-2);
+		}
+
+		/* 外链入口（a 标签）：沿用 .nw-fab-item 的排版，补 anchor 默认样式复位，并用品牌色与站内条目区分 */
+		.nw-fab-item--ext {
+			position: relative;
+			color: inherit;
+			text-decoration: none;
+			border-color: var(--hc-brand-line);
+			background-color: var(--hc-surface);
+			background-image: linear-gradient(var(--hc-brand-soft), var(--hc-brand-soft));
+		}
+
+		.nw-fab-item--ext .nw-fab-item-arrow {
+			color: var(--hc-brand-ink);
+		}
+
+		.nw-fab-item--ext:hover {
+			border-color: var(--hc-brand-2);
+			box-shadow: 0 10px 26px rgba(246, 130, 31, .22);
 		}
 
 		/* ==================== 常见问题汇总弹窗 ==================== */
@@ -27147,7 +27182,7 @@
 			</span>
 		</button>
 
-		<!-- 菜单放在按钮之后：Tab 顺序才和视觉顺序一致（按钮 → 条目1 → 条目2 → 条目3）。
+		<!-- 菜单放在按钮之后：Tab 顺序才和视觉顺序一致（按钮 → 条目1 → 条目2 → 条目3 → 外链「Pages 部署入口」）。
 		     它本身是 position:absolute 且贴按钮顶部，DOM 顺序不影响渲染位置 -->
 		<div class="nw-fab-menu" id="helpFabMenu">
 			<button type="button" class="nw-fab-item" id="helpWizardEntry" aria-disabled="true">
@@ -27205,6 +27240,30 @@
 					</svg>
 				</span>
 			</button>
+			<!-- 站外入口：分隔线以上都是站内弹窗，这一项新标签页直达 Cloudflare Pages 部署页 -->
+			<div class="nw-fab-divider" aria-hidden="true"></div>
+			<a class="nw-fab-item nw-fab-item--ext" id="helpPagesEntry"
+				href="https://dash.cloudflare.com/?to=/:account/workers-and-pages/create/pages"
+				target="_blank" rel="noopener noreferrer"
+				title="在新标签页打开 Cloudflare Pages 部署页">
+				<span class="nw-fab-item-ic" aria-hidden="true">
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+						<path d="M7.2 18h9.6a4.1 4.1 0 0 0 .7-8.14A5.5 5.5 0 0 0 7.3 9.7 4.2 4.2 0 0 0 7.2 18z"></path>
+						<path d="M12 15.2V9.6M9.7 11.8 12 9.5l2.3 2.3"></path>
+					</svg>
+				</span>
+				<span class="nw-fab-item-txt">
+					<b>Pages 部署入口</b>
+					<span>直达官方部署页</span>
+				</span>
+				<span class="nw-fab-item-arrow" aria-hidden="true">
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+						<path d="M13.5 5H19v5.5"></path>
+						<path d="M19 5l-8 8"></path>
+						<path d="M10.5 6.5H7A1.5 1.5 0 0 0 5.5 8v9A1.5 1.5 0 0 0 7 18.5h9a1.5 1.5 0 0 0 1.5-1.5v-3.5"></path>
+					</svg>
+				</span>
+			</a>
 		</div>
 	</div>
 
@@ -43554,7 +43613,7 @@
 			clampFabToViewport();
 		}
 
-		// ---------- 展开菜单：一个入口，两条去路 ----------
+		// ---------- 展开菜单：一个入口，四条去路（站内三个弹窗 + 站外 Pages 部署页） ----------
 		// 幂等：菜单只在 wrap 已经 .show 的前提下才允许展开
 		function setHelpMenuOpen(open) {
 			const wrap = getHelpFabWrap();
@@ -43598,6 +43657,12 @@
 			openHostsEditModal();
 		}
 
+		// Pages 部署入口：纯外链（target=_blank 新标签页打开），只负责收起菜单，
+		// 不 preventDefault、不改 aria-disabled，也不依赖任何数据加载状态
+		function handleHelpPagesEntry() {
+			closeHelpMenu();
+		}
+
 		function bindHelpEntries() {
 			if (helpEntriesBound) return;
 			helpEntriesBound = true;
@@ -43608,6 +43673,8 @@
 			if (faqEntry) faqEntry.addEventListener('click', handleHelpFaqEntry);
 			const hostsEntry = document.getElementById('helpHostsEntry');
 			if (hostsEntry) hostsEntry.addEventListener('click', handleHelpHostsEntry);
+			const pagesEntry = document.getElementById('helpPagesEntry');
+			if (pagesEntry) pagesEntry.addEventListener('click', handleHelpPagesEntry);
 
 			// 点入口之外的地方收起菜单（只绑一次；wrap 内部的点击一律放过）
 			if (!helpOutsideClickBound) {

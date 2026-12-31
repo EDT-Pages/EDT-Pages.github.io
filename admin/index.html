@@ -6518,7 +6518,13 @@
 		}
 
 		.chain-proxy-modal .api-form-row-item {
-			grid-template-columns: 110px 1fr
+			grid-template-columns: 110px minmax(0, 1fr);
+			gap: 8px;
+			margin-bottom: 10px
+		}
+
+		.chain-proxy-modal .common-group .api-form-row-item {
+			margin-bottom: 0
 		}
 
 		.chain-proxy-preferred-wrapper,
@@ -6530,11 +6536,11 @@
 		}
 
 		.chain-proxy-preferred-wrapper {
-			grid-template-columns: minmax(0, 1fr) auto minmax(72px, 96px)
+			grid-template-columns: minmax(0, 1fr) auto 88px
 		}
 
 		.chain-proxy-input-wrapper {
-			grid-template-columns: minmax(84px, 104px) auto minmax(0, 1fr)
+			grid-template-columns: minmax(88px, 100px) auto minmax(0, 1fr)
 		}
 
 		.chain-proxy-preferred-wrapper input,
@@ -6546,16 +6552,17 @@
 			border-radius: 8px;
 			border: 2px solid #e5e7eb;
 			font-size: 14px;
+			line-height: 1.4
 		}
 
 		.chain-proxy-status {
 			display: none;
-			margin: 8px 0 20px;
+			margin: 12px 0 2px;
 			padding: 14px 16px;
 			border-radius: 8px;
 			color: #fff;
 			font-size: 14px;
-			line-height: 1.5;
+			line-height: 1.5
 		}
 
 		.chain-verify-card {
@@ -6685,12 +6692,21 @@
 		}
 
 		.chain-proxy-buttons {
+			display: flex;
+			flex: 0 0 auto;
+			flex-direction: row;
+			align-items: stretch;
 			gap: 10px;
-			justify-content: space-between
+			justify-content: space-between;
+			margin: 0;
+			padding: 12px 24px 16px;
+			border-top: 1px solid var(--chain-line);
+			background: #fff
 		}
 
 		.chain-proxy-buttons .btn {
-			flex: 1
+			flex: 1;
+			min-height: 42px
 		}
 
 		.chain-proxy-modal .btn-verify-api:disabled,
@@ -6702,11 +6718,12 @@
 			pointer-events: none;
 		}
 
-		/* ===== 链式代理：来源切换与公开代理库 ===== */
+		/* ===== 链式代理：三来源切换与共享列表选择器 ===== */
 		.chain-proxy-modal {
 			--chain-accent: #8b5cf6;
 			--chain-accent-strong: #6d28d9;
-			--chain-accent-line: rgba(139, 92, 246, 0.35);
+			--chain-accent-line: rgba(139, 92, 246, 0.58);
+			--accent-bar: #8b5cf6;
 			--chain-surface: #f8fafc;
 			--chain-surface-raised: #ffffff;
 			--chain-chip-bg: #f4f6f9;
@@ -6717,7 +6734,22 @@
 			--chain-ink-muted: #6b7280;
 		}
 
+		#chainProxyModal .modal.chain-proxy-modal {
+			display: flex !important;
+			flex-direction: column;
+			width: min(90vw, 600px);
+			max-width: 600px;
+			max-height: min(90vh, 860px);
+			margin: 0 auto;
+			padding: 0 !important;
+			border-radius: 16px;
+			overflow: hidden !important
+		}
+
 		html.dark-mode .chain-proxy-modal {
+			--chain-accent-strong: #c4b5fd;
+			--chain-accent-line: rgba(167, 139, 250, 0.62);
+			--accent-bar: #a78bfa;
 			--chain-surface: #1f1f23;
 			--chain-surface-raised: #2a2a30;
 			--chain-chip-bg: #26262c;
@@ -6728,44 +6760,89 @@
 			--chain-ink-muted: #a1a1aa;
 		}
 
-		.chain-source-header {
-			margin-bottom: 14px
+		#chainProxyModal .chain-modal-head {
+			flex: 0 0 auto;
+			padding: 22px 24px 14px;
+			text-align: center
+		}
+
+		#chainProxyModal .api-optimize-modal-title {
+			margin: 0 !important;
+			padding-right: 0 !important;
+			font-size: 20px;
+			font-weight: 700;
+			line-height: 1.35
+		}
+
+		#chainProxyModal .chain-modal-body {
+			flex: 1 1 auto;
+			min-height: 0;
+			overflow-y: auto;
+			padding: 0 24px;
+			overscroll-behavior: contain;
+			text-align: left
+		}
+
+		#chainProxyModal .chain-modal-body::-webkit-scrollbar {
+			width: 6px
+		}
+
+		#chainProxyModal .chain-modal-body::-webkit-scrollbar-thumb {
+			background: var(--chain-chip-line);
+			border-radius: 6px
+		}
+
+		.chain-proxy-modal .common-group {
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+			margin: 0 0 14px;
+			padding: 0 0 14px;
+			border-bottom: 1px solid var(--chain-line)
 		}
 
 		.chain-source-label {
-			margin-bottom: 7px;
-			color: var(--chain-ink-muted);
-			font-size: 11px;
+			margin-bottom: 8px;
+			color: var(--chain-ink-soft);
+			font-size: 12px;
 			font-weight: 700;
-			letter-spacing: 0.06em;
-			text-align: left;
-			text-transform: uppercase;
+			letter-spacing: 0.04em;
+			line-height: 1.4;
+			text-align: left
 		}
 
 		.chain-source-switch {
 			display: grid;
-			grid-template-columns: 1fr 1fr;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
 			gap: 6px;
 			padding: 4px;
 			border: 1px solid var(--chain-line);
 			border-radius: 12px;
-			background: var(--chain-surface);
+			background: var(--chain-surface)
+		}
+
+		.chain-source-switch.two-col {
+			grid-template-columns: repeat(2, minmax(0, 1fr))
 		}
 
 		.chain-source-option {
+			position: relative;
+			appearance: none;
 			display: flex;
 			flex-direction: column;
+			justify-content: center;
 			gap: 3px;
 			min-width: 0;
-			min-height: 52px;
-			padding: 9px 12px;
+			min-height: 64px;
+			padding: 9px 10px;
 			border: 1px solid transparent;
 			border-radius: 9px;
 			background: transparent;
 			color: var(--chain-ink-soft);
+			font-family: inherit;
 			text-align: left;
 			cursor: pointer;
-			transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+			transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease
 		}
 
 		.chain-source-option:hover {
@@ -6776,30 +6853,67 @@
 			border-color: var(--chain-accent-line);
 			background: var(--chain-surface-raised);
 			color: var(--chain-ink);
-			box-shadow: 0 2px 10px rgba(17, 24, 39, 0.07);
+			box-shadow: inset 0 -2px 0 var(--accent-bar)
 		}
 
 		.chain-source-option-title {
 			display: flex;
 			align-items: center;
-			gap: 6px;
+			gap: 5px;
 			font-size: 13px;
 			font-weight: 700;
+			line-height: 1.3;
 			white-space: nowrap;
+			color: var(--chain-ink)
+		}
+
+		.chain-source-option.is-active .chain-source-option-title {
+			color: var(--chain-accent-strong)
 		}
 
 		.chain-source-option-desc {
-			overflow: hidden;
+			overflow: visible;
 			color: var(--chain-ink-muted);
-			font-size: 11px;
-			line-height: 1.35;
-			text-overflow: ellipsis;
-			white-space: nowrap;
+			font-size: 11.5px;
+			font-weight: 400;
+			line-height: 1.4;
+			text-overflow: clip;
+			white-space: normal
 		}
 
-		.chain-lib-panel[hidden],
-		.chain-manual-panel[hidden] {
+		#chainProxyModal .chain-tab-panel {
+			margin-top: 14px;
+			min-width: 0
+		}
+
+		#chainProxyModal [hidden],
+		#chainProxyModal .chain-tab-panel[hidden] {
 			display: none !important
+		}
+
+		.chain-picker-slot,
+		#chainSourcePicker {
+			min-width: 0
+		}
+
+		.chain-lib-toolbar {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			flex-wrap: wrap;
+			gap: 10px;
+			margin-bottom: 10px
+		}
+
+		.chain-lib-meta {
+			flex: 1 1 200px;
+			min-height: 0;
+			margin: 0;
+			color: var(--chain-ink-soft);
+			font-size: 12px;
+			font-weight: 500;
+			line-height: 1.45;
+			text-align: left
 		}
 
 		.chain-lib-refresh {
@@ -6814,80 +6928,40 @@
 			border-radius: 999px;
 			background: var(--chain-surface-raised);
 			color: var(--chain-ink-soft);
+			font-family: inherit;
 			font-size: 11.5px;
 			font-weight: 700;
 			line-height: 1;
 			cursor: pointer;
-			white-space: nowrap;
+			white-space: nowrap
 		}
 
-		.chain-lib-refresh:hover,
-		.chain-lib-protocol:hover {
+		.chain-lib-refresh:hover {
 			border-color: var(--chain-accent-line);
 			background: var(--chain-surface-raised);
-			color: var(--chain-accent-strong);
+			color: var(--chain-accent-strong)
 		}
 
-		/* 表单小标题统一左对齐：弹窗整体是居中排版，标签居中在窄屏会显得松散 */
-		.chain-proxy-modal label {
-			text-align: left
-		}
-
-		.chain-lib-filter-row {
-			display: flex;
-			align-items: flex-start;
-			gap: 10px;
-			margin-bottom: 12px
-		}
-
-		.chain-lib-protocols {
-			display: flex;
-			flex: 1 1 auto;
-			flex-wrap: wrap;
-			gap: 6px;
-			min-width: 0;
-			margin-bottom: 0
-		}
-
-		.chain-lib-protocol {
-			min-height: 32px;
-			padding: 5px 14px;
-			border: 1px solid var(--chain-chip-line);
+		#chainLibProgressTrack {
+			height: 4px;
+			margin: -2px 0 12px;
 			border-radius: 999px;
 			background: var(--chain-chip-bg);
-			color: var(--chain-ink-muted);
-			font-family: 'Fira Code', 'Monaco', monospace;
-			font-size: 12px;
-			font-weight: 700;
-			letter-spacing: 0.01em;
-			line-height: 1;
-			cursor: pointer;
-			transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+			overflow: hidden
 		}
 
-		.chain-lib-protocol.is-active {
-			border-color: transparent;
+		#chainLibProgressFill {
+			width: 0%;
+			height: 100%;
+			border-radius: 999px;
 			background: var(--rf-background-2);
-			color: #fff;
-			box-shadow: 0 4px 12px rgba(139, 92, 246, 0.32);
+			transition: width 0.25s ease
 		}
 
-		.chain-lib-protocol[disabled] {
-			opacity: 0.42;
-			cursor: not-allowed
-		}
-
-		.chain-lib-meta {
-			min-height: 0;
-			margin-top: -2px;
-			color: var(--chain-ink-muted);
-			font-size: 11.5px;
-			line-height: 1.45;
+		/* 表单小标题统一左对齐 */
+		.chain-proxy-modal label {
 			text-align: left;
-		}
-
-		.chain-lib-meta:empty {
-			display: none
+			color: #374151
 		}
 
 		.chain-lib-field {
@@ -6902,12 +6976,20 @@
 			border-radius: 8px;
 			background: var(--chain-surface-raised);
 			color: var(--chain-ink);
-			font-size: 13px;
+			font-size: 14px
 		}
 
 		#chainLibProxySelect {
 			font-family: 'Fira Code', 'Monaco', monospace;
 			font-size: 12px
+		}
+
+		.chain-manual-hint {
+			margin: 2px 0 0 118px;
+			color: var(--chain-ink-muted);
+			font-size: 12px;
+			line-height: 1.5;
+			text-align: left
 		}
 
 		.chain-lib-map-card {
@@ -6918,10 +7000,6 @@
 			border-radius: 10px;
 			background: var(--chain-surface);
 			overflow: hidden;
-		}
-
-		.chain-lib-map-card[hidden] {
-			display: none !important
 		}
 
 		/* 落地信息固定卡片：替代会被小地图裁切的气泡 */
@@ -7013,6 +7091,27 @@
 			display: block
 		}
 
+		.chain-lib-empty-action {
+			display: inline-block;
+			margin-top: 6px;
+			padding: 0;
+			border: 0;
+			background: transparent;
+			color: var(--chain-accent-strong);
+			font-family: inherit;
+			font-size: 12px;
+			font-weight: 700;
+			line-height: 1.4;
+			text-decoration: underline;
+			text-underline-offset: 3px;
+			text-align: left;
+			cursor: pointer
+		}
+
+		.chain-lib-empty-action:hover {
+			filter: brightness(1.08)
+		}
+
 		html.dark-mode .chain-lib-empty {
 			border-color: rgba(251, 146, 60, 0.45);
 			background: rgba(194, 65, 12, 0.14);
@@ -7040,73 +7139,268 @@
 			letter-spacing: 0.02em;
 		}
 
-		/* 桌面端内容较长时固定操作区，避免「添加」按钮被滚动隐藏 */
-		@media (min-width: 769px) {
-			.chain-proxy-modal .chain-proxy-buttons {
-				position: sticky;
-				bottom: 0;
-				z-index: 3;
-				margin-top: 16px;
-				padding: 12px 0 4px;
-				border-top: 1px solid var(--chain-line);
-				background: #fff;
-			}
+		/* 链式弹窗内按钮/胶囊对比度单独加深（仅本弹窗作用域，禁用态仍走下方专用灰底规则） */
+		#chainProxyModal .btn-verify-api:not([disabled]),
+		#chainProxyModal .btn-verify-api:not([disabled]):hover,
+		html.dark-mode #chainProxyModal .btn-verify-api:not([disabled]),
+		html.dark-mode #chainProxyModal .btn-verify-api:not([disabled]):hover {
+			background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+			color: #fff;
+		}
 
-			html.dark-mode .chain-proxy-modal .chain-proxy-buttons {
-				background: var(--bg-secondary, #1a1a1a)
-			}
+		#chainProxyModal .btn-chain-add:not([disabled]),
+		#chainProxyModal .btn-chain-add:not([disabled]):hover,
+		html.dark-mode #chainProxyModal .btn-chain-add:not([disabled]),
+		html.dark-mode #chainProxyModal .btn-chain-add:not([disabled]):hover {
+			background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+			color: #fff;
+		}
+
+		#chainProxyModal .chain-verify-source {
+			background: linear-gradient(135deg, #7c3aed, #6d28d9);
+			color: #fff;
+		}
+
+		html.dark-mode .chain-proxy-modal .chain-route-label {
+			color: #6ee7b7
+		}
+
+		html.dark-mode .chain-proxy-modal .chain-verify-badge {
+			background: rgba(16, 185, 129, 0.22);
+			color: #6ee7b7;
 		}
 
 		html.dark-mode .chain-proxy-modal .chain-proxy-buttons {
 			background: var(--bg-secondary, #1a1a1a)
 		}
 
-		.chain-source-option:focus-visible,
-		.chain-lib-protocol:focus-visible,
-		.chain-lib-refresh:focus-visible,
-		.chain-lib-field select:focus-visible {
+		#chainProxyModal .chain-source-option:focus-visible,
+		#chainProxyModal .chain-lib-refresh:focus-visible,
+		#chainProxyModal .chain-lib-empty-action:focus-visible,
+		#chainProxyModal select:focus-visible,
+		#chainProxyModal input:focus-visible {
 			outline: 2px solid var(--chain-accent);
-			outline-offset: 2px;
+			outline-offset: 2px
 		}
 
-		/* 移动端适配 */
+		/* 移动端适配（≤768px）：覆盖全局 .api-buttons / .modal / 表单字号规则 */
 		@media (max-width: 768px) {
-			.api-form-row-dual {
-				grid-template-columns: 1fr
+			#chainProxyModal .modal.chain-proxy-modal {
+				width: calc(100vw - 24px) !important;
+				max-width: calc(100vw - 24px) !important;
+				max-height: calc(100dvh - 24px) !important;
+				padding: 0 !important;
+				border-radius: 12px !important
 			}
 
-			.chain-proxy-modal .api-form-row-item {
+			#chainProxyModal .chain-modal-head {
+				padding: 16px 16px 12px
+			}
+
+			#chainProxyModal .api-optimize-modal-title {
+				margin: 0 !important;
+				padding-right: 0 !important;
+				font-size: 18px !important
+			}
+
+			#chainProxyModal .chain-modal-body {
+				padding: 0 16px
+			}
+
+			#chainProxyModal .common-group {
+				gap: 8px;
+				margin-bottom: 12px;
+				padding-bottom: 12px
+			}
+
+			#chainProxyModal .api-form-row-item,
+			#chainProxyModal .chain-proxy-modal .api-form-row-item {
+				grid-template-columns: minmax(0, 1fr) !important;
+				gap: 5px;
+				align-items: stretch;
+				margin-bottom: 9px
+			}
+
+			#chainProxyModal .common-group .api-form-row-item {
+				margin-bottom: 0
+			}
+
+			#chainProxyModal .api-form-row-item label {
+				font-size: 13px
+			}
+
+			#chainProxyModal .chain-source-switch,
+			#chainProxyModal .chain-source-switch.two-col {
+				grid-template-columns: minmax(0, 1fr);
+				gap: 5px
+			}
+
+			#chainProxyModal .chain-source-option {
+				flex-direction: row;
+				align-items: center;
+				justify-content: space-between;
+				flex-wrap: wrap;
+				column-gap: 10px;
+				row-gap: 2px;
+				min-height: 46px;
+				padding: 7px 11px
+			}
+
+			#chainProxyModal .chain-source-option.is-active {
+				box-shadow: inset 3px 0 0 var(--accent-bar)
+			}
+
+			#chainProxyModal .chain-source-option-desc {
+				text-align: right
+			}
+
+			#chainProxyModal .chain-tab-panel {
+				margin-top: 12px
+			}
+
+			#chainProxyModal input[type="text"],
+			#chainProxyModal select,
+			#chainProxyModal .chain-lib-field select,
+			#chainProxyModal .chain-proxy-preferred-wrapper input,
+			#chainProxyModal .chain-proxy-input-wrapper select,
+			#chainProxyModal .chain-proxy-input-wrapper input,
+			#chainProxyModal #chainLibProxySelect {
+				min-height: 42px;
+				padding: 8px 10px;
+				font-size: 16px !important
+			}
+
+			#chainProxyModal .chain-proxy-preferred-wrapper {
+				grid-template-columns: minmax(0, 1fr) auto 88px
+			}
+
+			#chainProxyModal .chain-proxy-input-wrapper {
+				grid-template-columns: minmax(88px, 0.55fr) auto minmax(0, 1.45fr);
+				gap: 6px
+			}
+
+			#chainProxyModal .chain-manual-hint {
+				margin: 6px 0 0;
+				font-size: 12px
+			}
+
+			#chainProxyModal .chain-lib-map-card {
+				height: 140px
+			}
+
+			#chainProxyModal .chain-route {
 				grid-template-columns: 1fr;
-				align-items: stretch
+				gap: 5px
 			}
 
-			.chain-proxy-preferred-wrapper {
-				grid-template-columns: minmax(0, 1fr) auto minmax(68px, 0.45fr)
-			}
-
-			.chain-proxy-input-wrapper {
-				grid-template-columns: minmax(78px, 0.6fr) auto minmax(0, 1.4fr)
-			}
-
-			.chain-route {
-				grid-template-columns: 1fr
-			}
-
-			.chain-route-arrow {
+			#chainProxyModal .chain-route-arrow {
+				align-items: center;
 				justify-content: center;
+				min-height: 14px;
 				transform: rotate(90deg)
 			}
 
-			.chain-source-switch {
-				grid-template-columns: 1fr
+			#chainProxyModal .chain-proxy-buttons,
+			#chainProxyModal .api-buttons.chain-proxy-buttons {
+				display: grid !important;
+				grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+				gap: 8px !important;
+				margin: 0 !important;
+				padding: 10px 16px 14px !important
 			}
 
-			.chain-source-option {
-				min-height: 46px
+			#chainProxyModal .chain-proxy-buttons .btn {
+				min-height: 44px;
+				padding: 10px;
+				font-size: 14px
 			}
 
-			.chain-lib-map-card {
-				height: 140px
+			#chainProxyModal .chain-proxy-modal[data-source="manual"] #btnVerifyChainProxy {
+				grid-column: 1 / -1 !important;
+				grid-row: 1 !important
+			}
+
+			#chainProxyModal .chain-proxy-modal[data-source="manual"] #btnAddChainProxy {
+				grid-column: 1 !important;
+				grid-row: 2 !important
+			}
+
+			#chainProxyModal .chain-proxy-modal[data-source="manual"] .btn-close-api {
+				grid-column: 2 !important;
+				grid-row: 2 !important
+			}
+
+			#chainProxyModal .chain-proxy-modal:not([data-source="manual"]) #btnVerifyChainProxy {
+				grid-column: 1 !important;
+				grid-row: 1 !important
+			}
+
+			#chainProxyModal .chain-proxy-modal:not([data-source="manual"]) #btnAddChainProxy {
+				grid-column: 1 !important;
+				grid-row: 1 !important
+			}
+
+			#chainProxyModal .chain-proxy-modal:not([data-source="manual"]) .btn-close-api {
+				grid-column: 2 !important;
+				grid-row: 1 !important
+			}
+		}
+
+		@media (max-width: 480px) {
+			#chainProxyModal .modal.chain-proxy-modal {
+				width: calc(100vw - 12px) !important;
+				max-width: calc(100vw - 12px) !important;
+				max-height: calc(100dvh - 12px) !important;
+				padding: 0 !important;
+				border-radius: 10px !important
+			}
+
+			#chainProxyModal .chain-modal-head {
+				padding: 14px 14px 10px
+			}
+
+			#chainProxyModal .api-optimize-modal-title {
+				font-size: 17px !important;
+				padding-right: 0 !important
+			}
+
+			#chainProxyModal .chain-modal-body {
+				padding: 0 14px
+			}
+
+			#chainProxyModal .chain-source-option {
+				flex-direction: column;
+				align-items: flex-start;
+				justify-content: center;
+				min-height: 50px;
+				padding: 7px 10px
+			}
+
+			#chainProxyModal .chain-source-option-desc {
+				font-size: 11.5px;
+				text-align: left
+			}
+
+			#chainProxyModal .chain-proxy-input-wrapper {
+				grid-template-columns: minmax(0, 1fr) !important
+			}
+
+			#chainProxyModal .chain-proxy-input-wrapper .proxy-protocol-separator {
+				display: none !important
+			}
+
+			#chainProxyModal .chain-proxy-preferred-wrapper {
+				grid-template-columns: minmax(0, 1fr) auto 74px
+			}
+
+			#chainProxyModal #chainLibRefreshBtn {
+				min-height: 42px
+			}
+
+			#chainProxyModal .chain-proxy-buttons,
+			#chainProxyModal .api-buttons.chain-proxy-buttons {
+				gap: 8px !important;
+				padding: 10px 14px 12px !important
 			}
 		}
 
@@ -25577,86 +25871,60 @@
 
 	<!-- 链式代理模态框 -->
 	<div class="modal-overlay" id="chainProxyModal">
-		<div class="modal api-optimize-modal chain-proxy-modal">
-			<h2 class="api-optimize-modal-title">🔗 添加链式代理节点</h2>
-
-			<div class="api-form-group chain-proxy-form">
-				<div class="api-form-row-item">
-					<label for="chainProxyNodeName">节点名称:</label>
-					<input type="text" id="chainProxyNodeName" title="节点名称" placeholder="链式代理">
-				</div>
-
-				<div class="api-form-row-item">
-					<label for="chainProxyHost">优选域名/IP:</label>
-					<div class="chain-proxy-preferred-wrapper">
-						<input type="text" id="chainProxyHost" title="优选域名/IP" placeholder="当前网页域名"
-							onpaste="handleChainProxyHostPaste(event)" onchange="sanitizeChainProxyHostInput()">
-						<span class="proxy-protocol-separator">:</span>
-						<input type="text" id="chainProxyPort" title="优选端口 1~65535，可留空" inputmode="numeric"
-							placeholder="可选" oninput="normalizeChainProxyPortInput()">
-					</div>
-				</div>
+		<div class="modal api-optimize-modal chain-proxy-modal" data-source="manual">
+			<div class="chain-modal-head">
+				<h2 class="api-optimize-modal-title">🔗 添加链式代理节点</h2>
 			</div>
 
-			<div class="chain-source-header">
+			<div class="chain-modal-body">
+				<div class="common-group">
+					<div class="api-form-row-item">
+						<label for="chainProxyNodeName">节点名称</label>
+						<input type="text" id="chainProxyNodeName" title="节点名称" placeholder="链式代理">
+					</div>
+
+					<div class="api-form-row-item">
+						<label for="chainProxyHost">优选域名/IP</label>
+						<div class="chain-proxy-preferred-wrapper">
+							<input type="text" id="chainProxyHost" title="优选域名/IP" placeholder="当前网页域名"
+								onpaste="handleChainProxyHostPaste(event)" onchange="sanitizeChainProxyHostInput()"
+								oninput="syncChainProxyPreviewHost()">
+							<span class="proxy-protocol-separator">:</span>
+							<input type="text" id="chainProxyPort" title="优选端口 1~65535，可留空" inputmode="numeric"
+								placeholder="可选" oninput="normalizeChainProxyPortInput()">
+						</div>
+					</div>
+				</div>
+
 				<div class="chain-source-label" id="chainSourceLabel">代理来源</div>
 				<div class="chain-source-switch" role="tablist" aria-labelledby="chainSourceLabel">
 					<button type="button" class="chain-source-option is-active" id="chainSourceManualBtn" role="tab"
-						aria-selected="true" aria-controls="chainManualPanel" onclick="setChainProxySource('manual')"
+						aria-selected="true" aria-controls="chainManualPanel" tabindex="0"
+						onclick="setChainProxySource('manual')"
 						title="手动填写自己的代理地址，验证通过后再添加">
-						<span class="chain-source-option-title">✍️ 自己填写</span>
-						<span class="chain-source-option-desc">支持 socks5 / http / https / turn / sstp</span>
+						<span class="chain-source-option-title"><span aria-hidden="true">✍️</span><span>自定义填写</span></span>
+						<span class="chain-source-option-desc">手动填写 · 验证后添加</span>
 					</button>
 					<button type="button" class="chain-source-option" id="chainSourceLibraryBtn" role="tab"
-						aria-selected="false" aria-controls="chainLibPanel"
-						onclick="setChainProxySource('library', { adoptManualProtocol: true })"
-						title="从公开代理库中选择已通过可用性验证的代理，选中即可添加">
-						<span class="chain-source-option-title">🎁 CM代理池</span>
-						<span class="chain-source-option-desc">已验可用 · 选中即添加</span>
+						aria-selected="false" aria-controls="chainLibPanel" tabindex="-1"
+						onclick="setChainProxySource('library')"
+						title="聚合 socks5 / http / https，选地区后测速">
+						<span class="chain-source-option-title"><span aria-hidden="true">🎁</span><span>CM代理池</span></span>
+						<span class="chain-source-option-desc">多协议聚合 · 选地区测速</span>
+					</button>
+					<button type="button" class="chain-source-option" id="chainSourceResidentialBtn" role="tab"
+						aria-selected="false" aria-controls="chainResidentialPanel" tabindex="-1"
+						onclick="setChainProxySource('residential')"
+						title="来自 VPN Gate 的住宅家宽节点">
+						<span class="chain-source-option-title"><span aria-hidden="true">🏠</span><span>住宅家宽</span></span>
+						<span class="chain-source-option-desc">节点来自 <span style="white-space:nowrap">VPN Gate</span> 住宅节点</span>
 					</button>
 				</div>
-			</div>
 
-			<div class="chain-lib-panel" id="chainLibPanel" role="tabpanel" aria-labelledby="chainSourceLibraryBtn"
-				hidden>
-				<div class="chain-lib-filter-row">
-					<div class="chain-lib-protocols" id="chainLibProtocols" role="group" aria-label="代理来源分类">
-						<button type="button" class="chain-lib-protocol is-active" data-protocol="pool"
-							onclick="setChainLibProtocol('pool')">代理池</button>
-					</div>
-					<button type="button" class="chain-lib-refresh" id="chainLibRefreshBtn"
-						onclick="refreshChainLibList()">↻ 刷新列表</button>
-				</div>
-
-				<div class="api-form-row-item chain-lib-field">
-					<label for="chainLibRegionSelect">目标地区:</label>
-					<select id="chainLibRegionSelect" title="选择代理所在地区，选后自动测速" onchange="onChainLibRegionChange()">
-						<option value="">正在加载...</option>
-					</select>
-				</div>
-
-				<div class="api-form-row-item chain-lib-field">
-					<label for="chainLibProxySelect">选择代理:</label>
-					<select id="chainLibProxySelect" title="可用代理按延迟排序，灰色为不可用" onchange="onChainLibProxySelectChange()">
-						<option value="">请先选择地区</option>
-					</select>
-				</div>
-
-				<div class="chain-lib-meta" id="chainLibMeta"></div>
-
-				<div class="chain-lib-map-card" id="chainLibMapCard" hidden>
-					<div id="proxy-map-chain" class="proxy-map-container"></div>
-					<div class="chain-lib-map-badge" id="chainLibMapBadge">选择代理后显示落地位置</div>
-				</div>
-
-				<div class="chain-lib-empty" id="chainLibEmpty" role="status"></div>
-			</div>
-
-			<div class="chain-manual-panel" id="chainManualPanel" role="tabpanel"
-				aria-labelledby="chainSourceManualBtn">
-				<div class="api-form-group">
+				<div class="chain-tab-panel chain-manual-panel" id="chainManualPanel" role="tabpanel"
+					aria-labelledby="chainSourceManualBtn" tabindex="-1">
 					<div class="api-form-row-item chain-proxy-protocol-row">
-						<label for="chainProxyProtocol">链式代理:</label>
+						<label for="chainProxyProtocol">代理地址</label>
 						<div class="chain-proxy-input-wrapper">
 							<select id="chainProxyProtocol" title="链式代理协议" onchange="resetChainProxyValidation()">
 								<option value="socks5">socks5</option>
@@ -25666,16 +25934,60 @@
 								<option value="sstp">sstp</option>
 							</select>
 							<span class="proxy-protocol-separator">://</span>
-							<input type="text" id="chainProxyAddress" title="链式代理地址"
+							<input type="text" id="chainProxyAddress" title="代理地址"
 								placeholder="user:pass@127.0.0.1:1080"
 								oninput="sanitizeChainProxyAddressInput(); updateChainProxyVerifyState()"
 								onchange="sanitizeChainProxyAddressInput(); updateChainProxyVerifyState()">
 						</div>
 					</div>
+					<div class="chain-manual-hint">支持 socks5 / http / https / turn / sstp，粘贴完整链接可自动识别协议与 #名称</div>
 				</div>
-			</div>
 
-			<div id="chainProxyStatus" class="chain-proxy-status"></div>
+				<div class="chain-tab-panel chain-lib-panel" id="chainLibPanel" role="tabpanel"
+					aria-labelledby="chainSourceLibraryBtn" tabindex="-1" hidden>
+					<div class="chain-picker-slot" data-picker-slot="library">
+						<div id="chainSourcePicker">
+							<div class="chain-lib-toolbar">
+								<div class="chain-lib-meta" id="chainLibMeta"></div>
+								<button type="button" class="chain-lib-refresh" id="chainLibRefreshBtn"
+									onclick="refreshChainLibList()">↻ 刷新列表</button>
+							</div>
+
+							<div class="chain-lib-progress-track" id="chainLibProgressTrack" hidden>
+								<div class="chain-lib-progress-fill" id="chainLibProgressFill"></div>
+							</div>
+
+							<div class="api-form-row-item chain-lib-field">
+								<label for="chainLibRegionSelect">目标地区</label>
+								<select id="chainLibRegionSelect" title="选择代理所在地区，选后自动测速" onchange="onChainLibRegionChange()">
+									<option value="">正在加载...</option>
+								</select>
+							</div>
+
+							<div class="api-form-row-item chain-lib-field">
+								<label for="chainLibProxySelect">选择代理</label>
+								<select id="chainLibProxySelect" title="可用代理按延迟排序，灰色为不可用" onchange="onChainLibProxySelectChange()">
+									<option value="">请先选择地区</option>
+								</select>
+							</div>
+
+							<div class="chain-lib-map-card" id="chainLibMapCard" hidden>
+								<div id="proxy-map-chain" class="proxy-map-container"></div>
+								<div class="chain-lib-map-badge" id="chainLibMapBadge">选择代理后显示落地位置</div>
+							</div>
+
+							<div class="chain-lib-empty" id="chainLibEmpty" role="status"></div>
+						</div>
+					</div>
+				</div>
+
+				<div class="chain-tab-panel chain-residential-panel" id="chainResidentialPanel" role="tabpanel"
+					aria-labelledby="chainSourceResidentialBtn" tabindex="-1" hidden>
+					<div class="chain-picker-slot" data-picker-slot="residential"></div>
+				</div>
+
+				<div id="chainProxyStatus" class="chain-proxy-status"></div>
+			</div>
 
 			<div class="api-buttons chain-proxy-buttons">
 				<button type="button" class="btn btn-verify-api" id="btnVerifyChainProxy"
@@ -28342,6 +28654,7 @@
 			httpsProxyFeatureEnabled = versionNumber >= HTTPS_PROXY_MIN_VERSION;
 			turnSstpProxyFeatureEnabled = versionNumber >= TURN_SSTP_PROXY_MIN_VERSION;
 			chainProxyFeatureEnabled = versionNumber >= CHAIN_PROXY_MIN_VERSION;
+			syncChainResidentialAvailability();
 			alpnFeatureEnabled = versionNumber >= ALPN_FEATURE_MIN_VERSION;
 			xmuxFeatureEnabled = versionNumber >= XMUX_FEATURE_MIN_VERSION;
 			tgWebProxyFeatureEnabled = versionNumber >= TG_WEB_PROXY_MIN_VERSION;
@@ -36597,11 +36910,19 @@
 		const chainLibConfigKeys = Object.fromEntries(
 			CHAIN_LIB_REGISTRY.map(item => [item.protocol, `chain_${item.protocol}`])
 		);
+		// 当前来源：manual（自定义填写）| library（CM代理池）| residential（住宅家宽）
 		let chainProxySourceMode = 'manual';
 		let chainLibProtocol = 'pool';
 		let chainLibAutoAppliedValue = null;
 		let chainLibRegionProtocol = null;
 		const chainLibMapState = { map: null, marker: null };
+		let chainManualVerifyController = null;
+		let chainManualVerifySeq = 0;
+		// 分别记忆两个列表来源上次选择的地区/节点，切回时可恢复且互不串扰
+		const chainSourceMemory = {
+			library: { region: '', proxy: '' },
+			residential: { region: '', proxy: '' }
+		};
 
 		function getChainLibConfigKey(protocol = chainLibProtocol) {
 			return chainLibConfigKeys[protocol] || chainLibConfigKeys.pool;
@@ -36611,31 +36932,155 @@
 			return proxyConfigs[getChainLibConfigKey(protocol)];
 		}
 
-		// 协议胶囊按注册表渲染，数量增加时自动换行，不再依赖固定列数
-		function renderChainLibProtocols() {
-			const container = document.getElementById('chainLibProtocols');
-			if (!container) return;
+		// 当前正在驱动共享列表 DOM 的配置键：手动模式下为 null，后台回调一律不得写共享下拉/状态卡
+		function getActiveChainListConfigKey() {
+			if (chainProxySourceMode === 'library') return 'chain_pool';
+			if (chainProxySourceMode === 'residential') return 'chain_sstp';
+			return null;
+		}
 
-			const protocols = getChainLibProtocols();
-			if (!protocols.includes(chainLibProtocol)) {
-				chainLibProtocol = protocols[0] || 'pool';
+		// 二级协议胶囊已从 UI 移除：保留空壳供旧调用安全返回，绝不生成胶囊或改写当前来源协议
+		function renderChainLibProtocols() {
+			return;
+		}
+
+		function syncChainLibProtocolChips() {
+			return;
+		}
+
+		// 旧入口兼容壳：历史代码若调用 setChainLibProtocol，映射到对应三来源 Tab，绝不混用 chain_sstp/pool
+		function setChainLibProtocol(protocol) {
+			if (protocol === 'sstp') setChainProxySource('residential');
+			else if (protocol === 'pool' || ['socks5', 'http', 'https'].includes(protocol)) setChainProxySource('library');
+		}
+
+		// 版本开关控制住宅 Tab 显隐与切换器列数；关闭时若正处住宅则回落自定义填写
+		function syncChainResidentialAvailability() {
+			const enabled = !!turnSstpProxyFeatureEnabled;
+			const resBtn = document.getElementById('chainSourceResidentialBtn');
+			const switchEl = document.querySelector('#chainProxyModal .chain-source-switch');
+			if (resBtn) resBtn.hidden = !enabled;
+			if (switchEl) switchEl.classList.toggle('two-col', !enabled);
+
+			if (!enabled && chainProxySourceMode === 'residential') {
+				const modal = document.getElementById('chainProxyModal');
+				if (modal && modal.classList.contains('show')) {
+					setChainProxySource('manual');
+				} else {
+					abortChainLibVerification('chain_sstp');
+					resetProxyDisplayUpdateState('chain_sstp');
+					chainProxySourceMode = 'manual';
+					chainLibProtocol = 'pool';
+					chainLibAutoAppliedValue = null;
+					resetChainProxyAddState();
+				}
+			}
+		}
+
+		function clearChainSstpProgressTimer() {
+			if (chainSstpScan.progressTimer) {
+				clearTimeout(chainSstpScan.progressTimer);
+				chainSstpScan.progressTimer = null;
+			}
+		}
+
+		function abortChainManualVerification() {
+			chainManualVerifySeq += 1;
+			if (chainManualVerifyController) {
+				chainManualVerifyController.abort();
+				chainManualVerifyController = null;
+			}
+			const verifyBtn = document.getElementById('btnVerifyChainProxy');
+			if (verifyBtn) {
+				delete verifyBtn.dataset.verifying;
+				verifyBtn.textContent = '可用性验证';
+			}
+		}
+
+		function abortAllChainVerifications() {
+			abortChainManualVerification();
+			['chain_pool', 'chain_sstp'].forEach(key => {
+				abortChainLibVerification(key);
+				resetProxyDisplayUpdateState(key);
+			});
+			clearChainSstpProgressTimer();
+		}
+
+		function ensureChainModalEventBindings() {
+			const switchEl = document.querySelector('#chainProxyModal .chain-source-switch');
+			if (switchEl && switchEl.dataset.keyNavBound !== '1') {
+				switchEl.dataset.keyNavBound = '1';
+				switchEl.addEventListener('keydown', event => {
+					const navKeys = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'];
+					if (!navKeys.includes(event.key)) return;
+					const tabs = Array.from(switchEl.querySelectorAll('[role="tab"]')).filter(btn => !btn.hidden);
+					if (!tabs.length) return;
+					event.preventDefault();
+					const currentIndex = tabs.indexOf(document.activeElement);
+					let nextIndex = 0;
+					if (event.key === 'Home') nextIndex = 0;
+					else if (event.key === 'End') nextIndex = tabs.length - 1;
+					else if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+						nextIndex = currentIndex < 0 ? 0 : (currentIndex + 1) % tabs.length;
+					} else {
+						nextIndex = currentIndex < 0 ? tabs.length - 1 : (currentIndex - 1 + tabs.length) % tabs.length;
+					}
+					const nextBtn = tabs[nextIndex];
+					nextBtn.focus();
+					if (nextBtn.id === 'chainSourceResidentialBtn') setChainProxySource('residential');
+					else if (nextBtn.id === 'chainSourceLibraryBtn') setChainProxySource('library');
+					else setChainProxySource('manual');
+				});
 			}
 
-			container.innerHTML = protocols.map(protocol => {
-				const label = getChainLibProtocolLabel(protocol);
-				return `<button type="button" class="chain-lib-protocol" data-protocol="${protocol}" ` +
-					`title="从「${label}」中挑选可用节点" onclick="setChainLibProtocol('${protocol}')">${label}</button>`;
-			}).join('');
-			syncChainLibProtocolChips();
+			if (!window.__chainProxyModalEscBound) {
+				window.__chainProxyModalEscBound = true;
+				document.addEventListener('keydown', event => {
+					if (event.key !== 'Escape') return;
+					const modal = document.getElementById('chainProxyModal');
+					if (!modal || !modal.classList.contains('show')) return;
+					event.preventDefault();
+					closeChainProxyModal();
+				});
+			}
+		}
+
+		function updateChainSstpProgressBar(config, listData, statusMap) {
+			const track = document.getElementById('chainLibProgressTrack');
+			const fill = document.getElementById('chainLibProgressFill');
+			const showProgress = !!(config && config.chainLibFormat === 'sstp-txt'
+				&& chainProxySourceMode === 'residential'
+				&& Array.isArray(listData) && listData.length);
+			if (!showProgress) {
+				if (track) track.hidden = true;
+				return;
+			}
+			const total = listData.length;
+			const settled = countChainSstpSettled(listData, statusMap || {});
+			if (track) track.hidden = settled >= total;
+			if (fill) {
+				const percent = total ? Math.min(100, Math.max(0, (settled / total) * 100)) : 0;
+				fill.style.width = `${percent.toFixed(1)}%`;
+			}
 		}
 
 		function updateChainLibMeta() {
+			const track = document.getElementById('chainLibProgressTrack');
+			const activeKey = getActiveChainListConfigKey();
+			if (!activeKey) {
+				if (track) track.hidden = true;
+				return;
+			}
 			const metaEl = document.getElementById('chainLibMeta');
 			const regionSelect = document.getElementById('chainLibRegionSelect');
 			if (!metaEl || !regionSelect) return;
 
-			const config = getChainLibConfig();
-			const listData = (config && window[config.listData]) || [];
+			const config = proxyConfigs[activeKey];
+			if (!config) return;
+			const listData = window[config.listData] || [];
+			const statusMap = window[config.verificationStatus] || {};
+			updateChainSstpProgressBar(config, listData, statusMap);
+
 			if (!listData.length) {
 				metaEl.textContent = '';
 				return;
@@ -36644,25 +37089,27 @@
 			const countryMap = window[config.countryMap] || {};
 			const region = regionSelect.value;
 			if (!region) {
-				// sstp 的列表长度是「总节点数」，可用数要按测速结果统计，文案单独处理
 				if (config.chainLibFormat === 'sstp-txt') {
 					metaEl.textContent = buildChainSstpMetaWithoutRegion(config, listData, countryMap);
 					return;
 				}
-				metaEl.textContent = `${getChainLibProtocolLabel(chainLibProtocol)} · ${Object.keys(countryMap).length} 个地区 · ${listData.length} 个代理`;
+				metaEl.textContent = `CM代理池 · ${Object.keys(countryMap).length} 个地区 · ${listData.length} 个代理`;
 				return;
 			}
 
 			const proxies = countryMap[region] || [];
-			const status = window[config.verificationStatus] || {};
-			const passed = proxies.filter(item => status[item.proxy] && status[item.proxy].status === 'success').length;
-			const settled = proxies.filter(item => status[item.proxy] && status[item.proxy].status !== 'pending').length;
+			const passed = proxies.filter(item => statusMap[item.proxy] && statusMap[item.proxy].status === 'success').length;
 			const rawLabel = String(regionSelect.selectedOptions?.[0]?.textContent || region).replace(/\s*\(\d+\)\s*$/, '').trim();
+			if (config.chainLibFormat === 'sstp-txt') {
+				metaEl.textContent = `${rawLabel} · ${passed} 个可用节点`;
+				return;
+			}
+			const settled = proxies.filter(item => statusMap[item.proxy] && statusMap[item.proxy].status !== 'pending').length;
 			metaEl.textContent = `${rawLabel} · 可用 ${passed}/${proxies.length}` +
 				(settled < proxies.length ? ` · 测速中 ${settled}/${proxies.length}` : '');
 		}
 
-		// 未选地区时的 sstp 状态行：扫描中显示进度，完成后只显示结果
+		// 未选地区时的 sstp 状态行：扫描中显示全量进度与可用数，完成后只显示地区与可用节点结果
 		function buildChainSstpMetaWithoutRegion(config, listData, countryMap) {
 			const regionCount = Object.keys(countryMap || {}).length;
 			const availableCount = Object.values(countryMap || {}).reduce((sum, list) => sum + (list ? list.length : 0), 0);
@@ -36670,92 +37117,146 @@
 			if (!total) return '';
 			const settled = countChainSstpSettled(listData, window[config.verificationStatus] || {});
 			const finished = settled >= total;
-			const label = getChainLibProtocolLabel('sstp');
 			return finished
-				? `${label} · ${regionCount} 个地区 · ${availableCount} 个可用`
-				: `${label} · 已测 ${settled}/${total} · ${regionCount} 个地区 · ${availableCount} 个可用`;
+				? `测速完成 · ${regionCount} 个地区 · ${availableCount} 个可用节点`
+				: `全量测速中 · 已测 ${settled}/${total} · 可用 ${availableCount}`;
 		}
 
-		function setChainProxySource(mode, options = {}) {
-			const targetMode = mode === 'manual' ? 'manual' : 'library';
+		function setChainProxySource(mode) {
+			let targetMode = String(mode || 'manual');
+			if (targetMode === 'sstp') targetMode = 'residential';
+			else if (targetMode === 'pool') targetMode = 'library';
+			if (!['manual', 'library', 'residential'].includes(targetMode)) targetMode = 'manual';
+			if (targetMode === 'residential' && !turnSstpProxyFeatureEnabled) targetMode = 'manual';
+
+			ensureChainModalEventBindings();
+
 			const libBtn = document.getElementById('chainSourceLibraryBtn');
 			const manualBtn = document.getElementById('chainSourceManualBtn');
+			const resBtn = document.getElementById('chainSourceResidentialBtn');
 			const libPanel = document.getElementById('chainLibPanel');
 			const manualPanel = document.getElementById('chainManualPanel');
+			const resPanel = document.getElementById('chainResidentialPanel');
 			const verifyBtn = document.getElementById('btnVerifyChainProxy');
-			if (!libBtn || !manualBtn || !libPanel || !manualPanel) return;
+			const modalBox = document.querySelector('#chainProxyModal .chain-proxy-modal');
 
-			const isLibrary = targetMode === 'library';
+			const previousMode = chainProxySourceMode;
 			chainProxySourceMode = targetMode;
-			libBtn.classList.toggle('is-active', isLibrary);
-			manualBtn.classList.toggle('is-active', !isLibrary);
-			libBtn.setAttribute('aria-selected', String(isLibrary));
-			manualBtn.setAttribute('aria-selected', String(!isLibrary));
-			libPanel.hidden = !isLibrary;
-			manualPanel.hidden = isLibrary;
-			if (verifyBtn) verifyBtn.style.display = isLibrary ? 'none' : '';
+			chainLibProtocol = targetMode === 'residential' ? 'sstp' : 'pool';
 
-			if (!isLibrary) {
-				abortChainLibVerification();
-				resetProxyDisplayUpdateState(getChainLibConfigKey());
-				return;
-			}
-
-			// 进入公开库时，若手动模式所选协议也在库内，则自动跟随该协议
-			if (options.adoptManualProtocol) {
-				const manualProtocol = String(document.getElementById('chainProxyProtocol')?.value || 'socks5');
-				const targetLibProtocol = ['socks5', 'http', 'https'].includes(manualProtocol) ? 'pool' : manualProtocol;
-				if (getChainLibProtocols().includes(targetLibProtocol) && targetLibProtocol !== chainLibProtocol) {
-					chainLibProtocol = targetLibProtocol;
-					chainLibAutoAppliedValue = null;
-					resetChainProxyAddState();
-					hideChainProxyStatus();
-					resetChainLibMap();
-					hideChainLibEmpty();
-					const proxySelect = document.getElementById('chainLibProxySelect');
-					if (proxySelect) proxySelect.innerHTML = '<option value="">请先选择地区</option>';
+			// 切离某来源（或手动验证仍在后台）时立即中止其在途任务，防止跨来源写共享 UI
+			if (previousMode !== targetMode) {
+				if (previousMode === 'library') {
+					abortChainLibVerification('chain_pool');
+					resetProxyDisplayUpdateState('chain_pool');
+				} else if (previousMode === 'residential') {
+					abortChainLibVerification('chain_sstp');
+					resetProxyDisplayUpdateState('chain_sstp');
+					clearChainSstpProgressTimer();
+				} else if (previousMode === 'manual') {
+					abortChainManualVerification();
 				}
 			}
 
-			syncChainLibProtocolChips();
-			renderChainLibProtocols();
-			initChainLib();
-			ensureProxySelectListeners(getChainLibConfigKey());
-			setTimeout(() => { initChainLibMap(); }, 260);
-		}
+			if (!libBtn || !manualBtn || !resBtn || !libPanel || !manualPanel || !resPanel) return;
 
-		function syncChainLibProtocolChips() {
-			document.querySelectorAll('#chainLibPanel .chain-lib-protocol').forEach(btn => {
-				btn.classList.toggle('is-active', btn.dataset.protocol === chainLibProtocol);
+			const btnMap = {
+				manual: { btn: manualBtn, panel: manualPanel },
+				library: { btn: libBtn, panel: libPanel },
+				residential: { btn: resBtn, panel: resPanel }
+			};
+			Object.entries(btnMap).forEach(([key, pair]) => {
+				const active = key === targetMode;
+				pair.btn.classList.toggle('is-active', active);
+				pair.btn.setAttribute('aria-selected', String(active));
+				pair.btn.tabIndex = active ? 0 : -1;
+				pair.panel.hidden = !active;
 			});
-		}
 
-		function setChainLibProtocol(protocol) {
-			if (['socks5', 'http', 'https'].includes(protocol)) protocol = 'pool';
-			if (!getChainLibProtocols().includes(protocol) || protocol === chainLibProtocol) return;
+			const resSwitch = document.querySelector('#chainProxyModal .chain-source-switch');
+			if (resSwitch) resSwitch.classList.toggle('two-col', !turnSstpProxyFeatureEnabled);
+			if (resBtn) resBtn.hidden = !turnSstpProxyFeatureEnabled;
+			if (modalBox) modalBox.setAttribute('data-source', targetMode);
+			if (verifyBtn) {
+				verifyBtn.hidden = targetMode !== 'manual';
+				verifyBtn.style.display = '';
+			}
 
-			const previousKey = getChainLibConfigKey();
-			abortChainLibVerification(previousKey);
-			resetProxyDisplayUpdateState(previousKey);
+			// 共享单实例列表选择器挂载到当前来源 slot；手动模式挂回 pool slot（此时两个列表面板均 hidden）
+			const picker = document.getElementById('chainSourcePicker');
+			const slotName = targetMode === 'residential' ? 'residential' : 'library';
+			const slot = document.querySelector(`#chainProxyModal .chain-picker-slot[data-picker-slot="${slotName}"]`);
+			if (picker && slot && picker.parentElement !== slot) slot.appendChild(picker);
 
-			chainLibProtocol = protocol;
 			chainLibAutoAppliedValue = null;
-			// sstp 的全量扫描状态不跨协议复用：切换后允许重新自动选地区（离开时上一轮已 abort）
-			chainSstpScan.regionPinned = false;
-			syncChainLibProtocolChips();
 			resetChainProxyAddState();
-			hideChainProxyStatus();
 			resetChainLibMap();
 			hideChainLibEmpty();
 
 			const proxySelect = document.getElementById('chainLibProxySelect');
+			if (targetMode === 'manual') {
+				hideChainProxyStatus();
+				// 保留手动草稿，仅重置验证资格并按草稿是否为空恢复「可用性验证」
+				updateChainProxyVerifyState(false);
+				updateChainLibMeta();
+				return;
+			}
+
+			hideChainProxyStatus();
 			if (proxySelect) proxySelect.innerHTML = '<option value="">请先选择地区</option>';
+			const key = getActiveChainListConfigKey();
 			initChainLib();
+			ensureProxySelectListeners(key);
+
+			// 恢复该来源记忆的候选地区/节点（仅当选项仍存在时），无有效记忆则保持禁用「添加」
+			const regionSelect = document.getElementById('chainLibRegionSelect');
+			const config = proxyConfigs[key];
+			const memory = chainSourceMemory[targetMode] || { region: '', proxy: '' };
+			const regionExists = !!(regionSelect && memory.region
+				&& Array.from(regionSelect.options).some(option => option.value === memory.region));
+			if (regionExists && config) {
+				regionSelect.value = memory.region;
+				const regionList = (window[config.countryMap] || {})[memory.region] || [];
+				const statusMap = window[config.verificationStatus] || {};
+				const hasVerified = regionList.some(item => statusMap[item.proxy] && statusMap[item.proxy].status === 'success');
+				if (hasVerified) {
+					populateProxySelect(memory.region, config.proxySelectId, window[config.countryMap] || {}, statusMap, key);
+					if (memory.proxy && proxySelect
+						&& Array.from(proxySelect.options).some(option => option.value === memory.proxy && !option.disabled)) {
+						proxySelect.value = memory.proxy;
+					}
+					onChainLibProxySelectChange();
+					updateChainLibMeta();
+				} else {
+					onChainLibRegionChange({ preserveMemoryProxy: true });
+				}
+			} else {
+				if (regionSelect) regionSelect.value = '';
+				if (proxySelect) proxySelect.innerHTML = '<option value="">请先选择地区</option>';
+				resetChainProxyAddState();
+				hideChainProxyStatus();
+				resetChainLibMap();
+				updateChainLibMeta();
+			}
+
+			setTimeout(() => {
+				const modal = document.getElementById('chainProxyModal');
+				if (chainProxySourceMode !== targetMode || (modal && !modal.classList.contains('show'))) return;
+				initChainLibMap();
+				if (chainLibMapState.map) {
+					chainLibMapState.map.invalidateSize();
+					const selectedValue = proxySelect ? proxySelect.value : '';
+					const entry = selectedValue ? (window[config.listData] || []).find(item => item.proxy === selectedValue) : null;
+					if (entry && Number.isFinite(parseFloat(entry.latitude)) && Number.isFinite(parseFloat(entry.longitude))) {
+						updateChainLibMap(entry);
+					}
+				}
+			}, 260);
 		}
 
 		function initChainLib() {
-			const key = getChainLibConfigKey();
-			const config = proxyConfigs[key];
+			const key = getActiveChainListConfigKey();
+			const config = key ? proxyConfigs[key] : null;
 			const regionSelect = document.getElementById('chainLibRegionSelect');
 			const proxySelect = document.getElementById('chainLibProxySelect');
 			if (!config || !regionSelect || !proxySelect) return;
@@ -36767,8 +37268,6 @@
 			// sstp：地区由测速结果生成，缓存命中时重建地区并续测剩余 pending 条目
 			if (config.chainLibFormat === 'sstp-txt') {
 				if (chainSstpScan.key !== key) {
-					// 只复位计数：签名与「下拉装的是哪个协议」必须留到重建完成后再写，
-					// 否则每次进这里都会判成「需要重建」，把用户正在看的地区下拉反复重置。
 					chainSstpScan.key = key;
 					chainSstpScan.total = 0;
 					chainSstpScan.settled = 0;
@@ -36778,9 +37277,6 @@
 				const sstpList = window[config.listData];
 				if (Array.isArray(sstpList) && sstpList.length) {
 					hideChainLibEmpty();
-					// 注意：这里不预设 chainLibRegionProtocol——它代表「地区下拉当前装的是哪个协议的数据」，
-					// 留成上一协议的值才能让 syncChainSstpRegionOptions() 发现不一致并强制重建，
-					// 否则协议往返（sstp → socks5 → sstp）会沿用 socks5 的地区选项。
 					syncChainSstpRegionOptions({ silent: true });
 					// 续测上次没测完的条目（已完成的 status 保留，不会重测）
 					startChainSstpSweep(key);
@@ -36804,7 +37300,7 @@
 			const listData = window[config.listData];
 			if (Array.isArray(listData) && listData.length) {
 				hideChainLibEmpty();
-				// 缓存命中时保留用户上次选择的地区，但换协议后必须按新协议重建地区列表
+				// 缓存命中时保留当前已选地区，但来源切换后必须按当前来源协议重建地区列表
 				const hasRegionOptions = !!regionSelect.querySelector('option[value]:not([value=""])');
 				if (!hasRegionOptions || chainLibRegionProtocol !== chainLibProtocol) {
 					populateProxyRegionSelect(key);
@@ -36834,7 +37330,7 @@
 
 			fetchWithAutoMirror(config.url, config.description)
 				.then(text => {
-					if (getChainLibConfigKey() !== key) return; // 协议已切换，丢弃过期结果
+					if (getActiveChainListConfigKey() !== key) return; // 已切走该来源，丢弃过期结果
 					let listData = null;
 					try {
 						listData = JSON.parse(text);
@@ -36848,7 +37344,7 @@
 
 					if (!listData.length) {
 						document.getElementById('chainLibRegionSelect').innerHTML = '<option value="">暂无可用地区</option>';
-						showChainLibEmpty(`公开 ${protocolLabel} 代理暂未上线，可切换其他协议，或改用「自己填写」。`);
+						showChainLibEmpty(`公开 ${protocolLabel} 代理暂未上线，可切换其他来源，或改用「自定义填写」。`);
 						return;
 					}
 
@@ -36858,14 +37354,14 @@
 					updateChainLibMeta();
 				})
 				.catch(error => {
-					if (getChainLibConfigKey() !== key) return;
+					if (getActiveChainListConfigKey() !== key) return;
 					console.error('[链式代理] 公开代理列表加载失败:', error);
 					document.getElementById('chainLibRegionSelect').innerHTML = '<option value="">加载失败</option>';
-					showChainLibEmpty('公开代理列表加载失败，请稍后重试，或切换到「自己填写」。');
+					showChainLibEmpty('公开代理列表加载失败，请稍后重试，或切换到「自定义填写」。');
 				});
 		}
 
-		// 代理池：并行拉取多个底层协议列表，合并后按地区聚合（列表本身已含国家/大洲信息，无需先全量测速）
+		// 代理池：并行拉取 socks5 / http / https 三个底层列表，合并后按地区聚合（选地区后才测速）
 		function loadChainPoolList(key, config) {
 			const protocols = Array.isArray(config.chainLibPoolProtocols) ? config.chainLibPoolProtocols : ['socks5', 'http', 'https'];
 			const regionSelect = document.getElementById('chainLibRegionSelect');
@@ -36874,7 +37370,7 @@
 				const sourceConfig = proxyConfigs[protocol];
 				return fetchWithAutoMirror(sourceConfig.url, sourceConfig.description);
 			})).then(results => {
-				if (getChainLibConfigKey() !== key) return; // 已切换到其它胶囊，丢弃过期结果
+				if (getActiveChainListConfigKey() !== key) return; // 已切离代理池来源，丢弃过期结果
 
 				const merged = [];
 				let failedSources = 0;
@@ -36903,29 +37399,42 @@
 				window[config.countryMap] = buildCountryMap(merged, {});
 				window[config.verificationStatus] = window[config.verificationStatus] || {};
 				window[config.verificationTimeouts] = window[config.verificationTimeouts] || {};
-				chainLibRegionProtocol = chainLibProtocol;
+				chainLibRegionProtocol = 'pool';
 
 				if (!merged.length) {
 					if (regionSelect) regionSelect.innerHTML = `<option value="">${failedSources >= protocols.length ? '加载失败' : '暂无可用地区'}</option>`;
 					updateChainLibMeta();
 					showChainLibEmpty(failedSources >= protocols.length
-						? '代理池列表加载失败，请稍后点「↻ 刷新列表」重试，或切换到「自己填写」。'
-						: '代理池暂未获取到可用节点，可点「↻ 刷新列表」重试，或改用「自己填写」。');
+						? '代理池列表加载失败，请稍后点「↻ 刷新列表」重试，或切换到「自定义填写」。'
+						: '代理池暂未获取到可用节点，可点「↻ 刷新列表」重试，或改用「自定义填写」。');
 					return;
 				}
 
 				hideChainLibEmpty();
 				populateProxyRegionSelect(key);
+				// 手动刷新列表时若之前已选地区仍存在，则恢复地区选择并重新测速（不自动写入自定义地址）
+				const rememberedRegion = chainSourceMemory.library.region;
+				if (regionSelect && rememberedRegion
+					&& Array.from(regionSelect.options).some(option => option.value === rememberedRegion)) {
+					regionSelect.value = rememberedRegion;
+					onChainLibRegionChange({ preserveMemoryProxy: true });
+					return;
+				}
 				updateChainLibMeta();
 			});
 		}
 
-		function onChainLibRegionChange() {
-			const key = getChainLibConfigKey();
-			const config = proxyConfigs[key];
+		function onChainLibRegionChange(options = {}) {
+			const key = getActiveChainListConfigKey();
+			const config = key ? proxyConfigs[key] : null;
 			const regionSelect = document.getElementById('chainLibRegionSelect');
 			const proxySelect = document.getElementById('chainLibProxySelect');
 			if (!config || !regionSelect || !proxySelect) return;
+
+			if (chainSourceMemory[chainProxySourceMode]) {
+				chainSourceMemory[chainProxySourceMode].region = regionSelect.value || '';
+				if (!options.preserveMemoryProxy) chainSourceMemory[chainProxySourceMode].proxy = '';
+			}
 
 			// sstp：加载时已经全量测速过，切地区只是读结果，绝不能再发起 check
 			if (config.chainLibFormat === 'sstp-txt') {
@@ -36969,15 +37478,20 @@
 		}
 
 		function onChainLibProxySelectChange() {
-			const key = getChainLibConfigKey();
-			const config = proxyConfigs[key];
+			const key = getActiveChainListConfigKey();
+			const config = key ? proxyConfigs[key] : null;
 			const proxySelect = document.getElementById('chainLibProxySelect');
 			if (!config || !proxySelect) return;
 
 			const proxyUrl = proxySelect.value || '';
 			chainLibAutoAppliedValue = proxyUrl || null;
+			if (chainSourceMemory[chainProxySourceMode]) {
+				chainSourceMemory[chainProxySourceMode].proxy = proxyUrl;
+				const regionSelect = document.getElementById('chainLibRegionSelect');
+				if (regionSelect) chainSourceMemory[chainProxySourceMode].region = regionSelect.value || '';
+			}
 
-			const status = proxyUrl ? window[config.verificationStatus][proxyUrl] : null;
+			const status = proxyUrl ? (window[config.verificationStatus] || {})[proxyUrl] : null;
 			if (!proxyUrl || !status || status.status !== 'success') {
 				resetChainProxyAddState();
 				hideChainProxyStatus();
@@ -36985,7 +37499,7 @@
 			}
 
 			const proxyData = (window[config.listData] || []).find(item => item.proxy === proxyUrl) || null;
-			applyChainLibSelection((proxyData && proxyData.protocol) || chainLibProtocol, proxyUrl, proxyData, status);
+			applyChainLibSelection((proxyData && proxyData.protocol) || (key === 'chain_sstp' ? 'sstp' : 'socks5'), proxyUrl, proxyData, status);
 
 			// sstp 的经纬度要用落地 IP 反查，异步补全，不阻塞选中流程
 			if (config.chainLibFormat === 'sstp-txt') {
@@ -36994,24 +37508,20 @@
 		}
 
 		function applyChainLibSelection(protocol, proxyUrl, proxyData, status) {
-			const protocolSelect = document.getElementById('chainProxyProtocol');
-			const addressInput = document.getElementById('chainProxyAddress');
 			const addBtn = document.getElementById('btnAddChainProxy');
 			const nodeNameInput = document.getElementById('chainProxyNodeName');
-			if (!protocolSelect || !addressInput || !addBtn) return;
+			if (!addBtn || chainProxySourceMode === 'manual') return;
+			if (!status || status.status !== 'success') return;
 
 			const cleanProtocol = PROXY_PROTOCOLS.includes(protocol) ? protocol : 'socks5';
 			const cleanAddress = processProxyAddressForValidation(proxyUrl, cleanProtocol);
 			if (!cleanAddress) return;
 
-			// 同步回「自己填写」表单，便于用户切过去继续微调
-			protocolSelect.value = cleanProtocol;
-			addressInput.value = cleanAddress;
-
+			// 注意：候选节点绝不回写「自定义填写」的 #chainProxyProtocol / #chainProxyAddress，草稿互不污染
 			const loc = proxyData
 				? `[${proxyData.country || '未知'}]${proxyData.country_cn || proxyData.country_en || ''}`
 				: '未知';
-			const ip = (proxyData && (proxyData.clientIp || proxyData.ip)) || '未知';
+			const ip = (proxyData && (proxyData.clientIp || proxyData.ip)) || (status.ip || '未知');
 			const latency = status && status.responseTime > 0 ? `${status.responseTime}ms` : '未知';
 			const defaultNodeName = buildChainProxyDefaultNodeName(loc, cleanProtocol);
 			if (nodeNameInput && !String(nodeNameInput.value || '').trim()) {
@@ -37032,7 +37542,7 @@
 					preferredPort: previewPort,
 					protocol: cleanProtocol,
 					proxyAddress: cleanAddress,
-					sourceTag: '公开库'
+					sourceTag: chainProxySourceMode === 'residential' ? '住宅家宽' : 'CM代理池'
 				}),
 				'chain-success',
 				true
@@ -37042,20 +37552,24 @@
 			addBtn.dataset.validProtocol = cleanProtocol;
 			addBtn.dataset.validAddress = cleanAddress;
 			addBtn.dataset.validKey = getChainProxyValidationKey(cleanProtocol, cleanAddress);
+			addBtn.dataset.validSource = chainProxySourceMode;
 			addBtn.dataset.defaultNodeName = defaultNodeName;
 
 			updateChainLibMap(proxyData);
 		}
 
 		function refreshChainLibList() {
-			const config = getChainLibConfig();
+			const key = getActiveChainListConfigKey();
+			if (!key || chainProxySourceMode === 'manual') return;
+			const config = proxyConfigs[key];
+			if (!config) return;
 			const proxySelect = document.getElementById('chainLibProxySelect');
-			const hasSelection = !!(proxySelect && proxySelect.value);
+			const regionSelect = document.getElementById('chainLibRegionSelect');
 
-			// sstp：刷新 = 重拉 TXT + 重新全量测速，必须优先于「重新验证已选代理」的既有分支
-			if (config && config.chainLibFormat === 'sstp-txt') {
-				const key = getChainLibConfigKey();
+			// 住宅家宽：刷新 = 中止当前扫描、清空缓存，重拉 TXT + 重新全量测速
+			if (config.chainLibFormat === 'sstp-txt') {
 				abortChainLibVerification(key);
+				clearChainSstpProgressTimer();
 				window[config.listData] = [];
 				window[config.countryMap] = {};
 				window[config.verificationStatus] = {};
@@ -37068,12 +37582,12 @@
 				chainSstpScan.regionSignature = '';
 				chainLibRegionProtocol = null;
 				chainLibAutoAppliedValue = null;
+				chainSourceMemory.residential = { region: '', proxy: '' };
 				resetChainProxyAddState();
 				hideChainProxyStatus();
 				resetChainLibMap();
 				hideChainLibEmpty();
 
-				const regionSelect = document.getElementById('chainLibRegionSelect');
 				if (regionSelect) regionSelect.innerHTML = '<option value="">正在加载...</option>';
 				if (proxySelect) proxySelect.innerHTML = '<option value="">请先选择地区</option>';
 				updateChainLibMeta();
@@ -37082,31 +37596,30 @@
 				return;
 			}
 
-			// 已选中具体代理：对该代理重新验证一次
-			if (hasSelection) {
-				verifyChainProxyAvailability();
-				return;
-			}
-
-			// 未选代理：重新拉取当前协议的列表
-			if (!config) return;
+			// CM代理池：重新拉取合并列表并重建地区下拉；若旧地区仍存在则恢复并测速，不跳到手动验证
+			const prevRegion = regionSelect ? regionSelect.value : '';
+			abortChainLibVerification(key);
+			resetProxyDisplayUpdateState(key);
 			window[config.listData] = [];
 			window[config.countryMap] = {};
+			window[config.verificationStatus] = {};
+			window[config.verificationTimeouts] = {};
 			chainLibRegionProtocol = null;
 			chainLibAutoAppliedValue = null;
+			chainSourceMemory.library = { region: prevRegion || '', proxy: '' };
 			resetChainProxyAddState();
 			hideChainProxyStatus();
 			resetChainLibMap();
 			hideChainLibEmpty();
 
-			const regionSelect = document.getElementById('chainLibRegionSelect');
 			if (regionSelect) regionSelect.innerHTML = '<option value="">正在加载...</option>';
 			if (proxySelect) proxySelect.innerHTML = '<option value="">请先选择地区</option>';
-			initChainLib();
+			updateChainLibMeta();
+			loadChainLibList(key);
 			showToast('正在刷新代理列表…', 'info');
 		}
 
-		function abortChainLibVerification(key = getChainLibConfigKey()) {
+		function abortChainLibVerification(key = getActiveChainListConfigKey() || getChainLibConfigKey()) {
 			const config = proxyConfigs[key];
 			if (!config) return;
 			if (config.abortController) {
@@ -37116,8 +37629,9 @@
 			Object.values(window[config.verificationTimeouts] || {}).forEach(timeoutId => clearTimeout(timeoutId));
 			window[config.verificationTimeouts] = {};
 			// sstp 扫描标记复位，但保留已完成的测速结果，重开弹窗时可以续测
-			if (config.chainLibFormat === 'sstp-txt' && chainSstpScan.key === key) {
-				chainSstpScan.running = false;
+			if (config.chainLibFormat === 'sstp-txt') {
+				if (chainSstpScan.key === key) chainSstpScan.running = false;
+				clearChainSstpProgressTimer();
 			}
 		}
 
@@ -37128,6 +37642,7 @@
 			delete addBtn.dataset.validProtocol;
 			delete addBtn.dataset.validAddress;
 			delete addBtn.dataset.validKey;
+			delete addBtn.dataset.validSource;
 			delete addBtn.dataset.defaultNodeName;
 		}
 
@@ -37141,7 +37656,18 @@
 		function showChainLibEmpty(message) {
 			const emptyEl = document.getElementById('chainLibEmpty');
 			if (!emptyEl) return;
-			emptyEl.textContent = message;
+			emptyEl.textContent = '';
+			const textNode = document.createElement('span');
+			textNode.textContent = String(message || '');
+			emptyEl.appendChild(textNode);
+
+			const switchBtn = document.createElement('button');
+			switchBtn.type = 'button';
+			switchBtn.className = 'chain-lib-empty-action';
+			switchBtn.textContent = '→ 切换到自定义填写';
+			switchBtn.addEventListener('click', () => setChainProxySource('manual'));
+			emptyEl.appendChild(switchBtn);
+
 			emptyEl.classList.add('is-visible');
 		}
 
@@ -37325,17 +37851,12 @@
 			return entries;
 		}
 
-		// sstp 的下拉文案：没有城市/ASN，改成「地区 · host:port」，地区写法与地区下拉保持一致
+		// sstp 的下拉文案：紧凑格式「emoji 延迟/状态 · host:port」，不重复地区码（地区已在上方下拉选中）
 		function formatChainSstpOptionLabel(proxy, status, ctx = {}) {
 			const emoji = ctx.emoji || '⏳';
 			const statusText = ctx.statusText || '验证中';
 			const entry = proxy || {};
-			const loc = String(entry.country || (status && status.loc) || '').trim().toUpperCase();
-			const knownLoc = loc && loc !== CHAIN_SSTP_UNKNOWN_REGION;
-			const regionLabel = knownLoc
-				? `${entry.country_emoji || buildCountryFlagEmoji(loc)}${loc}`
-				: '未知地区';
-			return `${emoji}[${statusText}]${regionLabel} · ${extractChainSstpHostPort(entry.proxy)}`;
+			return `${emoji} ${statusText} · ${extractChainSstpHostPort(entry.proxy)}`;
 		}
 
 		function countChainSstpSettled(entries, status) {
@@ -37349,7 +37870,7 @@
 
 		// 缩略签名：只关心「有哪些地区、各有几条」，没变就不重建下拉，避免选项被反复重置
 		function buildChainSstpRegionSignature() {
-			const config = proxyConfigs[getChainLibConfigKey()];
+			const config = proxyConfigs.chain_sstp;
 			const countryMap = (config && window[config.countryMap]) || {};
 			return Object.entries(countryMap)
 				.map(([code, list]) => `${code}:${list.length}`)
@@ -37361,35 +37882,34 @@
 			// 250ms 合并：全量测速时进度回调非常密集，直接重建下拉会卡顿
 			chainSstpScan.progressTimer = setTimeout(() => {
 				chainSstpScan.progressTimer = null;
+				if (getActiveChainListConfigKey() !== 'chain_sstp') return;
 				syncChainSstpRegionOptions();
 			}, 250);
 		}
 
 		function rebuildChainSstpRegionOptions() {
-			const key = getChainLibConfigKey();
+			const key = 'chain_sstp';
 			const config = proxyConfigs[key];
 			const regionSelect = document.getElementById('chainLibRegionSelect');
-			if (!config || !regionSelect) return;
+			if (!config || !regionSelect || getActiveChainListConfigKey() !== key) return;
 
-			// 实时刷新：只换选项内容，不动已选中的地区。
-			// innerHTML 替换会把选中项重置成第一个选项，所以重建后必须把 previousValue 原样写回，
-			// 只有该地区真的消失了才退回未选中（此时由 syncChainSstpRegionOptions 重新挑一个）。
+			// 实时刷新：只换选项内容，不动已选中的地区
 			const previousValue = regionSelect.value;
 			populateProxyRegionSelect(key);
 			const stillExists = previousValue
 				&& Array.from(regionSelect.options).some(option => option.value === previousValue);
 			regionSelect.value = stillExists ? previousValue : '';
 			chainSstpScan.regionSignature = buildChainSstpRegionSignature();
-			// 地区下拉此刻装的是 sstp 的数据了，记下来供 syncChainSstpRegionOptions() 判断是否需要重建
-			chainLibRegionProtocol = chainLibProtocol;
+			// 地区下拉此刻装的是住宅（sstp）数据
+			chainLibRegionProtocol = 'sstp';
 		}
 
 		function syncChainSstpRegionOptions(options = {}) {
-			const key = chainSstpScan.key || getChainLibConfigKey();
+			const key = 'chain_sstp';
 			const config = proxyConfigs[key];
 			if (!config || config.chainLibFormat !== 'sstp-txt') return;
-			// 已经切到别的协议时不要再动共享的地区/节点下拉
-			if (getChainLibConfigKey() !== key) return;
+			// 仅在住宅来源激活时写共享下拉/meta；手动或代理池模式下后台回调一律不写
+			if (getActiveChainListConfigKey() !== key) return;
 			const regionSelect = document.getElementById('chainLibRegionSelect');
 			if (!regionSelect) return;
 
@@ -37418,24 +37938,16 @@
 			window[config.countryMap] = buildCountryMap(locatedEntries, {});
 			const signature = buildChainSstpRegionSignature();
 			const hasRealOptions = !!regionSelect.querySelector('option:not([value=""])');
-			// 三个条件任一成立都要重建：
-			// 1) 下拉里装的是别的协议的数据（协议往返后签名可能没变，但选项是 socks5/http/https 的）；
-			// 2) 下拉里还没有任何真实地区；
-			// 3) sstp 的地区集合/数量变了。
-			// 测速期间会频繁触发，但只有内容真变了才重建，不会每 250ms 空转重绘。
-			const needsRebuild = chainLibRegionProtocol !== chainLibProtocol
+			const needsRebuild = chainLibRegionProtocol !== 'sstp'
 				|| !hasRealOptions
 				|| signature !== chainSstpScan.regionSignature;
 
-			// 实时渲染：不再因为「地区下拉正被聚焦」而跳过重建——用户展开下拉时也能看到地区陆续出现
 			if (needsRebuild) rebuildChainSstpRegionOptions();
 
 			updateChainLibMeta();
 
-			// 默认停在「-- 请选择地区 --」：不替用户选地区，也不自动应用节点。
-			// 实时刷新只更新选项内容与「已选中地区的节点列表」，当前选中值（含占位项）一律不动。
+			// 默认停在「-- 请选择地区 --」：不替用户选地区，也不自动应用节点
 			if (regionSelect.value && !options.silent) {
-				// 已有选中地区：让下拉及时吃到新测出来的节点
 				updateProxyDisplay(key);
 			}
 		}
@@ -37454,7 +37966,7 @@
 
 			fetchWithAutoMirror(url, '住宅家宽节点列表')
 				.then(text => {
-					if (getChainLibConfigKey() !== key) return; // 协议已切换，丢弃过期结果
+					if (getActiveChainListConfigKey() !== key) return; // 已切离住宅来源，丢弃过期结果
 					const entries = parseChainSstpList(text);
 					window[config.listData] = entries;
 					window[config.countryMap] = {};
@@ -37466,7 +37978,7 @@
 					if (!entries.length) {
 						if (regionSelect) regionSelect.innerHTML = '<option value="">暂无可用地区</option>';
 						updateChainLibMeta();
-						showChainLibEmpty('住宅家宽节点列表为空，可点「↻ 刷新列表」重试，或改用「自己填写」。');
+						showChainLibEmpty('住宅家宽节点列表为空，可点「↻ 刷新列表」重试，或改用「自定义填写」。');
 						return;
 					}
 
@@ -37475,11 +37987,11 @@
 					startChainSstpSweep(key);
 				})
 				.catch(error => {
-					if (getChainLibConfigKey() !== key) return;
+					if (getActiveChainListConfigKey() !== key) return;
 					console.error('[链式代理] sstp 节点列表加载失败:', error);
 					if (regionSelect) regionSelect.innerHTML = '<option value="">加载失败</option>';
 					updateChainLibMeta();
-					showChainLibEmpty('住宅家宽节点列表加载失败，可点「↻ 刷新列表」重试，或切换到「自己填写」。');
+					showChainLibEmpty('住宅家宽节点列表加载失败，可点「↻ 刷新列表」重试，或切换到「自定义填写」。');
 				});
 		}
 
@@ -37489,7 +38001,7 @@
 			const entries = window[config.listData] || [];
 			if (!entries.length) return;
 
-			// 同一协议重复触发：先中断上一轮，避免两批请求同时写状态
+			// 同一来源重复触发：先中断上一轮，避免两批请求同时写状态
 			if (chainSstpScan.running && chainSstpScan.key === key) {
 				abortChainLibVerification(key);
 			}
@@ -37509,7 +38021,8 @@
 				}
 			});
 
-			config.abortController = new AbortController();
+			const sweepController = new AbortController();
+			config.abortController = sweepController;
 			chainSstpScan.key = key;
 			chainSstpScan.total = entries.length;
 			chainSstpScan.settled = countChainSstpSettled(entries, status);
@@ -37524,11 +38037,12 @@
 			}
 
 			verifyProxies(pendingEntries, config.verifySingleFunction, () => {
-				if (chainSstpScan.key !== key) return;
+				// 批次已中止/被新批次替换时，迟到的进度回调直接忽略，避免把 running 写回 true
+				if (chainSstpScan.key !== key || config.abortController !== sweepController || sweepController.signal.aborted) return;
 				chainSstpScan.settled = countChainSstpSettled(entries, window[config.verificationStatus] || {});
 				chainSstpScan.running = chainSstpScan.settled < chainSstpScan.total;
 				scheduleChainSstpRegionRefresh();
-			}, config.abortController.signal, CHAIN_SSTP_SWEEP_CONCURRENCY);
+			}, sweepController.signal, CHAIN_SSTP_SWEEP_CONCURRENCY);
 		}
 
 		// 用落地 IP 反查经纬度：只走 ipsb，失败直接返回 null（不再降级 ipapi，避免同一节点打两个接口）
@@ -37563,7 +38077,7 @@
 
 		// 选中 sstp 节点后补全坐标并重绘地图/状态卡；同一节点并发去重
 		function enrichChainSstpGeo(proxyUrl) {
-			const key = getChainLibConfigKey();
+			const key = 'chain_sstp';
 			const config = proxyConfigs[key];
 			if (!config || config.chainLibFormat !== 'sstp-txt') return;
 			const entries = window[config.listData] || [];
@@ -37606,7 +38120,7 @@
 
 			entry._geoPromise.then(geo => {
 				if (!geo) return;
-				if (getChainLibConfigKey() !== key) return; // 已切到别的协议，丢弃结果
+				if (getActiveChainListConfigKey() !== key || chainProxySourceMode !== 'residential') return; // 已切到别的来源，丢弃结果
 				const proxySelect = document.getElementById('chainLibProxySelect');
 				if (!proxySelect || proxySelect.value !== proxyUrl) return; // 用户已切走，丢弃结果
 				updateChainLibMap(entry);
@@ -37617,6 +38131,9 @@
 
 		// 坐标补全后状态卡里的城市/IP/ASN 才有值，这里按现有格式重渲染一次
 		function refreshChainSstpSuccessCard(config, entry, proxyUrl) {
+			if (chainProxySourceMode !== 'residential') return;
+			const addBtn = document.getElementById('btnAddChainProxy');
+			if (addBtn && addBtn.dataset.validSource && addBtn.dataset.validSource !== 'residential') return;
 			const status = (window[config.verificationStatus] || {})[proxyUrl];
 			if (!status || status.status !== 'success') return;
 			const cleanAddress = processProxyAddressForValidation(entry.proxy, 'sstp');
@@ -37640,7 +38157,7 @@
 					preferredPort: previewPort,
 					protocol: 'sstp',
 					proxyAddress: cleanAddress,
-					sourceTag: '公开库'
+					sourceTag: '住宅家宽'
 				}),
 				'chain-success',
 				true
@@ -37665,9 +38182,11 @@
 			const protocolSelect = document.getElementById('chainProxyProtocol');
 			const addressInput = document.getElementById('chainProxyAddress');
 			const statusEl = document.getElementById('chainProxyStatus');
-			const addBtn = document.getElementById('btnAddChainProxy');
 
 			if (!modal || !nodeNameInput || !hostInput || !portInput || !protocolSelect || !addressInput) return;
+
+			// 重开前清掉上一轮所有来源的在途验证与节流定时器
+			abortAllChainVerifications();
 
 			nodeNameInput.value = '';
 			nodeNameInput.placeholder = '链式代理';
@@ -37676,22 +38195,15 @@
 			portInput.value = '';
 			protocolSelect.value = 'socks5';
 			addressInput.value = '';
-			if (statusEl) {
-				statusEl.style.display = 'none';
-				statusEl.textContent = '';
-			}
-			if (addBtn) {
-				addBtn.disabled = true;
-				delete addBtn.dataset.validProtocol;
-				delete addBtn.dataset.validAddress;
-				delete addBtn.dataset.validKey;
-				delete addBtn.dataset.defaultNodeName;
-			}
-
+			hideChainProxyStatus();
+			if (statusEl) statusEl.textContent = '';
+			resetChainProxyAddState();
 			updateChainProxyVerifyState(false);
 
-			// 每次打开都从干净的公开库状态开始（代理列表仍复用缓存，不重复下载）
+			// 重开沿用上次有效来源，但不自动恢复上次选的地区（列表数据仍复用缓存）
 			chainLibAutoAppliedValue = null;
+			chainSourceMemory.library = { region: '', proxy: '' };
+			chainSourceMemory.residential = { region: '', proxy: '' };
 			const libRegionSelect = document.getElementById('chainLibRegionSelect');
 			const libProxySelect = document.getElementById('chainLibProxySelect');
 			if (libRegionSelect) libRegionSelect.value = '';
@@ -37699,70 +38211,70 @@
 			resetChainLibMap();
 			hideChainLibEmpty();
 
+			syncChainResidentialAvailability();
 			modal.classList.add('show');
-			setChainProxySource(chainProxySourceMode, { adoptManualProtocol: false });
+			setChainProxySource(chainProxySourceMode);
 
-			const focusTarget = chainProxySourceMode === 'library'
-				? document.getElementById('chainLibRegionSelect')
-				: addressInput;
 			setTimeout(() => {
-				if (focusTarget) focusTarget.focus();
+				if (!modal.classList.contains('show')) return;
+				const isMobileViewport = window.innerWidth <= 768
+					|| (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches);
+				if (isMobileViewport) {
+					// 移动端不自动聚焦 input/select，避免软键盘遮挡；聚焦当前可见 tabpanel
+					const activePanel = chainProxySourceMode === 'manual'
+						? document.getElementById('chainManualPanel')
+						: chainProxySourceMode === 'library'
+							? document.getElementById('chainLibPanel')
+							: document.getElementById('chainResidentialPanel');
+					if (activePanel) activePanel.focus({ preventScroll: true });
+					return;
+				}
+				const focusTarget = chainProxySourceMode === 'manual'
+					? addressInput
+					: document.getElementById('chainLibRegionSelect');
+				if (focusTarget) focusTarget.focus({ preventScroll: true });
 			}, 0);
 		}
 
 		function closeChainProxyModal() {
-			abortChainLibVerification();
-			resetProxyDisplayUpdateState(getChainLibConfigKey());
+			// 无论当前停在哪个来源，手动验证与池/住宅两套验证和计时器都必须全部中止
+			abortAllChainVerifications();
 			document.getElementById('chainProxyModal')?.classList.remove('show');
+			const triggerBtn = document.getElementById('chainProxyBtn');
+			if (triggerBtn && !triggerBtn.hidden) {
+				try {
+					triggerBtn.focus({ preventScroll: true });
+				} catch (error) {
+					triggerBtn.focus();
+				}
+			}
 		}
 
 		function resetChainProxyValidation() {
-			const addBtn = document.getElementById('btnAddChainProxy');
 			const nodeNameInput = document.getElementById('chainProxyNodeName');
-			const statusEl = document.getElementById('chainProxyStatus');
-			if (addBtn) {
-				addBtn.disabled = true;
-				delete addBtn.dataset.validProtocol;
-				delete addBtn.dataset.validAddress;
-				delete addBtn.dataset.validKey;
-				delete addBtn.dataset.defaultNodeName;
-			}
+			resetChainProxyAddState();
 			if (nodeNameInput && !String(nodeNameInput.value || '').trim()) {
 				nodeNameInput.placeholder = '链式代理';
 			}
-			if (statusEl) {
-				statusEl.style.display = 'none';
-				statusEl.textContent = '';
-			}
+			hideChainProxyStatus();
 			updateChainProxyVerifyState(false);
 		}
 
 		function updateChainProxyVerifyState(resetValidation = true) {
 			if (resetValidation) {
-				const addBtn = document.getElementById('btnAddChainProxy');
 				const nodeNameInput = document.getElementById('chainProxyNodeName');
-				const statusEl = document.getElementById('chainProxyStatus');
-				if (addBtn) {
-					addBtn.disabled = true;
-					delete addBtn.dataset.validProtocol;
-					delete addBtn.dataset.validAddress;
-					delete addBtn.dataset.validKey;
-					delete addBtn.dataset.defaultNodeName;
-				}
+				resetChainProxyAddState();
 				if (nodeNameInput && !String(nodeNameInput.value || '').trim()) {
 					nodeNameInput.placeholder = '链式代理';
 				}
-				if (statusEl) {
-					statusEl.style.display = 'none';
-					statusEl.textContent = '';
-				}
+				hideChainProxyStatus();
 			}
 
 			const addressInput = document.getElementById('chainProxyAddress');
 			const verifyBtn = document.getElementById('btnVerifyChainProxy');
 			if (!verifyBtn) return;
 
-			verifyBtn.disabled = !String(addressInput?.value || '').trim();
+			verifyBtn.disabled = verifyBtn.dataset.verifying === '1' || !String(addressInput?.value || '').trim();
 		}
 
 		function normalizeChainProxyNodeName(value) {
@@ -37824,6 +38336,7 @@
 				if (numberValue > 65535) value = '65535';
 			}
 			portInput.value = value;
+			syncChainProxyPreviewHost();
 		}
 
 		// 把 "host:port" / "[IPv6]:port" / "https://host:port/path" 拆成主机与端口；
@@ -37867,10 +38380,11 @@
 			if (!parsed.port) return;
 
 			const portInput = document.getElementById('chainProxyPort');
-			if (portInput) {
+			if (portInput && parsed.port) {
 				portInput.value = parsed.port;
 				normalizeChainProxyPortInput();
 			}
+			syncChainProxyPreviewHost();
 		}
 
 		function handleChainProxyHostPaste(event) {
@@ -37892,6 +38406,24 @@
 				portInput.value = parsed.port;
 				normalizeChainProxyPortInput();
 			}
+			syncChainProxyPreviewHost();
+		}
+
+		// 优选域名/端口变化时同步已展示成功卡的路线首节点，不撤销代理验证状态
+		function syncChainProxyPreviewHost() {
+			const statusEl = document.getElementById('chainProxyStatus');
+			if (!statusEl || statusEl.style.display === 'none') return;
+			const card = statusEl.querySelector('.chain-verify-card');
+			if (!card) return;
+			const target = card.querySelector('[data-preview-host]') || card.querySelector('.chain-route-node .chain-route-value');
+			if (!target) return;
+			const previewHost = normalizeChainProxyPreferredHost(
+				document.getElementById('chainProxyHost')?.value || getDefaultChainProxyHost()
+			);
+			const previewPort = String(document.getElementById('chainProxyPort')?.value || '').trim();
+			const endpoint = buildChainProxyPreferredEndpoint(previewHost, previewPort);
+			target.textContent = endpoint;
+			target.title = endpoint;
 		}
 
 		function showChainProxyStatus(message, type = 'info', asHtml = false) {
@@ -37990,7 +38522,7 @@
 						<div class="chain-route">
 							<div class="chain-route-node">
 								<div class="chain-route-label">优选入口</div>
-								<div class="chain-route-value" title="${safePreferred}">${safePreferred}</div>
+								<div class="chain-route-value" data-preview-host="1" title="${safePreferred}">${safePreferred}</div>
 							</div>
 							<div class="chain-route-arrow">→</div>
 							<div class="chain-route-node">
@@ -38015,12 +38547,17 @@
 		}
 
 		async function verifyChainProxyAvailability() {
+			// 手动验证只允许在「自定义填写」来源下进行
+			if (chainProxySourceMode !== 'manual') return;
+
 			const protocolSelect = document.getElementById('chainProxyProtocol');
 			const addressInput = document.getElementById('chainProxyAddress');
 			const verifyBtn = document.getElementById('btnVerifyChainProxy');
-			const addBtn = document.getElementById('btnAddChainProxy');
 			const protocol = normalizeProxyProtocol(protocolSelect?.value || 'socks5');
 			const input = String(addressInput?.value || '').trim();
+
+			// 重新点击：中止上一次未完成的手动验证（旧请求静默退出，不弹错误卡）
+			abortChainManualVerification();
 
 			if (!input) {
 				showChainProxyStatus('❌ 请输入链式代理地址', 'error');
@@ -38035,31 +38572,46 @@
 				return;
 			}
 
-			const validationKey = getChainProxyValidationKey(protocol, processedAddress);
-			if (addBtn) {
-				addBtn.disabled = true;
-				delete addBtn.dataset.validProtocol;
-				delete addBtn.dataset.validAddress;
-				delete addBtn.dataset.validKey;
-				delete addBtn.dataset.defaultNodeName;
-			}
+			const token = getChainProxyValidationKey(protocol, processedAddress);
+			const seq = chainManualVerifySeq;
+			resetChainProxyAddState();
+
+			const controller = new AbortController();
+			chainManualVerifyController = controller;
+			let timedOut = false;
+			const timeoutId = setTimeout(() => {
+				timedOut = true;
+				controller.abort();
+			}, 12000);
 
 			try {
-				if (verifyBtn) verifyBtn.disabled = true;
+				if (verifyBtn) {
+					verifyBtn.dataset.verifying = '1';
+					verifyBtn.disabled = true;
+					verifyBtn.textContent = '验证中…';
+				}
 				showChainProxyStatus('⏳ 验证中...', 'info');
 
 				const params = new URLSearchParams();
 				params.append(protocol, processedAddress);
 
-				const controller = new AbortController();
-				const timeoutId = setTimeout(() => controller.abort(), 12000);
 				const response = await fetch(`/admin/check?${params}&_t=${Date.now()}`, {
 					method: 'GET',
 					signal: controller.signal
 				});
-				clearTimeout(timeoutId);
-
 				const data = await response.json();
+
+				// 切走/关闭/被新请求取代：静默忽略，绝不写 UI
+				if (chainProxySourceMode !== 'manual' || controller.signal.aborted
+					|| chainManualVerifyController !== controller || seq !== chainManualVerifySeq) return;
+
+				const currentProtocol = normalizeProxyProtocol(protocolSelect?.value || 'socks5');
+				const currentProcessedAddress = processProxyAddressForValidation(String(addressInput?.value || '').trim(), currentProtocol);
+				if (getChainProxyValidationKey(currentProtocol, currentProcessedAddress) !== token) {
+					showChainProxyStatus('ℹ️ 链式代理内容已变化，请重新验证', 'info');
+					return;
+				}
+
 				if (!Object.prototype.hasOwnProperty.call(data, 'success')) {
 					showChainProxyStatus('❌ <strong>后端版本过旧</strong><br><small style="opacity: 0.9;">请升级 edgetunnel 代码</small>', 'error', true);
 					return;
@@ -38067,13 +38619,6 @@
 
 				if (data.success === false) {
 					showChainProxyStatus(`❌ <strong>代理无效</strong><br><small style="opacity: 0.9;">${escapeMarkdownHtml(data.error || '未知错误')}</small>`, 'error', true);
-					return;
-				}
-
-				const currentProtocol = normalizeProxyProtocol(protocolSelect?.value || 'socks5');
-				const currentProcessedAddress = processProxyAddressForValidation(String(addressInput?.value || '').trim(), currentProtocol);
-				if (validationKey !== getChainProxyValidationKey(currentProtocol, currentProcessedAddress)) {
-					showChainProxyStatus('ℹ️ 链式代理内容已变化，请重新验证', 'info');
 					return;
 				}
 
@@ -38104,22 +38649,34 @@
 					true
 				);
 
+				const addBtn = document.getElementById('btnAddChainProxy');
 				if (addBtn) {
 					addBtn.disabled = false;
 					addBtn.dataset.validProtocol = protocol;
 					addBtn.dataset.validAddress = processedAddress;
-					addBtn.dataset.validKey = validationKey;
+					addBtn.dataset.validKey = token;
+					addBtn.dataset.validSource = 'manual';
 					addBtn.dataset.defaultNodeName = defaultNodeName;
 				}
 			} catch (error) {
+				// 非主动超时/非本来源导致的 AbortError 一律静默返回
+				if (chainProxySourceMode !== 'manual') return;
 				if (error.name === 'AbortError') {
+					if (!timedOut || controller.signal !== (chainManualVerifyController && chainManualVerifyController.signal)) return;
 					showChainProxyStatus('❌ <strong>验证超时</strong><br><small style="opacity: 0.9;">请求超过 10 秒无响应，请检查代理连接</small>', 'error', true);
 				} else {
+					if (chainManualVerifyController !== controller || seq !== chainManualVerifySeq) return;
 					showChainProxyStatus(`❌ <strong>验证失败</strong><br><small style="opacity: 0.9;">${escapeMarkdownHtml(error.message)}</small>`, 'error', true);
 				}
 			} finally {
-				if (verifyBtn) {
-					verifyBtn.disabled = !String(addressInput?.value || '').trim();
+				clearTimeout(timeoutId);
+				if (chainManualVerifyController === controller) {
+					chainManualVerifyController = null;
+					if (verifyBtn) {
+						delete verifyBtn.dataset.verifying;
+						verifyBtn.textContent = '可用性验证';
+						verifyBtn.disabled = chainProxySourceMode !== 'manual' || !String(addressInput?.value || '').trim();
+					}
 				}
 			}
 		}
@@ -38137,29 +38694,53 @@
 			// 兜底：若用户粘贴后没触发 change（例如直接点添加），这里再清洗一次
 			sanitizeChainProxyHostInput();
 			const addBtn = document.getElementById('btnAddChainProxy');
+			const mode = chainProxySourceMode;
 			const validProtocol = addBtn?.dataset.validProtocol || '';
 			const validAddress = addBtn?.dataset.validAddress || '';
-			const protocolSelect = document.getElementById('chainProxyProtocol');
-			const addressInput = document.getElementById('chainProxyAddress');
-			const currentProtocol = normalizeProxyProtocol(protocolSelect?.value || 'socks5');
-			const currentAddress = processProxyAddressForValidation(String(addressInput?.value || '').trim(), currentProtocol);
-			const currentKey = getChainProxyValidationKey(currentProtocol, currentAddress);
-			if (!validProtocol || !validAddress) {
-				showToast('请先点击"可用性验证"按钮通过验证', 'error');
+			if (!validProtocol || !validAddress || addBtn?.dataset.validSource !== mode) {
+				resetChainProxyAddState();
+				showToast(mode === 'manual' ? '请先点击"可用性验证"按钮通过验证' : '请先选择已通过可用性验证的代理节点', 'error');
 				return;
 			}
-			if (addBtn?.dataset.validKey !== currentKey) {
-				showToast('链式代理内容已变化，请重新验证', 'error');
-				resetChainProxyValidation();
-				return;
+
+			if (mode === 'manual') {
+				const protocolSelect = document.getElementById('chainProxyProtocol');
+				const addressInput = document.getElementById('chainProxyAddress');
+				const currentProtocol = normalizeProxyProtocol(protocolSelect?.value || 'socks5');
+				const currentAddress = processProxyAddressForValidation(String(addressInput?.value || '').trim(), currentProtocol);
+				const currentKey = getChainProxyValidationKey(currentProtocol, currentAddress);
+				if (addBtn.dataset.validKey !== currentKey) {
+					showToast('链式代理内容已变化，请重新验证', 'error');
+					resetChainProxyValidation();
+					return;
+				}
+			} else {
+				// 列表来源：不要求等于隐藏的手动输入框，改为校验当前下拉选中项与成功状态一致
+				const key = getActiveChainListConfigKey();
+				const config = key ? proxyConfigs[key] : null;
+				const selectedValue = document.getElementById('chainLibProxySelect')?.value || '';
+				const statusMap = config ? (window[config.verificationStatus] || {}) : {};
+				const selectedStatus = selectedValue ? statusMap[selectedValue] : null;
+				if (!config || !selectedValue || !selectedStatus || selectedStatus.status !== 'success'
+					|| processProxyAddressForValidation(selectedValue, validProtocol) !== validAddress) {
+					resetChainProxyAddState();
+					showToast('所选节点状态已变化，请重新选择可用节点', 'error');
+					return;
+				}
 			}
 
 			const nodeName = String(document.getElementById('chainProxyNodeName')?.value || '')
 				.replace(/[\r\n]+/g, ' ')
 				.trim() || addBtn?.dataset.defaultNodeName || buildChainProxyDefaultNodeName('', validProtocol);
-			const preferredHost = normalizeChainProxyPreferredHost(
-				document.getElementById('chainProxyHost')?.value || getDefaultChainProxyHost()
-			);
+			// 用户已清空优选域名时禁止用默认域名兜底：拒绝添加、保持弹窗与验证状态并聚焦域名输入框
+			const rawPreferredHost = String(document.getElementById('chainProxyHost')?.value || '').trim();
+			if (!rawPreferredHost) {
+				showChainProxyStatus('❌ 优选域名/IP不能为空', 'error');
+				const hostInputEl = document.getElementById('chainProxyHost');
+				if (hostInputEl) hostInputEl.focus();
+				return;
+			}
+			const preferredHost = normalizeChainProxyPreferredHost(rawPreferredHost);
 			const portValue = String(document.getElementById('chainProxyPort')?.value || '').trim();
 			const portNumber = portValue ? Number(portValue) : null;
 
@@ -42150,7 +42731,7 @@
 			chainLibFormat: 'sstp-txt',
 			verifySingleFunction: (proxy, signal) => verifySingleProxy(proxy, 'chain_sstp', signal)
 				.then(() => {
-					if (chainProxySourceMode === 'library') {
+					if (chainProxySourceMode === 'residential') {
 						updateProxyDisplay('chain_sstp');
 					}
 				}),
@@ -42800,8 +43381,8 @@
 
 			const config = proxyConfigs[type];
 			if (!config) return;
-			// 链式代理公开库只处理当前协议，避免旧协议的验证结果覆盖当前列表
-			if (config.chainLib && type !== getChainLibConfigKey()) return;
+			// 链式代理共享列表只处理当前激活列表来源（library→chain_pool，residential→chain_sstp，manual→null）
+			if (config.chainLib && type !== getActiveChainListConfigKey()) return;
 
 			const selectedCountry = document.getElementById(config.regionSelectId).value;
 			if (selectedCountry) {
@@ -42815,14 +43396,16 @@
 					window[config.verificationStatus][selectedValue].status === 'success';
 
 				if (config.chainLib) {
-					// 公开库：自动选中首个可用代理时，直接带入并展示验证结果
-					if (chainProxySourceMode === 'library' && selectedValue && selectedValue !== chainLibAutoAppliedValue) {
+					const activeListMode = (chainProxySourceMode === 'library' || chainProxySourceMode === 'residential')
+						&& getActiveChainListConfigKey() === type;
+					// 列表来源：自动选中首个可用代理时，直接应用候选并展示验证结果（不覆写手动草稿）
+					if (activeListMode && selectedValue && selectedValue !== chainLibAutoAppliedValue) {
 						onChainLibProxySelectChange();
 					}
-					if (chainProxySourceMode === 'library') {
+					if (activeListMode) {
 						document.getElementById(config.confirmBtnId).disabled = !isValidSelected;
+						updateChainLibMeta();
 					}
-					updateChainLibMeta();
 				} else {
 					document.getElementById(config.confirmBtnId).disabled = !isValidSelected;
 				}

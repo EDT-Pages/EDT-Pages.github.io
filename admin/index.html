@@ -25620,13 +25620,9 @@
 			<div class="chain-lib-panel" id="chainLibPanel" role="tabpanel" aria-labelledby="chainSourceLibraryBtn"
 				hidden>
 				<div class="chain-lib-filter-row">
-					<div class="chain-lib-protocols" id="chainLibProtocols" role="group" aria-label="公开代理协议">
-						<button type="button" class="chain-lib-protocol is-active" data-protocol="socks5"
-							onclick="setChainLibProtocol('socks5')">socks5</button>
-						<button type="button" class="chain-lib-protocol" data-protocol="http"
-							onclick="setChainLibProtocol('http')">http</button>
-						<button type="button" class="chain-lib-protocol" data-protocol="https"
-							onclick="setChainLibProtocol('https')">https</button>
+					<div class="chain-lib-protocols" id="chainLibProtocols" role="group" aria-label="代理来源分类">
+						<button type="button" class="chain-lib-protocol is-active" data-protocol="pool"
+							onclick="setChainLibProtocol('pool')">代理池</button>
 					</div>
 					<button type="button" class="chain-lib-refresh" id="chainLibRefreshBtn"
 						onclick="refreshChainLibList()">↻ 刷新列表</button>
@@ -36576,12 +36572,11 @@
 		// 协议注册表：以后新增协议（如 sstp/turn）只需在下面加一项、把 available 改为 true，
 		// 并补上对应的 proxyConfigs 数据源，页面上的协议胶囊会自动生成，无需改 HTML/CSS。
 		const CHAIN_LIB_REGISTRY = [
-			{ protocol: 'socks5', available: true },
-			{ protocol: 'http', available: true },
-			{ protocol: 'https', available: true },
+			// 面向用户合并为一个「代理池」：内部并行拉取 socks5 / http / https 并混合测速
+			{ protocol: 'pool', available: true, label: '代理池', sourceProtocols: ['socks5', 'http', 'https'] },
 			{ protocol: 'turn', available: false },
-			// sstp 池的出口全是住宅家宽，胶囊上直接标出来，避免被当成机房 IP
-			{ protocol: 'sstp', available: true, label: 'sstp[住宅家宽]' }
+			// 出口全是住宅家宽，只展示特性名，不向用户暴露协议名
+			{ protocol: 'sstp', available: true, label: '住宅家宽' }
 		];
 		// 协议是否可见必须运行期判断：turnSstpProxyFeatureEnabled 要等 loadConfig() 之后才有真实值，
 		// 而脚本解析期就会求值一次，所以这里用函数而不是常量，渲染/校验时再实时计算。
@@ -36603,13 +36598,13 @@
 			CHAIN_LIB_REGISTRY.map(item => [item.protocol, `chain_${item.protocol}`])
 		);
 		let chainProxySourceMode = 'manual';
-		let chainLibProtocol = 'socks5';
+		let chainLibProtocol = 'pool';
 		let chainLibAutoAppliedValue = null;
 		let chainLibRegionProtocol = null;
 		const chainLibMapState = { map: null, marker: null };
 
 		function getChainLibConfigKey(protocol = chainLibProtocol) {
-			return chainLibConfigKeys[protocol] || chainLibConfigKeys.socks5;
+			return chainLibConfigKeys[protocol] || chainLibConfigKeys.pool;
 		}
 
 		function getChainLibConfig(protocol = chainLibProtocol) {
@@ -36623,13 +36618,13 @@
 
 			const protocols = getChainLibProtocols();
 			if (!protocols.includes(chainLibProtocol)) {
-				chainLibProtocol = protocols[0] || 'socks5';
+				chainLibProtocol = protocols[0] || 'pool';
 			}
 
 			container.innerHTML = protocols.map(protocol => {
 				const label = getChainLibProtocolLabel(protocol);
 				return `<button type="button" class="chain-lib-protocol" data-protocol="${protocol}" ` +
-					`title="筛选 ${label} 协议的公开代理" onclick="setChainLibProtocol('${protocol}')">${label}</button>`;
+					`title="从「${label}」中挑选可用节点" onclick="setChainLibProtocol('${protocol}')">${label}</button>`;
 			}).join('');
 			syncChainLibProtocolChips();
 		}
@@ -36654,7 +36649,7 @@
 					metaEl.textContent = buildChainSstpMetaWithoutRegion(config, listData, countryMap);
 					return;
 				}
-				metaEl.textContent = `${chainLibProtocol} · ${Object.keys(countryMap).length} 个地区 · ${listData.length} 个代理`;
+				metaEl.textContent = `${getChainLibProtocolLabel(chainLibProtocol)} · ${Object.keys(countryMap).length} 个地区 · ${listData.length} 个代理`;
 				return;
 			}
 
@@ -36675,9 +36670,10 @@
 			if (!total) return '';
 			const settled = countChainSstpSettled(listData, window[config.verificationStatus] || {});
 			const finished = settled >= total;
+			const label = getChainLibProtocolLabel('sstp');
 			return finished
-				? `sstp · ${regionCount} 个地区 · ${availableCount} 个可用`
-				: `sstp · 已测 ${settled}/${total} · ${regionCount} 个地区 · ${availableCount} 个可用`;
+				? `${label} · ${regionCount} 个地区 · ${availableCount} 个可用`
+				: `${label} · 已测 ${settled}/${total} · ${regionCount} 个地区 · ${availableCount} 个可用`;
 		}
 
 		function setChainProxySource(mode, options = {}) {
@@ -36708,8 +36704,9 @@
 			// 进入公开库时，若手动模式所选协议也在库内，则自动跟随该协议
 			if (options.adoptManualProtocol) {
 				const manualProtocol = String(document.getElementById('chainProxyProtocol')?.value || 'socks5');
-				if (getChainLibProtocols().includes(manualProtocol) && manualProtocol !== chainLibProtocol) {
-					chainLibProtocol = manualProtocol;
+				const targetLibProtocol = ['socks5', 'http', 'https'].includes(manualProtocol) ? 'pool' : manualProtocol;
+				if (getChainLibProtocols().includes(targetLibProtocol) && targetLibProtocol !== chainLibProtocol) {
+					chainLibProtocol = targetLibProtocol;
 					chainLibAutoAppliedValue = null;
 					resetChainProxyAddState();
 					hideChainProxyStatus();
@@ -36734,6 +36731,7 @@
 		}
 
 		function setChainLibProtocol(protocol) {
+			if (['socks5', 'http', 'https'].includes(protocol)) protocol = 'pool';
 			if (!getChainLibProtocols().includes(protocol) || protocol === chainLibProtocol) return;
 
 			const previousKey = getChainLibConfigKey();
@@ -36828,6 +36826,10 @@
 		function loadChainLibList(key) {
 			const config = proxyConfigs[key];
 			if (!config) return;
+			if (config.chainLibFormat === 'pool') {
+				loadChainPoolList(key, config);
+				return;
+			}
 			const protocolLabel = String(key).replace('chain_', '').toUpperCase();
 
 			fetchWithAutoMirror(config.url, config.description)
@@ -36861,6 +36863,61 @@
 					document.getElementById('chainLibRegionSelect').innerHTML = '<option value="">加载失败</option>';
 					showChainLibEmpty('公开代理列表加载失败，请稍后重试，或切换到「自己填写」。');
 				});
+		}
+
+		// 代理池：并行拉取多个底层协议列表，合并后按地区聚合（列表本身已含国家/大洲信息，无需先全量测速）
+		function loadChainPoolList(key, config) {
+			const protocols = Array.isArray(config.chainLibPoolProtocols) ? config.chainLibPoolProtocols : ['socks5', 'http', 'https'];
+			const regionSelect = document.getElementById('chainLibRegionSelect');
+
+			Promise.allSettled(protocols.map(protocol => {
+				const sourceConfig = proxyConfigs[protocol];
+				return fetchWithAutoMirror(sourceConfig.url, sourceConfig.description);
+			})).then(results => {
+				if (getChainLibConfigKey() !== key) return; // 已切换到其它胶囊，丢弃过期结果
+
+				const merged = [];
+				let failedSources = 0;
+				results.forEach((result, index) => {
+					const protocol = protocols[index];
+					if (result.status !== 'fulfilled') {
+						failedSources += 1;
+						console.warn(`[链式代理] 代理池子源加载失败 (${protocol}):`, result.reason);
+						return;
+					}
+					try {
+						const list = JSON.parse(result.value);
+						if (!Array.isArray(list)) throw new Error('代理列表格式异常');
+						list.forEach(item => {
+							if (!item || !item.proxy) return;
+							// 强制以来源协议标记真实协议，测速与选中回填均依赖它
+							merged.push({ ...item, protocol });
+						});
+					} catch (error) {
+						failedSources += 1;
+						console.warn(`[链式代理] 代理池子源解析失败 (${protocol}):`, error);
+					}
+				});
+
+				window[config.listData] = merged;
+				window[config.countryMap] = buildCountryMap(merged, {});
+				window[config.verificationStatus] = window[config.verificationStatus] || {};
+				window[config.verificationTimeouts] = window[config.verificationTimeouts] || {};
+				chainLibRegionProtocol = chainLibProtocol;
+
+				if (!merged.length) {
+					if (regionSelect) regionSelect.innerHTML = `<option value="">${failedSources >= protocols.length ? '加载失败' : '暂无可用地区'}</option>`;
+					updateChainLibMeta();
+					showChainLibEmpty(failedSources >= protocols.length
+						? '代理池列表加载失败，请稍后点「↻ 刷新列表」重试，或切换到「自己填写」。'
+						: '代理池暂未获取到可用节点，可点「↻ 刷新列表」重试，或改用「自己填写」。');
+					return;
+				}
+
+				hideChainLibEmpty();
+				populateProxyRegionSelect(key);
+				updateChainLibMeta();
+			});
 		}
 
 		function onChainLibRegionChange() {
@@ -36907,7 +36964,7 @@
 			proxySelect.innerHTML = '<option value="">正在验证可用性，请稍候...</option>';
 			ensureProxySelectListeners(key);
 			resetProxyDisplayUpdateState(key);
-			onProxyRegionChange(key);
+			onProxyRegionChange(key, config.chainLibFormat === 'pool' ? CHAIN_POOL_SWEEP_CONCURRENCY : undefined);
 			updateChainLibMeta();
 		}
 
@@ -36928,7 +36985,7 @@
 			}
 
 			const proxyData = (window[config.listData] || []).find(item => item.proxy === proxyUrl) || null;
-			applyChainLibSelection(chainLibProtocol, proxyUrl, proxyData, status);
+			applyChainLibSelection((proxyData && proxyData.protocol) || chainLibProtocol, proxyUrl, proxyData, status);
 
 			// sstp 的经纬度要用落地 IP 反查，异步补全，不阻塞选中流程
 			if (config.chainLibFormat === 'sstp-txt') {
@@ -36943,7 +37000,7 @@
 			const nodeNameInput = document.getElementById('chainProxyNodeName');
 			if (!protocolSelect || !addressInput || !addBtn) return;
 
-			const cleanProtocol = getChainLibProtocols().includes(protocol) ? protocol : 'socks5';
+			const cleanProtocol = PROXY_PROTOCOLS.includes(protocol) ? protocol : 'socks5';
 			const cleanAddress = processProxyAddressForValidation(proxyUrl, cleanProtocol);
 			if (!cleanAddress) return;
 
@@ -37021,7 +37078,7 @@
 				if (proxySelect) proxySelect.innerHTML = '<option value="">请先选择地区</option>';
 				updateChainLibMeta();
 				loadChainSstpList(key);
-				showToast('正在刷新 sstp 节点列表…', 'info');
+				showToast('正在刷新住宅家宽列表…', 'info');
 				return;
 			}
 
@@ -37208,6 +37265,7 @@
 		// 3) 坐标要额外用测出来的落地 IP 反查 ipsb，选中后才异步补全。
 		const CHAIN_SSTP_LIST_URL = 'https://sub.cmliussss.net/vpngate';
 		const CHAIN_SSTP_SWEEP_CONCURRENCY = 12;
+		const CHAIN_POOL_SWEEP_CONCURRENCY = 16;
 		const CHAIN_SSTP_UNKNOWN_REGION = 'ZZ';
 		const CHAIN_SSTP_GEO_TIMEOUT = 8000;
 
@@ -37394,7 +37452,7 @@
 			if (proxySelect) proxySelect.innerHTML = '<option value="">请先选择地区</option>';
 			hideChainLibEmpty();
 
-			fetchWithAutoMirror(url, 'sstp 节点列表')
+			fetchWithAutoMirror(url, '住宅家宽节点列表')
 				.then(text => {
 					if (getChainLibConfigKey() !== key) return; // 协议已切换，丢弃过期结果
 					const entries = parseChainSstpList(text);
@@ -37408,7 +37466,7 @@
 					if (!entries.length) {
 						if (regionSelect) regionSelect.innerHTML = '<option value="">暂无可用地区</option>';
 						updateChainLibMeta();
-						showChainLibEmpty('sstp 节点列表为空，可点「↻ 刷新列表」重试，或改用「自己填写」。');
+						showChainLibEmpty('住宅家宽节点列表为空，可点「↻ 刷新列表」重试，或改用「自己填写」。');
 						return;
 					}
 
@@ -37421,7 +37479,7 @@
 					console.error('[链式代理] sstp 节点列表加载失败:', error);
 					if (regionSelect) regionSelect.innerHTML = '<option value="">加载失败</option>';
 					updateChainLibMeta();
-					showChainLibEmpty('sstp 节点列表加载失败，可点「↻ 刷新列表」重试，或切换到「自己填写」。');
+					showChainLibEmpty('住宅家宽节点列表加载失败，可点「↻ 刷新列表」重试，或切换到「自己填写」。');
 				});
 		}
 
@@ -42085,7 +42143,7 @@
 			verificationStatus: 'chainSstpVerificationStatus',
 			verificationTimeouts: 'chainSstpVerificationTimeouts',
 			url: CHAIN_SSTP_LIST_URL,
-			description: 'sstp 节点列表',
+			description: '住宅家宽节点列表',
 			inputId: 'chainProxyAddress',
 			abortController: null,
 			chainLib: true,
@@ -42098,6 +42156,32 @@
 				}),
 			formatProxyOptionLabel: (proxy, status, ctx) => formatChainSstpOptionLabel(proxy, status, ctx)
 		};
+
+		// 链式代理「代理池」：合并 socks5 / http / https 三个数据源，独立缓存与验证状态，互不污染主界面弹窗
+		proxyConfigs.chain_pool = {
+			modalId: 'chainProxyModal',
+			regionSelectId: 'chainLibRegionSelect',
+			proxySelectId: 'chainLibProxySelect',
+			proxySelectGroupId: '',
+			confirmBtnId: 'btnAddChainProxy',
+			listData: 'chainPoolListData',
+			countryMap: 'chainPoolCountryMap',
+			verificationStatus: 'chainPoolVerificationStatus',
+			verificationTimeouts: 'chainPoolVerificationTimeouts',
+			url: proxyConfigs.socks5.url,
+			description: '代理池节点列表',
+			inputId: 'chainProxyAddress',
+			abortController: null,
+			chainLib: true,
+			chainLibFormat: 'pool',
+			chainLibPoolProtocols: ['socks5', 'http', 'https'],
+			verifySingleFunction: (proxy, signal) => verifySingleProxy(proxy, 'chain_pool', signal)
+		};
+
+		let chainPoolListData = [];
+		let chainPoolCountryMap = {};
+		let chainPoolVerificationStatus = {};
+		let chainPoolVerificationTimeouts = {};
 
 		// 存储SOCKS5数据
 		let socks5ListData = [];
@@ -42557,7 +42641,7 @@
 			select.innerHTML = html;
 		}
 
-		function onProxyRegionChange(type) {
+		function onProxyRegionChange(type, maxConcurrent) {
 			const config = proxyConfigs[type];
 			const selectedCountry = document.getElementById(config.regionSelectId).value;
 
@@ -42603,7 +42687,7 @@
 					// 如果当前选中的是成功的，尝试更新地图
 					updateProxyMap(type);
 				}
-			}, config.abortController.signal);
+			}, config.abortController.signal, maxConcurrent);
 		}
 
 		// ===== 节流更新系统：避免移动端下拉框被频繁刷新 =====
@@ -42615,7 +42699,8 @@
 			chain_socks5: { lastUpdate: 0, pending: false, timer: null, selectOpen: false, listenersAdded: false },
 			chain_http: { lastUpdate: 0, pending: false, timer: null, selectOpen: false, listenersAdded: false },
 			chain_https: { lastUpdate: 0, pending: false, timer: null, selectOpen: false, listenersAdded: false },
-			chain_sstp: { lastUpdate: 0, pending: false, timer: null, selectOpen: false, listenersAdded: false }
+			chain_sstp: { lastUpdate: 0, pending: false, timer: null, selectOpen: false, listenersAdded: false },
+			chain_pool: { lastUpdate: 0, pending: false, timer: null, selectOpen: false, listenersAdded: false }
 		};
 
 		// 为代理选择下拉框添加 focus/blur 监听，检测用户是否正在操作下拉框
